@@ -285,8 +285,10 @@ class _DetailMapHeaderState extends State<DetailMapHeader> {
       final isSummit = _isSummit(wpt);
       final isBasecamp = !isSummit && _isBasecamp(wpt);
       final isDanger = !isSummit && !isBasecamp && _isDanger(wpt);
-      final isHelipad = !isSummit && !isBasecamp && !isDanger && _isHelipad(wpt);
-      final isCamp = !isSummit && !isBasecamp && !isDanger && !isHelipad && _isCamp(wpt);
+      final isHelipad =
+          !isSummit && !isBasecamp && !isDanger && _isHelipad(wpt);
+      final isCamp =
+          !isSummit && !isBasecamp && !isDanger && !isHelipad && _isCamp(wpt);
 
       final marker = buildWaypointMapMarker(
         waypoint: wpt,
@@ -459,7 +461,7 @@ class _DetailMapHeaderState extends State<DetailMapHeader> {
 
           // Floating Top Navigation Bar (Back Button + Recenter)
           Positioned(
-            top: topPadding + 8,
+            top: topPadding + 6,
             left: 12,
             right: 12,
             child: Row(
@@ -606,7 +608,7 @@ class _DetailMapHeaderState extends State<DetailMapHeader> {
                     ),
                   ),
                 ),
-                const SizedBox(width: 8),
+                const SizedBox(width: 6),
 
                 // Expand / Collapse Map Toggle Button
                 Container(
@@ -686,76 +688,6 @@ class _DetailMapHeaderState extends State<DetailMapHeader> {
                     ),
                   ),
                 ),
-
-                if (widget.isOfflineReady) ...[
-                  const SizedBox(width: 8),
-                  Container(
-                    decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(20),
-                      boxShadow: [
-                        BoxShadow(
-                          color: Colors.black.withValues(alpha: 0.10),
-                          blurRadius: 20,
-                          offset: const Offset(0, 6),
-                        ),
-                        BoxShadow(
-                          color: Colors.black.withValues(alpha: 0.04),
-                          blurRadius: 8,
-                          offset: const Offset(0, 2),
-                        ),
-                      ],
-                    ),
-                    child: ClipRRect(
-                      borderRadius: BorderRadius.circular(20),
-                      child: BackdropFilter(
-                        filter: ImageFilter.blur(sigmaX: 25, sigmaY: 25),
-                        child: Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 10,
-                            vertical: 6,
-                          ),
-                          decoration: BoxDecoration(
-                            borderRadius: BorderRadius.circular(20),
-                            gradient: LinearGradient(
-                              begin: Alignment.topLeft,
-                              end: Alignment.bottomRight,
-                              colors: [
-                                Colors.white.withValues(alpha: 0.85),
-                                Colors.white.withValues(alpha: 0.58),
-                                Colors.white.withValues(alpha: 0.72),
-                              ],
-                              stops: const [0.0, 0.5, 1.0],
-                            ),
-                            border: Border.all(
-                              color: Colors.white.withValues(alpha: 0.5),
-                              width: 1.2,
-                            ),
-                          ),
-                          child: const Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Icon(
-                                Icons.check_circle_rounded,
-                                color: AppTheme.primary,
-                                size: 14,
-                              ),
-                              SizedBox(width: 5),
-                              Text(
-                                'Offline',
-                                style: TextStyle(
-                                  color: AppTheme.primary,
-                                  fontSize: 11,
-                                  fontWeight: FontWeight.w700,
-                                  fontFamily: 'Plus Jakarta Sans',
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ),
-                    ),
-                  ),
-                ],
               ],
             ),
           ),

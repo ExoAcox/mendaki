@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:mendaki/core/services/download_service.dart';
+import 'package:mendaki/core/services/gpx_storage_service.dart';
 import 'package:mendaki/core/services/offline_map_service.dart';
 import 'package:mendaki/core/services/supabase_service.dart';
 import 'package:mendaki/core/theme/app_snack_bar.dart';
@@ -53,20 +54,35 @@ class _DetailScreenState extends State<DetailScreen> {
   }
 
   Future<void> _loadMountainDetail() async {
-    // Jika rute belum terisi, fetch data lengkap dari Supabase
-    if (_mountain.routes.isNotEmpty) return;
-
-    setState(() {
-      _isLoadingDetail = true;
-    });
+    // Jika rute sudah ada (misal dari Library/Home cache), tampilkan langsung
+    // dan tetap sinkronkan data terbaru dari API secara background.
+    final hasCachedRoutes = _mountain.routes.isNotEmpty;
+    if (!hasCachedRoutes) {
+      setState(() {
+        _isLoadingDetail = true;
+      });
+    }
 
     try {
       final detail = await SupabaseService.getMountainDetail(_mountain.id);
-      if (mounted && detail != null) {
+      if (!mounted) return;
+
+      if (detail != null) {
+        final updated = detail.copyWith(
+          isGpxReady: _mountain.isGpxReady || detail.isGpxReady,
+          isMapReady:
+              _mountain.isMapReady || _isOfflineReady || detail.isMapReady,
+        );
+
         setState(() {
-          _mountain = detail;
+          _mountain = updated;
           _isLoadingDetail = false;
         });
+
+        // Simpan pembaruan metadata ke cache lokal jika gunung sudah diunduh
+        if (updated.isGpxReady || updated.isMapReady) {
+          await GpxStorageService.saveDownloadedMountain(updated);
+        }
       }
     } catch (e) {
       debugPrint('Error loading mountain detail: $e');

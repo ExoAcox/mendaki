@@ -227,7 +227,7 @@ class DetailRouteItem extends StatelessWidget {
           if (route.igLinks.isNotEmpty) ...[
             const SizedBox(height: 10),
             Wrap(
-              spacing: 8,
+              spacing: 6,
               runSpacing: 6,
               children: route.igLinks
                   .map((ig) => _buildInstagramChip(context, ig))
@@ -251,17 +251,11 @@ class DetailRouteItem extends StatelessWidget {
         mode: LaunchMode.externalApplication,
       );
       if (!launched && context.mounted) {
-        AppSnackBar.showError(
-          context,
-          'Tidak dapat membuka akun Instagram',
-        );
+        AppSnackBar.showError(context, 'Tidak dapat membuka akun Instagram');
       }
     } catch (_) {
       if (context.mounted) {
-        AppSnackBar.showError(
-          context,
-          'Tidak dapat membuka akun Instagram',
-        );
+        AppSnackBar.showError(context, 'Tidak dapat membuka akun Instagram');
       }
     }
   }
@@ -269,11 +263,10 @@ class DetailRouteItem extends StatelessWidget {
   Widget _buildInstagramChip(BuildContext context, String rawLink) {
     final clean = rawLink.trim().replaceFirst(RegExp(r'^@'), '');
     final displayHandle = clean.startsWith('http')
-        ? (Uri.tryParse(clean)
-                ?.pathSegments
-                .where((s) => s.isNotEmpty)
-                .firstOrNull ??
-            clean)
+        ? (Uri.tryParse(
+                clean,
+              )?.pathSegments.where((s) => s.isNotEmpty).firstOrNull ??
+              clean)
         : clean;
 
     return Material(
@@ -283,7 +276,7 @@ class DetailRouteItem extends StatelessWidget {
         onTap: () => _openInstagram(context, rawLink),
         borderRadius: BorderRadius.circular(10),
         child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
+          padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 4),
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(10),
             border: Border.all(
@@ -294,6 +287,7 @@ class DetailRouteItem extends StatelessWidget {
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
+              const SizedBox(width: 2),
               ClipRRect(
                 borderRadius: BorderRadius.circular(4),
                 child: Image.asset(

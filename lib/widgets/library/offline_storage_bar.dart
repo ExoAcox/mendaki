@@ -407,7 +407,7 @@ class OfflineStorageLegend extends StatelessWidget {
         if (availableBytes != null)
           OfflineStorageLegendItem(
             color: availableColor,
-            label: 'Tersedia',
+            label: 'Available',
             bytes: availableBytes!,
             percentage: 0,
           ),
