@@ -111,8 +111,8 @@ void main() {
 
         // Tap on library button
         final btnFinder = find.byKey(const Key('home_error_library_button'));
-        final btn = tester.widget<FilledButton>(btnFinder);
-        btn.onPressed?.call();
+        final btn = tester.widget<InkWell>(btnFinder);
+        btn.onTap?.call();
         await tester.pump();
         await tester.pump(const Duration(milliseconds: 500));
         await tester.pump();

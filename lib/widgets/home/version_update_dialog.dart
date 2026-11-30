@@ -1,3 +1,5 @@
+import 'dart:ui';
+
 import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:mendaki/core/services/version_state_service.dart';
@@ -57,147 +59,237 @@ class VersionUpdateDialog extends StatelessWidget {
     const primaryColor = Color(0xFF0F5238);
 
     return Dialog(
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
-      elevation: 12,
-      backgroundColor: Colors.white,
-      insetPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 24),
+      elevation: 0,
+      backgroundColor: Colors.transparent,
+      insetPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 96),
       child: ConstrainedBox(
         constraints: const BoxConstraints(maxWidth: 420),
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(20, 24, 20, 20),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              // Header Icon & Version Badge
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.center,
-                children: [
-                  Container(
-                    width: 32,
-                    height: 32,
-                    decoration: BoxDecoration(
-                      color: primaryColor.withValues(alpha: 0.12),
-                      shape: BoxShape.circle,
-                    ),
-                    child: const Icon(
-                      Icons.system_update_rounded,
-                      color: primaryColor,
-                      size: 18,
-                    ),
-                  ),
-                  const SizedBox(width: 14),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          version.title,
-                          style: const TextStyle(
-                            fontSize: 18,
-                            fontWeight: FontWeight.w800,
-                            color: Color(0xFF0F172A),
-                            letterSpacing: -0.4,
-                          ),
-                        ),
-                        // const SizedBox(height: 4),
-                        // Container(
-                        //   padding: const EdgeInsets.symmetric(
-                        //     horizontal: 8,
-                        //     vertical: 2,
-                        //   ),
-                        //   decoration: BoxDecoration(
-                        //     color: const Color(0xFFE2E8F0),
-                        //     borderRadius: BorderRadius.circular(6),
-                        //   ),
-                        //   child: Text(
-                        //     'Versi ${version.id}',
-                        //     style: const TextStyle(
-                        //       fontSize: 11,
-                        //       fontWeight: FontWeight.w700,
-                        //       color: Color(0xFF334155),
-                        //     ),
-                        //   ),
-                        // ),
-                      ],
-                    ),
-                  ),
-                ],
+        child: Container(
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(28),
+            boxShadow: [
+              BoxShadow(
+                color: Colors.black.withValues(alpha: 0.14),
+                blurRadius: 32,
+                offset: const Offset(0, 14),
               ),
-
-              const SizedBox(height: 16),
-              const Divider(height: 1, color: Color(0xFFE2E8F0)),
-              const SizedBox(height: 14),
-
-              // Content / Changelog (Scrollable)
-              Flexible(
-                child: SingleChildScrollView(
-                  physics: const BouncingScrollPhysics(),
-                  child: version.desc.trim().isNotEmpty
-                      ? _HtmlContentView(htmlContent: version.desc)
-                      : const Text(
-                          'Pembaruan aplikasi telah tersedia. Silakan perbarui aplikasi untuk menikmati fitur dan stabilitas terbaru.',
-                          style: TextStyle(
-                            fontSize: 13,
-                            color: Color(0xFF475569),
-                            height: 1.4,
-                          ),
-                        ),
-                ),
+              BoxShadow(
+                color: Colors.black.withValues(alpha: 0.05),
+                blurRadius: 12,
+                offset: const Offset(0, 4),
               ),
-
-              const SizedBox(height: 20),
-
-              // Action Buttons
-              Row(
-                children: [
-                  if (!version.forceUpdate) ...[
-                    Expanded(
-                      child: OutlinedButton(
-                        onPressed: () => _handleDismiss(context),
-                        style: OutlinedButton.styleFrom(
-                          padding: const EdgeInsets.symmetric(vertical: 12),
-                          side: const BorderSide(color: Color(0xFFCBD5E1)),
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(12),
-                          ),
-                        ),
-                        child: const Text(
-                          'Nanti Saja',
-                          style: TextStyle(
-                            color: Color(0xFF475569),
-                            fontWeight: FontWeight.w600,
-                            fontSize: 14,
-                          ),
-                        ),
-                      ),
-                    ),
-                    const SizedBox(width: 10),
-                  ],
-                  Expanded(
-                    child: ElevatedButton(
-                      onPressed: () => _handleUpdateTap(context),
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: primaryColor,
-                        padding: const EdgeInsets.symmetric(vertical: 12),
-                        elevation: 0,
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(12),
-                        ),
-                      ),
-                      child: Text(
-                        version.forceUpdate ? 'Update Sekarang' : 'Update',
-                        style: const TextStyle(
-                          color: Colors.white,
-                          fontWeight: FontWeight.w700,
-                          fontSize: 14,
-                        ),
-                      ),
-                    ),
-                  ),
-                ],
+              BoxShadow(
+                color: primaryColor.withValues(alpha: 0.14),
+                blurRadius: 24,
+                offset: const Offset(0, 8),
               ),
             ],
+          ),
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(28),
+            child: BackdropFilter(
+              filter: ImageFilter.blur(sigmaX: 25, sigmaY: 25),
+              child: Container(
+                padding: const EdgeInsets.all(20),
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    begin: Alignment.topLeft,
+                    end: Alignment.bottomRight,
+                    colors: [
+                      Colors.white.withValues(alpha: 0.90),
+                      Colors.white.withValues(alpha: 0.72),
+                      Colors.white.withValues(alpha: 0.84),
+                    ],
+                    stops: const [0.0, 0.5, 1.0],
+                  ),
+                  borderRadius: BorderRadius.circular(28),
+                  border: Border.all(
+                    color: Colors.white.withValues(alpha: 0.65),
+                    width: 1.4,
+                  ),
+                ),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    // Header Icon & Version Badge
+                    Row(
+                      crossAxisAlignment: CrossAxisAlignment.center,
+                      children: [
+                        Container(
+                          width: 36,
+                          height: 36,
+                          decoration: BoxDecoration(
+                            color: primaryColor.withValues(alpha: 0.12),
+                            shape: BoxShape.circle,
+                            border: Border.all(
+                              color: primaryColor.withValues(alpha: 0.2),
+                              width: 1,
+                            ),
+                          ),
+                          child: const Icon(
+                            Icons.system_update_rounded,
+                            color: primaryColor,
+                            size: 19,
+                          ),
+                        ),
+                        const SizedBox(width: 14),
+                        Expanded(
+                          child: Text(
+                            version.title,
+                            style: const TextStyle(
+                              fontSize: 18,
+                              fontWeight: FontWeight.w800,
+                              color: Color(0xFF0F172A),
+                              letterSpacing: -0.4,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+
+                    const SizedBox(height: 16),
+                    Divider(
+                      height: 1,
+                      color: Colors.black.withValues(alpha: 0.08),
+                    ),
+                    const SizedBox(height: 14),
+
+                    // Content / Changelog (Scrollable)
+                    Flexible(
+                      child: SingleChildScrollView(
+                        physics: const BouncingScrollPhysics(),
+                        child: version.desc.trim().isNotEmpty
+                            ? _HtmlContentView(htmlContent: version.desc)
+                            : const Text(
+                                'Pembaruan aplikasi telah tersedia. Silakan perbarui aplikasi untuk menikmati fitur dan stabilitas terbaru.',
+                                style: TextStyle(
+                                  fontSize: 13,
+                                  color: Color(0xFF334155),
+                                  height: 1.4,
+                                ),
+                              ),
+                      ),
+                    ),
+
+                    const SizedBox(height: 20),
+
+                    // Action Buttons
+                    Row(
+                      children: [
+                        if (!version.forceUpdate) ...[
+                          Expanded(
+                            child: _buildLiquidGlassButton(
+                              label: 'Nanti Saja',
+                              isPrimary: false,
+                              primaryColor: primaryColor,
+                              onTap: () => _handleDismiss(context),
+                            ),
+                          ),
+                          const SizedBox(width: 10),
+                        ],
+                        Expanded(
+                          child: _buildLiquidGlassButton(
+                            label: version.forceUpdate
+                                ? 'Update Sekarang'
+                                : 'Update',
+                            isPrimary: true,
+                            primaryColor: primaryColor,
+                            onTap: () => _handleUpdateTap(context),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildLiquidGlassButton({
+    required String label,
+    required bool isPrimary,
+    required Color primaryColor,
+    required VoidCallback onTap,
+  }) {
+    final borderRadius = BorderRadius.circular(14);
+
+    return Container(
+      decoration: BoxDecoration(
+        borderRadius: borderRadius,
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: isPrimary ? 0.10 : 0.05),
+            blurRadius: 16,
+            offset: const Offset(0, 5),
+          ),
+          if (isPrimary)
+            BoxShadow(
+              color: primaryColor.withValues(alpha: 0.22),
+              blurRadius: 14,
+              offset: const Offset(0, 4),
+            ),
+        ],
+      ),
+      child: ClipRRect(
+        borderRadius: borderRadius,
+        child: BackdropFilter(
+          filter: ImageFilter.blur(sigmaX: 20, sigmaY: 20),
+          child: Container(
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+                colors: isPrimary
+                    ? [
+                        primaryColor.withValues(alpha: 0.92),
+                        const Color(0xFF1B6B4A).withValues(alpha: 0.86),
+                        primaryColor.withValues(alpha: 0.95),
+                      ]
+                    : [
+                        Colors.white.withValues(alpha: 0.90),
+                        Colors.white.withValues(alpha: 0.70),
+                        Colors.white.withValues(alpha: 0.84),
+                      ],
+                stops: const [0.0, 0.5, 1.0],
+              ),
+              borderRadius: borderRadius,
+              border: Border.all(
+                color: isPrimary
+                    ? Colors.white.withValues(alpha: 0.35)
+                    : primaryColor.withValues(alpha: 0.28),
+                width: 1.2,
+              ),
+            ),
+            child: Material(
+              color: Colors.transparent,
+              child: InkWell(
+                onTap: onTap,
+                borderRadius: borderRadius,
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(
+                    vertical: 13,
+                    horizontal: 12,
+                  ),
+                  child: Center(
+                    child: Text(
+                      label,
+                      style: TextStyle(
+                        color: isPrimary ? Colors.white : primaryColor,
+                        fontWeight: isPrimary
+                            ? FontWeight.w700
+                            : FontWeight.w600,
+                        fontSize: 14,
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ),
           ),
         ),
       ),

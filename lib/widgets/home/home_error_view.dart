@@ -1,3 +1,5 @@
+import 'dart:ui';
+
 import 'package:flutter/material.dart';
 import 'package:mendaki/core/theme/app_theme.dart';
 
@@ -81,62 +83,126 @@ class HomeErrorView extends StatelessWidget {
             ),
             const SizedBox(height: 28),
 
-            // Button to Library (Primary)
-            SizedBox(
-              width: double.infinity,
-              child: FilledButton.icon(
-                key: const Key('home_error_library_button'),
-                onPressed: onOpenLibrary,
-                icon: const Icon(Icons.folder_special_rounded, size: 20),
-                label: Text(
-                  downloadedCount > 0
-                      ? 'Buka Library Offline ($downloadedCount)'
-                      : 'Buka Library Offline',
-                  style: const TextStyle(
-                    fontFamily: 'Plus Jakarta Sans',
-                    fontSize: 14,
-                    fontWeight: FontWeight.w700,
-                  ),
-                ),
-                style: FilledButton.styleFrom(
-                  backgroundColor: AppTheme.primary,
-                  foregroundColor: Colors.white,
-                  padding: const EdgeInsets.symmetric(vertical: 14),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                  elevation: 1,
-                ),
-              ),
+            // Button to Library (Primary Liquid Glass)
+            _buildButton(
+              key: const Key('home_error_library_button'),
+              onTap: onOpenLibrary,
+              icon: Icons.folder_special_rounded,
+              label: downloadedCount > 0
+                  ? 'Buka Library Offline ($downloadedCount)'
+                  : 'Buka Library Offline',
+              isPrimary: true,
             ),
-            const SizedBox(height: 12),
+            const SizedBox(height: 16),
 
-            // Button to Retry (Secondary)
-            SizedBox(
-              width: double.infinity,
-              child: OutlinedButton.icon(
-                key: const Key('home_error_retry_button'),
-                onPressed: onRetry,
-                icon: const Icon(Icons.refresh_rounded, size: 20),
-                label: const Text(
-                  'Coba Muat Ulang',
-                  style: TextStyle(
-                    fontFamily: 'Plus Jakarta Sans',
-                    fontSize: 14,
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-                style: OutlinedButton.styleFrom(
-                  foregroundColor: AppTheme.primary,
-                  side: const BorderSide(color: AppTheme.primary, width: 1.5),
-                  padding: const EdgeInsets.symmetric(vertical: 13),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                ),
-              ),
+            // Button to Retry (Secondary Liquid Glass)
+            _buildButton(
+              key: const Key('home_error_retry_button'),
+              onTap: onRetry,
+              icon: Icons.refresh_rounded,
+              label: 'Coba Muat Ulang',
+              isPrimary: false,
             ),
           ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildButton({
+    required Key key,
+    required VoidCallback onTap,
+    required IconData icon,
+    required String label,
+    required bool isPrimary,
+  }) {
+    final borderRadius = BorderRadius.circular(16);
+
+    return Container(
+      width: double.infinity,
+      decoration: BoxDecoration(
+        borderRadius: borderRadius,
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: isPrimary ? 0.10 : 0.06),
+            blurRadius: 20,
+            offset: const Offset(0, 6),
+          ),
+          if (isPrimary)
+            BoxShadow(
+              color: AppTheme.primary.withValues(alpha: 0.22),
+              blurRadius: 16,
+              offset: const Offset(0, 4),
+            ),
+        ],
+      ),
+      child: ClipRRect(
+        borderRadius: borderRadius,
+        child: BackdropFilter(
+          filter: ImageFilter.blur(sigmaX: 20, sigmaY: 20),
+          child: Container(
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+                colors: isPrimary
+                    ? [
+                        AppTheme.primary.withValues(alpha: 0.92),
+                        const Color(0xFF1B6B4A).withValues(alpha: 0.86),
+                        AppTheme.primary.withValues(alpha: 0.95),
+                      ]
+                    : [
+                        Colors.white.withValues(alpha: 0.90),
+                        Colors.white.withValues(alpha: 0.70),
+                        Colors.white.withValues(alpha: 0.84),
+                      ],
+                stops: const [0.0, 0.5, 1.0],
+              ),
+              borderRadius: borderRadius,
+              border: Border.all(
+                color: isPrimary
+                    ? Colors.white.withValues(alpha: 0.35)
+                    : AppTheme.primary.withValues(alpha: 0.28),
+                width: 1.2,
+              ),
+            ),
+            child: Material(
+              color: Colors.transparent,
+              child: InkWell(
+                key: key,
+                onTap: onTap,
+                borderRadius: borderRadius,
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(
+                    vertical: 14,
+                    horizontal: 16,
+                  ),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Icon(
+                        icon,
+                        size: 20,
+                        color: isPrimary ? Colors.white : AppTheme.primary,
+                      ),
+                      const SizedBox(width: 8),
+                      Text(
+                        label,
+                        style: TextStyle(
+                          fontFamily: 'Plus Jakarta Sans',
+                          fontSize: 14,
+                          fontWeight: isPrimary
+                              ? FontWeight.w700
+                              : FontWeight.w600,
+                          color: isPrimary ? Colors.white : AppTheme.primary,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ),
         ),
       ),
     );
