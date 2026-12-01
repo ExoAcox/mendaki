@@ -83,14 +83,21 @@ class FloatingNavBar extends StatelessWidget {
                           ),
                           _buildNavItem(
                             key: const Key('nav_item_library'),
-                            index: 1,
+                            index: 2,
                             activeIcon: Icons.collections_bookmark_rounded,
                             inactiveIcon: Icons.collections_bookmark_outlined,
                             label: 'Library',
                           ),
                           _buildNavItem(
+                            key: const Key('nav_item_maps'),
+                            index: 1,
+                            activeIcon: Icons.map_rounded,
+                            inactiveIcon: Icons.map_outlined,
+                            label: 'Maps',
+                          ),
+                          _buildNavItem(
                             key: const Key('nav_item_more'),
-                            index: 2,
+                            index: 3,
                             activeIcon: Icons.more_horiz,
                             inactiveIcon: Icons.more_horiz,
                             label: 'More',
@@ -198,7 +205,7 @@ class FloatingNavBar extends StatelessWidget {
         child: AnimatedContainer(
           duration: const Duration(milliseconds: 200),
           curve: Curves.easeInOut,
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
           decoration: BoxDecoration(
             color: isSelected
                 ? AppTheme.primary.withValues(alpha: 0.12)

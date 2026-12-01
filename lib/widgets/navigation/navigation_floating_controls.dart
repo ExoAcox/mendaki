@@ -84,96 +84,98 @@ class NavigationMetricsChip extends StatelessWidget {
             ),
             child: Row(
               children: [
-          // 1. Elapsed Time
-          Expanded(
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                const Icon(
-                  Icons.timer_outlined,
-                  color: AppTheme.primary,
-                  size: 16,
+                // 1. Elapsed Time
+                Expanded(
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      const Icon(
+                        Icons.timer_outlined,
+                        color: AppTheme.primary,
+                        size: 16,
+                      ),
+                      const SizedBox(width: 5),
+                      Flexible(
+                        child: Text(
+                          _formatDuration(elapsedDuration),
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(
+                            fontSize: 12.5,
+                            fontWeight: FontWeight.bold,
+                            color: AppTheme.onSurface,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
-                const SizedBox(width: 5),
-                Flexible(
-                  child: Text(
-                    _formatDuration(elapsedDuration),
-                    overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
-                      fontSize: 12.5,
-                      fontWeight: FontWeight.bold,
-                      color: AppTheme.onSurface,
-                    ),
+
+                _buildDivider(),
+
+                // 2. Jarak yang dilalui (icon kaki)
+                Expanded(
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      const Icon(
+                        Icons.directions_walk_rounded,
+                        color: AppTheme.primary,
+                        size: 17,
+                      ),
+                      const SizedBox(width: 5),
+                      Flexible(
+                        child: Text(
+                          _formatDistance(distanceKm),
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(
+                            fontSize: 12.5,
+                            fontWeight: FontWeight.bold,
+                            color: AppTheme.onSurface,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+
+                _buildDivider(),
+
+                // 3. Altitude
+                Expanded(
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      const Icon(
+                        Icons.landscape_rounded,
+                        color: AppTheme.primary,
+                        size: 16,
+                      ),
+                      const SizedBox(width: 5),
+                      Flexible(
+                        child: Text(
+                          altitude != null
+                              ? '${altitude!.round()} mdpl'
+                              : '-- mdpl',
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(
+                            fontSize: 12.5,
+                            fontWeight: FontWeight.bold,
+                            color: AppTheme.onSurface,
+                          ),
+                        ),
+                      ),
+                    ],
                   ),
                 ),
               ],
             ),
           ),
-
-          _buildDivider(),
-
-          // 2. Jarak yang dilalui (icon kaki)
-          Expanded(
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                const Icon(
-                  Icons.directions_walk_rounded,
-                  color: AppTheme.primary,
-                  size: 17,
-                ),
-                const SizedBox(width: 5),
-                Flexible(
-                  child: Text(
-                    _formatDistance(distanceKm),
-                    overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
-                      fontSize: 12.5,
-                      fontWeight: FontWeight.bold,
-                      color: AppTheme.onSurface,
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ),
-
-          _buildDivider(),
-
-          // 3. Altitude
-          Expanded(
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                const Icon(
-                  Icons.landscape_rounded,
-                  color: AppTheme.primary,
-                  size: 16,
-                ),
-                const SizedBox(width: 5),
-                Flexible(
-                  child: Text(
-                    altitude != null ? '${altitude!.round()} mdpl' : '-- mdpl',
-                    overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
-                      fontSize: 12.5,
-                      fontWeight: FontWeight.bold,
-                      color: AppTheme.onSurface,
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ],
+        ),
       ),
-    ),
-  ),
-),
-);
+    );
   }
 
   Widget _buildDivider() {
@@ -216,9 +218,7 @@ class NavigationFloatingControls extends StatelessWidget {
       children: [
         // 1. Floating Toggle Label Button (Di Atas Compass)
         NavigationFloatingButton(
-          icon: showAllLabels
-              ? Icons.label_rounded
-              : Icons.label_outline_rounded,
+          icon: showAllLabels ? Icons.label_outline : Icons.label_off_outlined,
           color: showAllLabels ? AppTheme.primary : AppTheme.onSurface,
           onTap: onToggleLabelsTap ?? () {},
         ),

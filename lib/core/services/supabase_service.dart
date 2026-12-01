@@ -209,6 +209,34 @@ class SupabaseService {
     return result.mountains;
   }
 
+  /// Mengambil seluruh data gunung untuk ditampilkan sebagai marker di peta Indonesia
+  static Future<List<Mountain>> getAllMountainsForMap() async {
+    if (!isReady) {
+      return await GpxStorageService.getDownloadedMountains(
+        onlyFullyReady: false,
+      );
+    }
+
+    try {
+      final response = await client
+          .from('mountain')
+          .select(
+            'id, name, elevation, location, city, province, difficulty, estimated_time, routes, status, image_url',
+          )
+          .order('elevation', ascending: false);
+
+      return response
+          .map((item) => _mapJsonToMountain(item))
+          .where((m) => m.latitude != null && m.longitude != null)
+          .toList();
+    } catch (e) {
+      debugPrint('Error fetching all mountains for map: $e');
+      return await GpxStorageService.getDownloadedMountains(
+        onlyFullyReady: false,
+      );
+    }
+  }
+
   /// Mengambil detail gunung beserta rutenya dalam 1x hit query
   static Future<Mountain?> getMountainDetail(String mountainId) async {
     if (!isReady) {
@@ -355,25 +383,6 @@ class SupabaseService {
       difficultyVal = int.tryParse(rawDiff.trim()) ?? 3;
     }
 
-    // Status
-    final rawStatus = (json['status']?.toString() ?? 'open').toLowerCase();
-    String statusStr;
-    switch (rawStatus) {
-      case 'open':
-        statusStr = 'Buka';
-        break;
-      case 'closed':
-        statusStr = 'Tutup';
-        break;
-      case 'alert':
-      case 'warning':
-        statusStr = 'Waspada';
-        break;
-      default:
-        statusStr = json['status']?.toString() ?? 'Buka';
-        break;
-    }
-
     // Routes apa adanya dari tabel mountain (array text)
     final List<String> rawRoutes =
         (json['routes'] as List<dynamic>?)?.map((e) => e.toString()).toList() ??
@@ -420,7 +429,7 @@ class SupabaseService {
       routes: routesList,
       rawRoutes: rawRoutes,
       imageUrl: imageUrl,
-      status: statusStr,
+      status: Mountain.parseStatus(json['status']),
       latitude: latitude,
       longitude: longitude,
       cities: cities,

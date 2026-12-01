@@ -36,7 +36,7 @@ class GpxData {
     String province = '',
     int difficulty = 3,
     String estimatedTime = '',
-    String status = '',
+    int status = 0,
     String? gpxAssetPath,
   }) {
     final highestElevation = maxElevation > 0

@@ -13,7 +13,7 @@ class Mountain {
   final String? imageUrl;
   final bool isGpxReady;
   final bool isMapReady;
-  final String status;
+  final int status;
   final double? latitude;
   final double? longitude;
   final List<String> cities;
@@ -125,7 +125,7 @@ class Mountain {
     this.imageUrl,
     this.isGpxReady = false,
     this.isMapReady = false,
-    this.status = 'Buka (Aman)',
+    this.status = 0,
     this.latitude,
     this.longitude,
     this.cities = const [],
@@ -148,7 +148,7 @@ class Mountain {
     String? imageUrl,
     bool? isGpxReady,
     bool? isMapReady,
-    String? status,
+    int? status,
     double? latitude,
     double? longitude,
     List<String>? cities,
@@ -243,7 +243,7 @@ class Mountain {
       imageUrl: json['imageUrl'] as String?,
       isGpxReady: json['isGpxReady'] as bool? ?? false,
       isMapReady: json['isMapReady'] as bool? ?? false,
-      status: json['status'] as String? ?? 'Buka (Aman)',
+      status: parseStatus(json['status']),
       latitude: (json['latitude'] as num?)?.toDouble(),
       longitude: (json['longitude'] as num?)?.toDouble(),
       cities:
@@ -276,5 +276,12 @@ class Mountain {
           const [],
       localImagePath: json['localImagePath'] as String?,
     );
+  }
+
+  /// Parse integer status code (0=hitam, 1=hijau, 2=orange, 3=merah) safely.
+  static int parseStatus(dynamic val) {
+    if (val is num) return val.toInt();
+    if (val is String) return int.tryParse(val.trim()) ?? 0;
+    return 0;
   }
 }
