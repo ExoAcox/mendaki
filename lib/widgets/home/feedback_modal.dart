@@ -172,10 +172,7 @@ class _FeedbackModalState extends State<FeedbackModal> {
         setState(() {
           _isSubmitting = false;
         });
-        AppSnackBar.showError(
-          context,
-          'Gagal mengirim masukan: $e',
-        );
+        AppSnackBar.showError(context, 'Gagal mengirim masukan: $e');
       }
     }
   }
@@ -446,12 +443,12 @@ class _FeedbackModalState extends State<FeedbackModal> {
                               ),
                               validator: (value) {
                                 if (value == null || value.trim().isEmpty) {
-                                  return 'Isi jawaban';
+                                  return 'Salah';
                                 }
                                 final parsed = int.tryParse(value.trim());
                                 if (parsed == null ||
                                     parsed != (_num1 + _num2)) {
-                                  return 'Jawaban salah';
+                                  return 'Salah';
                                 }
                                 return null;
                               },

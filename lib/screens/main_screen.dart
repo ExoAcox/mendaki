@@ -34,6 +34,8 @@ class _MainScreenState extends State<MainScreen> {
   void _onTabSelected(int index) {
     if (_currentIndex == index) return;
 
+    final leavingMapsTab = _currentIndex == 1 && index != 1;
+
     if (index == 0) {
       _homeKey.currentState?.refreshDownloadedCount();
     } else if (index == 1) {
@@ -45,6 +47,12 @@ class _MainScreenState extends State<MainScreen> {
     setState(() {
       _currentIndex = index;
     });
+
+    if (leavingMapsTab) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        _mapsKey.currentState?.resetCameraToDefault();
+      });
+    }
   }
 
   void _onSearchTap() {

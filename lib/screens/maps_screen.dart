@@ -133,6 +133,10 @@ class MapsScreenState extends State<MapsScreen> {
     _searchFocusNode.requestFocus();
   }
 
+  void resetCameraToDefault() {
+    _mapController.move(_indonesiaCenter, _indonesiaZoom);
+  }
+
   void clearSelection() {
     _setSelectedMountain(null);
   }
