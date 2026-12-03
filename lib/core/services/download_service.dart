@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:io';
 import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:mendaki/core/services/gpx_parser_service.dart';
@@ -9,25 +10,6 @@ import 'package:mendaki/core/services/offline_map_service.dart';
 import 'package:mendaki/models/mountain.dart';
 
 enum DownloadType { gpx, map }
-
-@pragma('vm:entry-point')
-void downloadNotificationTapBackground(NotificationResponse response) {
-  if (response.actionId != null) {
-    if (response.actionId!.startsWith('cancel_gpx_')) {
-      final mountainId = response.actionId!.replaceFirst('cancel_gpx_', '');
-      DownloadService.instance.cancelDownload(
-        mountainId,
-        type: DownloadType.gpx,
-      );
-    } else if (response.actionId!.startsWith('cancel_map_')) {
-      final mountainId = response.actionId!.replaceFirst('cancel_map_', '');
-      DownloadService.instance.cancelDownload(
-        mountainId,
-        type: DownloadType.map,
-      );
-    }
-  }
-}
 
 class DownloadTask {
   final Mountain mountain;
@@ -57,12 +39,30 @@ class DownloadService extends ChangeNotifier {
       FlutterLocalNotificationsPlugin();
 
   final Map<String, DownloadTask> _tasks = {};
+  final Set<String> _recentlyCancelledKeys = {};
   bool _isInitialized = false;
+  bool _permissionRequested = false;
+  bool _hasShownBlockedPrompt = false;
+
+  /// Menandakan unduhan dimulai saat izin notifikasi diblokir sehingga UI dapat menampilkan ajakan ke Pengaturan.
+  final ValueNotifier<bool> blockedNotificationPrompt = ValueNotifier<bool>(false);
+
+  static const MethodChannel _settingsChannel = MethodChannel(
+    'ayo.mendaki.bersama/settings',
+  );
+  static const MethodChannel _fgChannel = MethodChannel(
+    'ayo.mendaki.bersama/download_fg',
+  );
 
   static const String channelId = 'mountain_download_channel';
   static const String channelName = 'Unduhan Peta & GPX';
   static const String channelDesc =
       'Menampilkan progress unduhan data GPX dan map offline';
+
+  static const String statusChannelId = 'mountain_download_status_channel';
+  static const String statusChannelName = 'Status Unduhan';
+  static const String statusChannelDesc =
+      'Notifikasi saat unduhan GPX atau map offline selesai atau gagal';
 
   /// Inisialisasi notifikasi lokal
   Future<void> initialize() async {
@@ -90,24 +90,8 @@ class DownloadService extends ChangeNotifier {
       await _notificationsPlugin.initialize(
         settings: initSettings,
         onDidReceiveNotificationResponse: (response) {
-          if (response.actionId != null) {
-            if (response.actionId!.startsWith('cancel_gpx_')) {
-              final mountainId = response.actionId!.replaceFirst(
-                'cancel_gpx_',
-                '',
-              );
-              cancelDownload(mountainId, type: DownloadType.gpx);
-            } else if (response.actionId!.startsWith('cancel_map_')) {
-              final mountainId = response.actionId!.replaceFirst(
-                'cancel_map_',
-                '',
-              );
-              cancelDownload(mountainId, type: DownloadType.map);
-            }
-          }
+          handleNotificationAction(response.actionId);
         },
-        onDidReceiveBackgroundNotificationResponse:
-            downloadNotificationTapBackground,
       );
 
       final androidImpl = _notificationsPlugin
@@ -115,8 +99,7 @@ class DownloadService extends ChangeNotifier {
             AndroidFlutterLocalNotificationsPlugin
           >();
       if (androidImpl != null) {
-        await androidImpl.requestNotificationsPermission();
-        const channel = AndroidNotificationChannel(
+        const progressChannel = AndroidNotificationChannel(
           channelId,
           channelName,
           description: channelDesc,
@@ -124,7 +107,71 @@ class DownloadService extends ChangeNotifier {
           enableVibration: false,
           playSound: false,
         );
-        await androidImpl.createNotificationChannel(channel);
+        const statusChannel = AndroidNotificationChannel(
+          statusChannelId,
+          statusChannelName,
+          description: statusChannelDesc,
+          importance: Importance.high,
+          enableVibration: true,
+          playSound: true,
+        );
+        await androidImpl.createNotificationChannel(progressChannel);
+        await androidImpl.createNotificationChannel(statusChannel);
+      }
+
+      _setupForegroundCancelHandler();
+      _isInitialized = true;
+    } catch (e) {
+      debugPrint('DownloadService initialize warning: $e');
+    }
+  }
+
+  void _setupForegroundCancelHandler() {
+    _fgChannel.setMethodCallHandler((call) async {
+      if (call.method == 'cancelDownload') {
+        final args = call.arguments;
+        final actionId = args is Map ? args['actionId'] as String? : null;
+        if (actionId != null && actionId.isNotEmpty) {
+          handleNotificationAction(actionId);
+        } else {
+          await cancelAllDownloads();
+        }
+      }
+    });
+  }
+
+  /// Menangani actionId tombol aksi pada notifikasi (misal tombol Batal).
+  void handleNotificationAction(String? actionId) {
+    if (actionId == null) return;
+    if (actionId.startsWith('cancel_gpx_')) {
+      final mountainId = actionId.replaceFirst('cancel_gpx_', '');
+      cancelDownload(mountainId, type: DownloadType.gpx);
+    } else if (actionId.startsWith('cancel_map_')) {
+      final mountainId = actionId.replaceFirst('cancel_map_', '');
+      cancelDownload(mountainId, type: DownloadType.map);
+    }
+  }
+
+  /// Memastikan izin notifikasi sudah diminta setelah Activity terpasang.
+  /// Mengembalikan `true` jika notifikasi aktif, atau `false` jika diblokir/ditolak.
+  Future<bool> ensureNotificationPermission() async {
+    if (Platform.environment.containsKey('FLUTTER_TEST')) return true;
+    if (!_isInitialized) {
+      await initialize();
+    }
+
+    try {
+      final androidImpl = _notificationsPlugin
+          .resolvePlatformSpecificImplementation<
+            AndroidFlutterLocalNotificationsPlugin
+          >();
+      if (androidImpl != null) {
+        var enabled = await androidImpl.areNotificationsEnabled() ?? false;
+        if (!enabled && !_permissionRequested) {
+          _permissionRequested = true;
+          enabled = await androidImpl.requestNotificationsPermission() ?? false;
+        }
+        return enabled;
       }
 
       final iosImpl = _notificationsPlugin
@@ -132,11 +179,60 @@ class DownloadService extends ChangeNotifier {
             IOSFlutterLocalNotificationsPlugin
           >();
       if (iosImpl != null) {
-        await iosImpl.requestPermissions(alert: true, badge: true, sound: true);
+        if (!_permissionRequested) {
+          _permissionRequested = true;
+          return await iosImpl.requestPermissions(
+                alert: true,
+                badge: true,
+                sound: true,
+              ) ??
+              false;
+        }
+        final perms = await iosImpl.checkPermissions();
+        return perms?.isEnabled ?? false;
       }
-      _isInitialized = true;
     } catch (e) {
-      debugPrint('DownloadService initialize warning: $e');
+      debugPrint('Notification permission request warning: $e');
+    }
+    return true;
+  }
+
+  /// Membuka halaman pengaturan notifikasi aplikasi di perangkat.
+  Future<void> openNotificationSettings() async {
+    if (Platform.environment.containsKey('FLUTTER_TEST')) return;
+    try {
+      await _settingsChannel.invokeMethod<void>('openNotificationSettings');
+    } catch (e) {
+      debugPrint('Failed to open notification settings: $e');
+    }
+  }
+
+  Future<void> _startForegroundService(String title) async {
+    if (Platform.environment.containsKey('FLUTTER_TEST')) return;
+    if (defaultTargetPlatform != TargetPlatform.android) return;
+    try {
+      await _fgChannel.invokeMethod<void>('start', {'title': title});
+    } catch (e) {
+      debugPrint('Start foreground service warning: $e');
+    }
+  }
+
+  Future<void> _stopForegroundServiceIfIdle() async {
+    if (_tasks.isNotEmpty) return;
+    if (Platform.environment.containsKey('FLUTTER_TEST')) return;
+    if (defaultTargetPlatform != TargetPlatform.android) return;
+    try {
+      await _fgChannel.invokeMethod<void>('stop');
+    } catch (e) {
+      debugPrint('Stop foreground service warning: $e');
+    }
+  }
+
+  Future<void> _notifyIfPermissionBlocked() async {
+    final enabled = await ensureNotificationPermission();
+    if (!enabled && !_hasShownBlockedPrompt) {
+      _hasShownBlockedPrompt = true;
+      blockedNotificationPrompt.value = true;
     }
   }
 
@@ -174,9 +270,16 @@ class DownloadService extends ChangeNotifier {
   // 1. UNDUH HANYA GPX (TIDAK DENGAN MAP)
   // ==========================================
 
+  bool consumeWasCancelled(String mountainId, DownloadType type) {
+    return _recentlyCancelledKeys.remove(_taskKey(mountainId, type));
+  }
+
   Future<bool> startGpxDownload(Mountain mountain) async {
     final key = _taskKey(mountain.id, DownloadType.gpx);
     if (_tasks.containsKey(key)) return false;
+    _recentlyCancelledKeys.remove(key);
+
+    await _notifyIfPermissionBlocked();
 
     final task = DownloadTask(
       mountain: mountain,
@@ -189,6 +292,7 @@ class DownloadService extends ChangeNotifier {
     final notifId = _getNotificationId(mountain.id, DownloadType.gpx);
 
     try {
+      await _startForegroundService('Mengunduh GPX ${mountain.name}');
       await _showStartedNotification(task, notifId);
       await _updateNotificationProgress(task, 'Mengunduh data GPX...', 0.0);
 
@@ -199,6 +303,7 @@ class DownloadService extends ChangeNotifier {
 
       await GpxStorageService.downloadAndSaveGpx(
         mountainId: mountain.id,
+        isCancelled: () => task.isCancelled,
         onProgress: (progress) {
           if (task.isCancelled) return;
           task.progress = progress;
@@ -222,6 +327,7 @@ class DownloadService extends ChangeNotifier {
       );
 
       if (task.isCancelled) {
+        await _cleanupCancelledFiles(task);
         await _handleCancelled(task, notifId);
         return false;
       }
@@ -232,6 +338,7 @@ class DownloadService extends ChangeNotifier {
 
       _tasks.remove(key);
       notifyListeners();
+      await _stopForegroundServiceIfIdle();
 
       await _showCompletedNotification(
         mountain,
@@ -243,8 +350,15 @@ class DownloadService extends ChangeNotifier {
       return true;
     } catch (e) {
       debugPrint('Error downloading GPX for ${mountain.name}: $e');
+      if (task.isCancelled) {
+        _recentlyCancelledKeys.add(key);
+        await _cleanupCancelledFiles(task);
+        await _handleCancelled(task, notifId);
+        return false;
+      }
       _tasks.remove(key);
       notifyListeners();
+      await _stopForegroundServiceIfIdle();
       await _showFailedNotification(mountain, DownloadType.gpx, notifId);
       return false;
     }
@@ -257,6 +371,9 @@ class DownloadService extends ChangeNotifier {
   Future<bool> startMapDownload(Mountain mountain) async {
     final key = _taskKey(mountain.id, DownloadType.map);
     if (_tasks.containsKey(key)) return false;
+    _recentlyCancelledKeys.remove(key);
+
+    await _notifyIfPermissionBlocked();
 
     final task = DownloadTask(
       mountain: mountain,
@@ -269,6 +386,7 @@ class DownloadService extends ChangeNotifier {
     final notifId = _getNotificationId(mountain.id, DownloadType.map);
 
     try {
+      await _startForegroundService('Mengunduh Map ${mountain.name}');
       await _showStartedNotification(task, notifId);
       await _updateNotificationProgress(task, 'Menghitung area map...', 0.0);
 
@@ -330,6 +448,7 @@ class DownloadService extends ChangeNotifier {
       );
 
       if (task.isCancelled) {
+        await _cleanupCancelledFiles(task);
         await _handleCancelled(task, notifId);
         return false;
       }
@@ -340,6 +459,7 @@ class DownloadService extends ChangeNotifier {
 
       _tasks.remove(key);
       notifyListeners();
+      await _stopForegroundServiceIfIdle();
 
       await _showCompletedNotification(
         mountain,
@@ -351,8 +471,15 @@ class DownloadService extends ChangeNotifier {
       return true;
     } catch (e) {
       debugPrint('Error downloading map for ${mountain.name}: $e');
+      if (task.isCancelled) {
+        _recentlyCancelledKeys.add(key);
+        await _cleanupCancelledFiles(task);
+        await _handleCancelled(task, notifId);
+        return false;
+      }
       _tasks.remove(key);
       notifyListeners();
+      await _stopForegroundServiceIfIdle();
       await _showFailedNotification(mountain, DownloadType.map, notifId);
       return false;
     }
@@ -361,6 +488,18 @@ class DownloadService extends ChangeNotifier {
   // ==========================================
   // PEMBATALAN UNDUHAN
   // ==========================================
+
+  Future<void> cancelAllDownloads() async {
+    final targets = List<DownloadTask>.from(_tasks.values);
+    for (final task in targets) {
+      task.isCancelled = true;
+      task.statusText = 'Membatalkan unduhan...';
+      notifyListeners();
+
+      final notifId = _getNotificationId(task.mountain.id, task.type);
+      await _handleCancelled(task, notifId);
+    }
+  }
 
   Future<void> cancelDownload(String mountainId, {DownloadType? type}) async {
     final targets = <DownloadTask>[];
@@ -384,19 +523,33 @@ class DownloadService extends ChangeNotifier {
     }
   }
 
+  Future<void> _cleanupCancelledFiles(DownloadTask task) async {
+    if (task.type == DownloadType.gpx) {
+      await GpxStorageService.deleteDownloadedMountain(task.mountain.id);
+    } else if (task.type == DownloadType.map) {
+      await OfflineMapService.deleteOfflineMap(task.mountain.id);
+    }
+  }
+
   Future<void> _handleCancelled(DownloadTask task, int notifId) async {
-    _tasks.remove(_taskKey(task.mountain.id, task.type));
+    final key = _taskKey(task.mountain.id, task.type);
+    _recentlyCancelledKeys.add(key);
+    final wasActive = _tasks.remove(key) != null;
     notifyListeners();
+    await _stopForegroundServiceIfIdle();
+    await _cleanupCancelledFiles(task);
+    if (!wasActive) return;
 
     try {
       if (Platform.environment.containsKey('FLUTTER_TEST')) return;
 
       const androidDetails = AndroidNotificationDetails(
-        channelId,
-        channelName,
-        channelDescription: channelDesc,
-        importance: Importance.low,
-        priority: Priority.low,
+        statusChannelId,
+        statusChannelName,
+        channelDescription: statusChannelDesc,
+        icon: '@drawable/ic_notification',
+        importance: Importance.high,
+        priority: Priority.high,
         autoCancel: true,
         ongoing: false,
         onlyAlertOnce: true,
@@ -463,6 +616,7 @@ class DownloadService extends ChangeNotifier {
     String body,
     double progress,
   ) async {
+    if (task.isCancelled) return;
     task.progress = progress;
     task.statusText = body;
 
@@ -478,34 +632,14 @@ class DownloadService extends ChangeNotifier {
           ? 'Mengunduh GPX ${task.mountain.name}'
           : 'Mengunduh Map ${task.mountain.name}';
 
-      final androidDetails = AndroidNotificationDetails(
-        channelId,
-        channelName,
-        channelDescription: channelDesc,
-        importance: Importance.low,
-        priority: Priority.low,
-        ongoing: true,
-        autoCancel: false,
-        showProgress: true,
-        maxProgress: 100,
-        progress: percent,
-        onlyAlertOnce: true,
-        actions: <AndroidNotificationAction>[
-          AndroidNotificationAction(
-            actionId,
-            'Batal',
-            showsUserInterface: false,
-            cancelNotification: false,
-          ),
-        ],
-      );
-
-      await _notificationsPlugin.show(
-        id: _getNotificationId(task.mountain.id, task.type),
-        title: title,
-        body: body,
-        notificationDetails: NotificationDetails(android: androidDetails),
-      );
+      if (task.isCancelled) return;
+      await _fgChannel.invokeMethod<void>('update', {
+        'title': title,
+        'body': body,
+        'progress': percent,
+        'indeterminate': percent == 0,
+        'actionId': actionId,
+      });
     } catch (e) {
       debugPrint('Update notification error: $e');
     }
@@ -522,11 +656,12 @@ class DownloadService extends ChangeNotifier {
 
     try {
       const androidDetails = AndroidNotificationDetails(
-        channelId,
-        channelName,
-        channelDescription: channelDesc,
-        importance: Importance.defaultImportance,
-        priority: Priority.defaultPriority,
+        statusChannelId,
+        statusChannelName,
+        channelDescription: statusChannelDesc,
+        icon: '@drawable/ic_notification',
+        importance: Importance.high,
+        priority: Priority.high,
         ongoing: false,
         autoCancel: true,
       );
@@ -560,9 +695,10 @@ class DownloadService extends ChangeNotifier {
 
     try {
       const androidDetails = AndroidNotificationDetails(
-        channelId,
-        channelName,
-        channelDescription: channelDesc,
+        statusChannelId,
+        statusChannelName,
+        channelDescription: statusChannelDesc,
+        icon: '@drawable/ic_notification',
         importance: Importance.high,
         priority: Priority.high,
         ongoing: false,

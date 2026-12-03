@@ -109,6 +109,33 @@ void main() {
         'slamet', // Sulit (3)
         'argopuro', // Sangat Sulit (4)
       ]);
+
+      // Tie-breaker: same difficulty -> lowest elevation first
+      final sameDifficulty = [
+        Mountain(
+          id: 'high',
+          name: 'High',
+          elevation: 2500,
+          location: '',
+          province: '',
+          difficulty: 2,
+          estimatedTime: '2-3 Jam',
+        ),
+        Mountain(
+          id: 'low',
+          name: 'Low',
+          elevation: 1700,
+          location: '',
+          province: '',
+          difficulty: 2,
+          estimatedTime: '1-2 Jam',
+        ),
+      ];
+      final tieBroken = MountainSortService.sort(
+        sameDifficulty,
+        MountainSortOption.difficultyAsc,
+      );
+      expect(tieBroken.map((m) => m.id).toList(), ['low', 'high']);
     });
 
     test('sorts by difficulty descending (Sangat Sulit -> Sulit -> Sedang -> Mudah)', () {

@@ -382,7 +382,7 @@ class GpxStorageService {
       final mtnPath = await getLocalMountainFilePath(mountainId);
       final imgPath = await getLocalImageFilePath(mountainId);
 
-      for (final p in [gpxPath, metaPath, mtnPath, imgPath]) {
+      for (final p in [gpxPath, '$gpxPath.tmp', metaPath, mtnPath, imgPath]) {
         final f = File(p);
         if (await f.exists()) {
           await f.delete();
@@ -537,9 +537,10 @@ class GpxStorageService {
 
   /// Mengunduh file GPX dari Supabase Storage dengan streaming progress (0.0 - 1.0)
   /// dan otomatis menyimpan metadata ETag untuk sinkronisasi berikutnya
-  static Future<File> downloadAndSaveGpx({
+  static Future<File?> downloadAndSaveGpx({
     required String mountainId,
     void Function(double progress)? onProgress,
+    bool Function()? isCancelled,
   }) async {
     final finalPath = await getLocalGpxFilePath(mountainId);
     final tempPath = '$finalPath.tmp';
@@ -590,10 +591,20 @@ class GpxStorageService {
       final totalBytes = response.contentLength;
       int receivedBytes = 0;
 
-      sink = tempFile.openWrite();
+      final activeSink = tempFile.openWrite();
+      sink = activeSink;
 
       await for (final chunk in response) {
-        sink.add(chunk);
+        if (isCancelled?.call() == true) {
+          await activeSink.close();
+          sink = null;
+          if (await tempFile.exists()) {
+            await tempFile.delete();
+          }
+          client.close(force: true);
+          return null;
+        }
+        activeSink.add(chunk);
         receivedBytes += chunk.length;
 
         if (totalBytes > 0 && onProgress != null) {
@@ -602,8 +613,17 @@ class GpxStorageService {
         }
       }
 
-      await sink.flush();
-      await sink.close();
+      if (isCancelled?.call() == true) {
+        await activeSink.close();
+        sink = null;
+        if (await tempFile.exists()) {
+          await tempFile.delete();
+        }
+        return null;
+      }
+
+      await activeSink.flush();
+      await activeSink.close();
       sink = null;
 
       // Pindahkan dari temp ke final file secara atomik

@@ -60,7 +60,7 @@ class NavigationMapViewport extends StatelessWidget {
         initialCenter: initialCenter,
         initialZoom: initialZoom,
         initialRotation: initialRotation,
-        minZoom: 14,
+        minZoom: 13,
         maxZoom: 16,
         cameraConstraint: CameraConstraint.containCenter(
           bounds: _calculateBounds(),
@@ -83,7 +83,7 @@ class NavigationMapViewport extends StatelessWidget {
                 )
               : null,
           userAgentPackageName: 'ayo.mendaki.bersama',
-          minZoom: 14,
+          minZoom: 13,
           maxZoom: 16,
           minNativeZoom: 16,
           maxNativeZoom: 16,

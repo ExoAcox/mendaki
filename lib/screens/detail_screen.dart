@@ -126,10 +126,21 @@ class _DetailScreenState extends State<DetailScreen> {
           'Map offline ${_mountain.name} berhasil disimpan!',
         );
       } else {
-        AppSnackBar.showError(
-          context,
-          'Gagal mengunduh map ${_mountain.name}',
+        final wasCancelled = DownloadService.instance.consumeWasCancelled(
+          _mountain.id,
+          DownloadType.map,
         );
+        if (wasCancelled) {
+          AppSnackBar.showInfo(
+            context,
+            'Unduhan map ${_mountain.name} dibatalkan',
+          );
+        } else {
+          AppSnackBar.showError(
+            context,
+            'Gagal mengunduh map ${_mountain.name}',
+          );
+        }
       }
     } catch (e) {
       if (mounted) {

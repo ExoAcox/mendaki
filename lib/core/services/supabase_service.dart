@@ -159,6 +159,16 @@ class SupabaseService {
         case MountainSortOption.alphabeticalDesc:
           orderedQuery = query.order('name', ascending: false);
           break;
+        case MountainSortOption.difficultyAsc:
+          orderedQuery = query
+              .order('difficulty', ascending: true)
+              .order('elevation', ascending: true);
+          break;
+        case MountainSortOption.difficultyDesc:
+          orderedQuery = query
+              .order('difficulty', ascending: false)
+              .order('elevation', ascending: false);
+          break;
         case MountainSortOption.elevationDesc:
         default:
           orderedQuery = query.order('elevation', ascending: false);

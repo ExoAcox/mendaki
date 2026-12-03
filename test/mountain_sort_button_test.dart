@@ -46,6 +46,8 @@ void main() {
       expect(find.text('Nama Gunung (Z - A)'), findsOneWidget);
       expect(find.text('Estimasi Waktu Tercepat'), findsOneWidget);
       expect(find.text('Estimasi Waktu Terlama'), findsOneWidget);
+      expect(find.text('Tingkat Kesulitan Tersulit'), findsOneWidget);
+      expect(find.text('Tingkat Kesulitan Termudah'), findsOneWidget);
 
       // Verify keys
       expect(find.byKey(const Key('sort_option_alphabeticalAsc')), findsOneWidget);
@@ -54,6 +56,8 @@ void main() {
       expect(find.byKey(const Key('sort_option_elevationAsc')), findsOneWidget);
       expect(find.byKey(const Key('sort_option_timeAsc')), findsOneWidget);
       expect(find.byKey(const Key('sort_option_timeDesc')), findsOneWidget);
+      expect(find.byKey(const Key('sort_option_difficultyDesc')), findsOneWidget);
+      expect(find.byKey(const Key('sort_option_difficultyAsc')), findsOneWidget);
 
       // Select Nama Gunung (A - Z)
       await tester.tap(find.byKey(const Key('sort_option_alphabeticalAsc')));

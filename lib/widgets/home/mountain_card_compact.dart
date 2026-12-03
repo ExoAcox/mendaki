@@ -127,10 +127,21 @@ class _MountainCardCompactState extends State<MountainCardCompact> {
           'GPX ${widget.mountain.name} berhasil disimpan!',
         );
       } else if (!success && mounted) {
-        AppSnackBar.showError(
-          context,
-          'Gagal mengunduh GPX ${widget.mountain.name}',
+        final wasCancelled = DownloadService.instance.consumeWasCancelled(
+          widget.mountain.id,
+          DownloadType.gpx,
         );
+        if (wasCancelled) {
+          AppSnackBar.showInfo(
+            context,
+            'Unduhan GPX ${widget.mountain.name} dibatalkan',
+          );
+        } else {
+          AppSnackBar.showError(
+            context,
+            'Gagal mengunduh GPX ${widget.mountain.name}',
+          );
+        }
       }
     } catch (e) {
       if (mounted) {

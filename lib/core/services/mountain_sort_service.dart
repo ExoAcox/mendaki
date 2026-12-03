@@ -214,7 +214,7 @@ class MountainSortService {
           final diffA = getDifficultyRank(a.difficulty);
           final diffB = getDifficultyRank(b.difficulty);
           if (diffA != diffB) return diffA.compareTo(diffB);
-          return b.elevation.compareTo(a.elevation);
+          return a.elevation.compareTo(b.elevation);
 
         case MountainSortOption.difficultyDesc:
           final diffA = getDifficultyRank(a.difficulty);
