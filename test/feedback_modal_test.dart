@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:mendaki/widgets/home/feedback_modal.dart';
+import 'package:mendaki/widgets/common/liquid_glass_button.dart';
+import 'package:mendaki/widgets/common/feedback_modal.dart';
 
 void main() {
   testWidgets(
@@ -35,7 +36,7 @@ void main() {
       expect(find.text('Hasil'), findsOneWidget);
 
       // Verify submit button
-      expect(find.widgetWithText(ElevatedButton, 'Kirim'), findsOneWidget);
+      expect(find.widgetWithText(LiquidGlassButton, 'Kirim'), findsOneWidget);
     },
   );
 
@@ -57,7 +58,7 @@ void main() {
     );
 
     // Attempt submit with empty captcha
-    await tester.tap(find.widgetWithText(ElevatedButton, 'Kirim'));
+    await tester.tap(find.widgetWithText(LiquidGlassButton, 'Kirim'));
     await tester.pump();
     expect(find.text('Salah'), findsOneWidget);
 
@@ -66,7 +67,7 @@ void main() {
       find.byType(TextFormField).at(2), // captcha field
       '99999',
     );
-    await tester.tap(find.widgetWithText(ElevatedButton, 'Kirim'));
+    await tester.tap(find.widgetWithText(LiquidGlassButton, 'Kirim'));
     await tester.pump();
     expect(find.text('Salah'), findsOneWidget);
   });

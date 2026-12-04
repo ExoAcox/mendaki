@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:mendaki/widgets/home/floating_nav_bar.dart';
+import 'package:mendaki/widgets/common/floating_nav_bar.dart';
 
 void main() {
   group('FloatingNavBar Widget Tests', () {

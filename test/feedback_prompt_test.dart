@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:mendaki/widgets/home/feedback_modal.dart';
-import 'package:mendaki/widgets/home/feedback_prompt.dart';
+import 'package:mendaki/widgets/common/feedback_modal.dart';
+import 'package:mendaki/widgets/common/feedback_prompt.dart';
 
 void main() {
   group('FeedbackPrompt Widget Tests', () {

@@ -8,7 +8,7 @@ import 'package:mendaki/screens/home_screen.dart';
 import 'package:mendaki/screens/library_screen.dart';
 import 'package:mendaki/screens/maps_screen.dart';
 import 'package:mendaki/screens/more_screen.dart';
-import 'package:mendaki/widgets/home/floating_nav_bar.dart';
+import 'package:mendaki/widgets/common/floating_nav_bar.dart';
 import 'package:mendaki/widgets/map/map_mountain_preview_card.dart';
 
 class MainScreen extends StatefulWidget {

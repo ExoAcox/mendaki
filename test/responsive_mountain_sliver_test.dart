@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mendaki/models/mountain.dart';
-import 'package:mendaki/widgets/home/mountain_card.dart';
-import 'package:mendaki/widgets/home/responsive_mountain_sliver.dart';
+import 'package:mendaki/widgets/common/mountain_card.dart';
+import 'package:mendaki/widgets/common/responsive_mountain_sliver.dart';
 
 void main() {
   group('ResponsiveMountainSliver Tests', () {

@@ -8,7 +8,7 @@ import 'package:mendaki/core/theme/app_snack_bar.dart';
 import 'package:mendaki/core/theme/app_theme.dart';
 import 'package:mendaki/models/mountain.dart';
 import 'package:mendaki/screens/detail_screen.dart';
-import 'package:mendaki/widgets/home/telemetry_item.dart';
+import 'package:mendaki/widgets/common/telemetry_item.dart';
 
 class MapMountainPreviewCard extends StatefulWidget {
   final Mountain mountain;

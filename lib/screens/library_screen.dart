@@ -1,7 +1,6 @@
-import 'dart:ui';
-
 import 'package:flutter/material.dart';
 import 'package:mendaki/core/services/gpx_storage_service.dart';
+import 'package:mendaki/widgets/common/liquid_glass_button.dart';
 import 'package:mendaki/core/services/mountain_sort_service.dart';
 import 'package:mendaki/core/services/offline_map_service.dart';
 import 'package:mendaki/core/services/storage_info_service.dart';
@@ -10,13 +9,13 @@ import 'package:mendaki/core/theme/app_snack_bar.dart';
 import 'package:mendaki/core/theme/app_theme.dart';
 import 'package:mendaki/models/mountain.dart';
 import 'package:mendaki/screens/detail_screen.dart';
-import 'package:mendaki/widgets/home/empty_mountain_view.dart';
+import 'package:mendaki/widgets/common/empty_mountain_view.dart';
 import 'package:mendaki/widgets/home/home_app_bar.dart';
 import 'package:mendaki/widgets/home/home_search_bar.dart';
-import 'package:mendaki/widgets/home/mountain_card.dart';
-import 'package:mendaki/widgets/home/mountain_card_compact.dart';
-import 'package:mendaki/widgets/home/mountain_section_header.dart';
-import 'package:mendaki/widgets/home/responsive_mountain_sliver.dart';
+import 'package:mendaki/widgets/common/mountain_card.dart';
+import 'package:mendaki/widgets/common/mountain_card_compact.dart';
+import 'package:mendaki/widgets/common/mountain_section_header.dart';
+import 'package:mendaki/widgets/common/responsive_mountain_sliver.dart';
 import 'package:mendaki/widgets/library/delete_mountain_dialog.dart';
 import 'package:mendaki/widgets/library/delete_storage_dialog.dart';
 import 'package:mendaki/widgets/library/offline_storage_bar.dart';
@@ -387,83 +386,19 @@ class LibraryScreenState extends State<LibraryScreen> {
   }
 
   Widget _buildExploreButton() {
-    final borderRadius = BorderRadius.circular(14);
-    return Container(
-      decoration: BoxDecoration(
-        borderRadius: borderRadius,
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.10),
-            blurRadius: 20,
-            offset: const Offset(0, 6),
-          ),
-          BoxShadow(
-            color: AppTheme.primary.withValues(alpha: 0.22),
-            blurRadius: 16,
-            offset: const Offset(0, 4),
-          ),
-        ],
-      ),
-      child: ClipRRect(
-        borderRadius: borderRadius,
-        child: BackdropFilter(
-          filter: ImageFilter.blur(sigmaX: 20, sigmaY: 20),
-          child: Container(
-            decoration: BoxDecoration(
-              gradient: LinearGradient(
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-                colors: [
-                  AppTheme.primary.withValues(alpha: 0.92),
-                  const Color(0xFF1B6B4A).withValues(alpha: 0.86),
-                  AppTheme.primary.withValues(alpha: 0.95),
-                ],
-                stops: const [0.0, 0.5, 1.0],
-              ),
-              borderRadius: borderRadius,
-              border: Border.all(
-                color: Colors.white.withValues(alpha: 0.35),
-                width: 1.2,
-              ),
-            ),
-            child: Material(
-              color: Colors.transparent,
-              child: InkWell(
-                onTap: () {
-                  if (widget.onExploreTap != null) {
-                    widget.onExploreTap!();
-                  } else if (Navigator.of(context).canPop()) {
-                    Navigator.of(context).pop();
-                  }
-                },
-                borderRadius: borderRadius,
-                child: const Padding(
-                  padding: EdgeInsets.symmetric(horizontal: 20, vertical: 12),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Icon(
-                        Icons.explore_rounded,
-                        size: 18,
-                        color: AppTheme.onPrimary,
-                      ),
-                      SizedBox(width: 8),
-                      Text(
-                        'Jelajahi Gunung',
-                        style: TextStyle(
-                          fontSize: 14,
-                          fontWeight: FontWeight.w600,
-                          color: AppTheme.onPrimary,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-            ),
-          ),
-        ),
-      ),
+    return LiquidGlassButton(
+      label: 'Jelajahi Gunung',
+      icon: Icons.explore_rounded,
+      expanded: false,
+      fontWeight: FontWeight.w600,
+      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
+      onTap: () {
+        if (widget.onExploreTap != null) {
+          widget.onExploreTap!();
+        } else if (Navigator.of(context).canPop()) {
+          Navigator.of(context).pop();
+        }
+      },
     );
   }
 }

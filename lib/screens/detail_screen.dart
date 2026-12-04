@@ -11,7 +11,7 @@ import 'package:mendaki/widgets/detail/detail_bottom_bar.dart';
 import 'package:mendaki/widgets/detail/detail_map_header.dart';
 import 'package:mendaki/widgets/detail/detail_quick_stats.dart';
 import 'package:mendaki/widgets/detail/detail_route_item.dart';
-import 'package:mendaki/widgets/home/feedback_prompt.dart';
+import 'package:mendaki/widgets/common/feedback_prompt.dart';
 
 class DetailScreen extends StatefulWidget {
   final Mountain mountain;

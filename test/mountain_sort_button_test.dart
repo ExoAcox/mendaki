@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mendaki/core/services/mountain_sort_service.dart';
-import 'package:mendaki/widgets/home/mountain_sort_button.dart';
+import 'package:mendaki/widgets/common/mountain_sort_button.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();

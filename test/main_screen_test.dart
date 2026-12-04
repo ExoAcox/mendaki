@@ -8,7 +8,7 @@ import 'package:mendaki/screens/main_screen.dart';
 import 'package:mendaki/screens/maps_screen.dart';
 import 'package:mendaki/widgets/map/map_search_bar.dart';
 import 'package:mendaki/screens/more_screen.dart';
-import 'package:mendaki/widgets/home/floating_nav_bar.dart';
+import 'package:mendaki/widgets/common/floating_nav_bar.dart';
 
 void main() {
   group('MainScreen Widget Tests', () {

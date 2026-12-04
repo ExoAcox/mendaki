@@ -15,17 +15,17 @@ import 'package:mendaki/models/mountain.dart';
 import 'package:mendaki/screens/detail_screen.dart';
 import 'package:mendaki/screens/library_screen.dart';
 import 'package:mendaki/screens/navigation_screen.dart';
-import 'package:mendaki/widgets/home/empty_mountain_view.dart';
-import 'package:mendaki/widgets/home/feedback_prompt.dart';
+import 'package:mendaki/widgets/common/empty_mountain_view.dart';
+import 'package:mendaki/widgets/common/feedback_prompt.dart';
 import 'package:mendaki/widgets/home/home_app_bar.dart';
 import 'package:mendaki/widgets/home/home_error_view.dart';
 import 'package:mendaki/widgets/home/home_filter_chips.dart';
 import 'package:mendaki/widgets/home/home_search_bar.dart';
-import 'package:mendaki/widgets/home/mountain_card.dart';
-import 'package:mendaki/widgets/home/mountain_card_compact.dart';
+import 'package:mendaki/widgets/common/mountain_card.dart';
+import 'package:mendaki/widgets/common/mountain_card_compact.dart';
 import 'package:mendaki/widgets/home/mountain_category_button.dart';
-import 'package:mendaki/widgets/home/mountain_section_header.dart';
-import 'package:mendaki/widgets/home/responsive_mountain_sliver.dart';
+import 'package:mendaki/widgets/common/mountain_section_header.dart';
+import 'package:mendaki/widgets/common/responsive_mountain_sliver.dart';
 import 'package:mendaki/widgets/home/version_update_dialog.dart';
 
 class HomeScreen extends StatefulWidget {

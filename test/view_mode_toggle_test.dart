@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mendaki/core/services/view_preference_service.dart';
-import 'package:mendaki/widgets/home/view_mode_toggle.dart';
+import 'package:mendaki/widgets/common/view_mode_toggle.dart';
 
 void main() {
   group('ViewModeToggle Widget Tests', () {

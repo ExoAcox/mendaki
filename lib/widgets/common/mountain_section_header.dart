@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:mendaki/core/services/mountain_sort_service.dart';
 import 'package:mendaki/core/theme/app_theme.dart';
-import 'package:mendaki/widgets/home/mountain_sort_button.dart';
-import 'package:mendaki/widgets/home/view_mode_toggle.dart';
+import 'package:mendaki/widgets/common/mountain_sort_button.dart';
+import 'package:mendaki/widgets/common/view_mode_toggle.dart';
 
 /// Baris header bagian atas daftar gunung di halaman Home dan Library
 /// Menampilkan jumlah gunung tersedia, tombol sorting, dan tombol toggle view mode

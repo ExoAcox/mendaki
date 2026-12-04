@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:mendaki/core/theme/app_theme.dart';
-import 'package:mendaki/widgets/home/feedback_modal.dart';
+import 'package:mendaki/widgets/common/feedback_modal.dart';
 
 class FeedbackPrompt extends StatelessWidget {
   final String title;

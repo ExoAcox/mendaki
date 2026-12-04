@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mendaki/models/mountain.dart';
-import 'package:mendaki/widgets/home/mountain_card.dart';
+import 'package:mendaki/widgets/common/mountain_card.dart';
 
 void main() {
   const testMountain = Mountain(

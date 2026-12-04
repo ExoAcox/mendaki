@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:mendaki/core/services/supabase_service.dart';
 import 'package:mendaki/core/theme/app_snack_bar.dart';
 import 'package:mendaki/core/theme/app_theme.dart';
+import 'package:mendaki/widgets/common/liquid_glass_button.dart';
 
 class FeedbackModal extends StatefulWidget {
   final String initialType;
@@ -478,47 +479,12 @@ class _FeedbackModalState extends State<FeedbackModal> {
                       const SizedBox(height: 24),
 
                       // Submit Button
-                      Container(
-                        width: double.infinity,
-                        decoration: BoxDecoration(
-                          borderRadius: BorderRadius.circular(14),
-                          boxShadow: [
-                            BoxShadow(
-                              color: AppTheme.primary.withValues(alpha: 0.28),
-                              blurRadius: 16,
-                              offset: const Offset(0, 4),
-                            ),
-                          ],
-                        ),
-                        child: ElevatedButton(
-                          onPressed: _isSubmitting ? null : _handleSubmit,
-                          style: ElevatedButton.styleFrom(
-                            backgroundColor: AppTheme.primary,
-                            foregroundColor: AppTheme.onPrimary,
-                            padding: const EdgeInsets.symmetric(vertical: 14),
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(14),
-                            ),
-                            elevation: 0,
-                            shadowColor: Colors.transparent,
-                          ),
-                          child: _isSubmitting
-                              ? const SizedBox(
-                                  width: 20,
-                                  height: 20,
-                                  child: CircularProgressIndicator(
-                                    strokeWidth: 2,
-                                    color: AppTheme.onPrimary,
-                                  ),
-                                )
-                              : const Text(
-                                  'Kirim',
-                                  style: TextStyle(
-                                    fontSize: 15,
-                                    fontWeight: FontWeight.w700,
-                                  ),
-                                ),
-                        ),
+                      LiquidGlassButton(
+                        label: 'Kirim',
+                        fontSize: 15,
+                        padding: const EdgeInsets.symmetric(vertical: 14),
+                        isLoading: _isSubmitting,
+                        onTap: _handleSubmit,
                       ),
                     ],
                   ),

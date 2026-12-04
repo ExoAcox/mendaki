@@ -5,7 +5,8 @@ import 'package:url_launcher/url_launcher.dart';
 import 'package:mendaki/core/config/app_config.dart';
 import 'package:mendaki/core/theme/app_snack_bar.dart';
 import 'package:mendaki/core/theme/app_theme.dart';
-import 'package:mendaki/widgets/home/feedback_modal.dart';
+import 'package:mendaki/widgets/common/liquid_glass_button.dart';
+import 'package:mendaki/widgets/common/feedback_modal.dart';
 
 class MoreScreen extends StatelessWidget {
   const MoreScreen({super.key});
@@ -394,73 +395,12 @@ class MoreScreen extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 16),
-          Container(
-            width: double.infinity,
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(14),
-              boxShadow: [
-                BoxShadow(
-                  color: Colors.black.withValues(alpha: 0.10),
-                  blurRadius: 20,
-                  offset: const Offset(0, 6),
-                ),
-                BoxShadow(
-                  color: AppTheme.primary.withValues(alpha: 0.22),
-                  blurRadius: 16,
-                  offset: const Offset(0, 4),
-                ),
-              ],
-            ),
-            child: ClipRRect(
-              borderRadius: BorderRadius.circular(14),
-              child: BackdropFilter(
-                filter: ImageFilter.blur(sigmaX: 20, sigmaY: 20),
-                child: Container(
-                  decoration: BoxDecoration(
-                    gradient: LinearGradient(
-                      begin: Alignment.topLeft,
-                      end: Alignment.bottomRight,
-                      colors: [
-                        AppTheme.primary.withValues(alpha: 0.92),
-                        const Color(0xFF1B6B4A).withValues(alpha: 0.86),
-                        AppTheme.primary.withValues(alpha: 0.95),
-                      ],
-                      stops: const [0.0, 0.5, 1.0],
-                    ),
-                    borderRadius: BorderRadius.circular(14),
-                    border: Border.all(
-                      color: Colors.white.withValues(alpha: 0.35),
-                      width: 1.2,
-                    ),
-                  ),
-                  child: Material(
-                    color: Colors.transparent,
-                    child: InkWell(
-                      key: const Key('more_feedback_button'),
-                      onTap: () =>
-                          FeedbackModal.show(context, initialType: 'request'),
-                      borderRadius: BorderRadius.circular(14),
-                      splashColor: Colors.white.withValues(alpha: 0.15),
-                      highlightColor: Colors.white.withValues(alpha: 0.08),
-                      child: const Padding(
-                        padding: EdgeInsets.symmetric(vertical: 14),
-                        child: Center(
-                          child: Text(
-                            'Kirim Masukan & Request',
-                            style: TextStyle(
-                              color: Colors.white,
-                              fontWeight: FontWeight.w700,
-                              fontSize: 13.5,
-                              fontFamily: 'Plus Jakarta Sans',
-                            ),
-                          ),
-                        ),
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-            ),
+          LiquidGlassButton(
+            buttonKey: const Key('more_feedback_button'),
+            label: 'Kirim Masukan & Request',
+            fontSize: 13.5,
+            padding: const EdgeInsets.symmetric(vertical: 14),
+            onTap: () => FeedbackModal.show(context, initialType: 'request'),
           ),
         ],
       ),
