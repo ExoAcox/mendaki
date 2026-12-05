@@ -11,6 +11,7 @@ class MountainCategory {
     MountainCategory(slug: '7s_jateng', title: '7 Summit Jawa Tengah'),
     MountainCategory(slug: '7s_jabar', title: '7 Summit Jawa Barat'),
     MountainCategory(slug: '3s_jateng', title: 'Triple S Jawa Tengah'),
+    MountainCategory(slug: 'sapaguci_garut', title: 'Sapaguci Garut'),
   ];
 
   static MountainCategory? fromSlugOrTitle(String? value) {
