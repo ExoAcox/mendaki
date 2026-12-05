@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:io';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter/widgets.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:mendaki/core/services/gpx_parser_service.dart';
@@ -45,7 +46,9 @@ class DownloadService extends ChangeNotifier {
   bool _hasShownBlockedPrompt = false;
 
   /// Menandakan unduhan dimulai saat izin notifikasi diblokir sehingga UI dapat menampilkan ajakan ke Pengaturan.
-  final ValueNotifier<bool> blockedNotificationPrompt = ValueNotifier<bool>(false);
+  final ValueNotifier<bool> blockedNotificationPrompt = ValueNotifier<bool>(
+    false,
+  );
 
   static const MethodChannel _settingsChannel = MethodChannel(
     'ayo.mendaki.bersama/settings',
@@ -543,30 +546,15 @@ class DownloadService extends ChangeNotifier {
     try {
       if (Platform.environment.containsKey('FLUTTER_TEST')) return;
 
-      const androidDetails = AndroidNotificationDetails(
-        statusChannelId,
-        statusChannelName,
-        channelDescription: statusChannelDesc,
-        icon: '@drawable/ic_notification',
-        importance: Importance.high,
-        priority: Priority.high,
-        autoCancel: true,
-        ongoing: false,
-        onlyAlertOnce: true,
-      );
-
-      const darwinDetails = DarwinNotificationDetails(
-        presentAlert: true,
-        presentBadge: true,
-        presentSound: false,
-      );
+      final androidDetails = _buildStatusAndroidDetails(onlyAlertOnce: true);
+      final darwinDetails = _buildStatusDarwinDetails(playSound: false);
 
       final typeLabel = task.type == DownloadType.gpx ? 'GPX' : 'map';
       await _notificationsPlugin.show(
         id: notifId,
         title: 'Unduhan Dibatalkan',
         body: 'Unduhan $typeLabel ${task.mountain.name} telah dibatalkan.',
-        notificationDetails: const NotificationDetails(
+        notificationDetails: NotificationDetails(
           android: androidDetails,
           iOS: darwinDetails,
         ),
@@ -593,17 +581,13 @@ class DownloadService extends ChangeNotifier {
             ? 'Mulai mengunduh data GPX...'
             : 'Mulai mengunduh map offline...';
 
-        const darwinDetails = DarwinNotificationDetails(
-          presentAlert: true,
-          presentBadge: true,
-          presentSound: false,
-        );
+        final darwinDetails = _buildStatusDarwinDetails(playSound: false);
 
         await _notificationsPlugin.show(
           id: notifId,
           title: title,
           body: body,
-          notificationDetails: const NotificationDetails(iOS: darwinDetails),
+          notificationDetails: NotificationDetails(iOS: darwinDetails),
         );
       }
     } catch (e) {
@@ -645,6 +629,39 @@ class DownloadService extends ChangeNotifier {
     }
   }
 
+  bool get _isAppInForeground =>
+      WidgetsBinding.instance.lifecycleState == AppLifecycleState.resumed;
+
+  AndroidNotificationDetails _buildStatusAndroidDetails({
+    bool onlyAlertOnce = false,
+  }) {
+    final inForeground = _isAppInForeground;
+    return AndroidNotificationDetails(
+      inForeground ? channelId : statusChannelId,
+      inForeground ? channelName : statusChannelName,
+      channelDescription: inForeground ? channelDesc : statusChannelDesc,
+      icon: '@drawable/ic_notification',
+      importance: inForeground ? Importance.low : Importance.high,
+      priority: inForeground ? Priority.low : Priority.high,
+      ongoing: false,
+      autoCancel: true,
+      onlyAlertOnce: onlyAlertOnce,
+    );
+  }
+
+  DarwinNotificationDetails _buildStatusDarwinDetails({
+    bool playSound = true,
+  }) {
+    final inForeground = _isAppInForeground;
+    return DarwinNotificationDetails(
+      presentAlert: !inForeground,
+      presentBanner: !inForeground,
+      presentList: true,
+      presentBadge: true,
+      presentSound: !inForeground && playSound,
+    );
+  }
+
   Future<void> _showCompletedNotification(
     Mountain mountain,
     DownloadType type,
@@ -655,28 +672,14 @@ class DownloadService extends ChangeNotifier {
     if (Platform.environment.containsKey('FLUTTER_TEST')) return;
 
     try {
-      const androidDetails = AndroidNotificationDetails(
-        statusChannelId,
-        statusChannelName,
-        channelDescription: statusChannelDesc,
-        icon: '@drawable/ic_notification',
-        importance: Importance.high,
-        priority: Priority.high,
-        ongoing: false,
-        autoCancel: true,
-      );
-
-      const darwinDetails = DarwinNotificationDetails(
-        presentAlert: true,
-        presentBadge: true,
-        presentSound: true,
-      );
+      final androidDetails = _buildStatusAndroidDetails();
+      final darwinDetails = _buildStatusDarwinDetails(playSound: true);
 
       await _notificationsPlugin.show(
         id: notifId,
         title: title,
         body: body,
-        notificationDetails: const NotificationDetails(
+        notificationDetails: NotificationDetails(
           android: androidDetails,
           iOS: darwinDetails,
         ),
@@ -694,29 +697,15 @@ class DownloadService extends ChangeNotifier {
     if (Platform.environment.containsKey('FLUTTER_TEST')) return;
 
     try {
-      const androidDetails = AndroidNotificationDetails(
-        statusChannelId,
-        statusChannelName,
-        channelDescription: statusChannelDesc,
-        icon: '@drawable/ic_notification',
-        importance: Importance.high,
-        priority: Priority.high,
-        ongoing: false,
-        autoCancel: true,
-      );
-
-      const darwinDetails = DarwinNotificationDetails(
-        presentAlert: true,
-        presentBadge: true,
-        presentSound: true,
-      );
+      final androidDetails = _buildStatusAndroidDetails();
+      final darwinDetails = _buildStatusDarwinDetails(playSound: true);
 
       final typeLabel = type == DownloadType.gpx ? 'GPX' : 'Map';
       await _notificationsPlugin.show(
         id: notifId,
         title: 'Unduhan Gagal',
         body: 'Gagal mengunduh $typeLabel ${mountain.name}. Silakan coba lagi.',
-        notificationDetails: const NotificationDetails(
+        notificationDetails: NotificationDetails(
           android: androidDetails,
           iOS: darwinDetails,
         ),

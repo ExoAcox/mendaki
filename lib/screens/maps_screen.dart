@@ -512,8 +512,8 @@ class MapsScreenState extends State<MapsScreen> {
                       const SizedBox(height: 16),
                       _buildColorInfoRow(
                         color: const Color(0xFF18181B),
-                        title: 'Bukan Gunung Api Aktif',
-                        subtitle: 'Gunung non-vulkanik atau dorman.',
+                        title: 'Gunung Non-vulkanik',
+                        subtitle: 'Bukan gunung api aktif atau dorman.',
                       ),
                       const SizedBox(height: 10),
                       _buildColorInfoRow(
