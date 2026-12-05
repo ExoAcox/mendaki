@@ -293,8 +293,8 @@ class GpxParserService {
           totalDistanceKm += routeDistance;
           totalElevationGain += routeElevationGain;
           return;
-        } else if (coords.length > ePts.length * 2) {
-          // Segmen baru jauh lebih lengkap/panjang daripada rintisan segmen awal
+        } else if (ePts.length <= 5 && coords.length > ePts.length * 2) {
+          // Segmen baru jauh lebih lengkap/panjang daripada rintisan stub awal (<= 5 titik)
           totalDistanceKm -= prev.distanceKm;
           totalElevationGain -= prev.elevationGain;
           totalDistanceKm += routeDistance;

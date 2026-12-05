@@ -62,6 +62,9 @@ class NavigationLayerBuilder {
     final basecampMarkers = <Marker>[];
     Marker? selectedMarker;
 
+    final labelMarkers = <Marker>[];
+    Marker? selectedLabelMarker;
+
     if (gpxData != null) {
       for (final wpt in gpxData.waypoints) {
         final isSelected = selectedWaypoint == wpt;
@@ -85,23 +88,48 @@ class NavigationLayerBuilder {
           showHelipadLabel: showAllLabels,
           showRegularLabel: showAllLabels,
           rotate: true,
+          hideLabel: true,
+          onTap: onWaypointTap != null ? () => onWaypointTap(wpt) : null,
+        );
+
+        final labelMarker = buildWaypointLabelMarker(
+          waypoint: wpt,
+          isSelected: isSelected,
+          isSummit: isSummit,
+          isBasecamp: isBasecamp,
+          isCamp: isCamp,
+          isDanger: isDanger,
+          isHelipad: isHelipad,
+          showCampLabel: showAllLabels,
+          showSummitLabel: showAllLabels,
+          showDangerLabel: showAllLabels,
+          showHelipadLabel: showAllLabels,
+          showRegularLabel: showAllLabels,
+          rotate: true,
           onTap: onWaypointTap != null ? () => onWaypointTap(wpt) : null,
         );
 
         if (isSelected) {
           selectedMarker = marker;
-        } else if (isBasecamp) {
-          basecampMarkers.add(marker);
-        } else if (isSummit) {
-          summitMarkers.add(marker);
-        } else if (isDanger) {
-          dangerMarkers.add(marker);
-        } else if (isHelipad) {
-          helipadMarkers.add(marker);
-        } else if (isCamp) {
-          campMarkers.add(marker);
+          selectedLabelMarker = labelMarker;
         } else {
-          regularMarkers.add(marker);
+          if (isBasecamp) {
+            basecampMarkers.add(marker);
+          } else if (isSummit) {
+            summitMarkers.add(marker);
+          } else if (isDanger) {
+            dangerMarkers.add(marker);
+          } else if (isHelipad) {
+            helipadMarkers.add(marker);
+          } else if (isCamp) {
+            campMarkers.add(marker);
+          } else {
+            regularMarkers.add(marker);
+          }
+
+          if (labelMarker != null) {
+            labelMarkers.add(labelMarker);
+          }
         }
       }
     }
@@ -113,11 +141,8 @@ class NavigationLayerBuilder {
       ...helipadMarkers,
       ...summitMarkers,
       ...basecampMarkers,
+      ?selectedMarker,
     ];
-
-    if (selectedMarker != null) {
-      markers.add(selectedMarker);
-    }
 
     // Pin Posisi GPS Pendaki (Live radar pulse) jika posisi tersedia
     if (hasUserPosition) {
@@ -133,6 +158,12 @@ class NavigationLayerBuilder {
           ),
         ),
       );
+    }
+
+    // Seluruh label waypoint dirender paling akhir agar selalu di atas semua pin marker
+    markers.addAll(labelMarkers);
+    if (selectedLabelMarker != null) {
+      markers.add(selectedLabelMarker);
     }
 
     return markers;

@@ -372,6 +372,43 @@ void main() {
       expect(result.totalDistanceKm, greaterThan(0));
       expect(route.distanceKm, closeTo(result.totalDistanceKm, 0.05));
     });
+
+    test('Same-name non-stub branches are preserved instead of overwritten', () {
+      const gpxContent = '''<?xml version="1.0" encoding="UTF-8"?>
+<gpx version="1.1">
+  <rte>
+    <name>senaru</name>
+    <rtept lat="-8.3195" lon="116.4022"><ele>600</ele></rtept>
+    <rtept lat="-8.3150" lon="116.4018"><ele>550</ele></rtept>
+    <rtept lat="-8.3110" lon="116.4015"><ele>500</ele></rtept>
+    <rtept lat="-8.3080" lon="116.4012"><ele>470</ele></rtept>
+    <rtept lat="-8.3050" lon="116.4010"><ele>450</ele></rtept>
+    <rtept lat="-8.3031" lon="116.4009"><ele>430</ele></rtept>
+  </rte>
+  <rte>
+    <name>senaru</name>
+    <rtept lat="-8.3845" lon="116.4000"><ele>2641</ele></rtept>
+    <rtept lat="-8.3860" lon="116.4050"><ele>2500</ele></rtept>
+    <rtept lat="-8.3875" lon="116.4090"><ele>2350</ele></rtept>
+    <rtept lat="-8.3890" lon="116.4130"><ele>2200</ele></rtept>
+    <rtept lat="-8.3900" lon="116.4160"><ele>2100</ele></rtept>
+    <rtept lat="-8.3910" lon="116.4180"><ele>2050</ele></rtept>
+    <rtept lat="-8.3912" lon="116.4185"><ele>2030</ele></rtept>
+    <rtept lat="-8.3913" lon="116.4190"><ele>2020</ele></rtept>
+    <rtept lat="-8.3914" lon="116.4193"><ele>2015</ele></rtept>
+    <rtept lat="-8.3915" lon="116.4196"><ele>2010</ele></rtept>
+    <rtept lat="-8.39155" lon="116.4198"><ele>2005</ele></rtept>
+    <rtept lat="-8.3916" lon="116.4200"><ele>2000</ele></rtept>
+    <rtept lat="-8.39164" lon="116.42005"><ele>2000</ele></rtept>
+  </rte>
+</gpx>''';
+
+      final result = GpxParserService.parseString(gpxContent);
+
+      expect(result.tracks.length, 2);
+      expect(result.tracks[0].trackPoints.length, 6);
+      expect(result.tracks[1].trackPoints.length, 13);
+    });
   });
 }
 

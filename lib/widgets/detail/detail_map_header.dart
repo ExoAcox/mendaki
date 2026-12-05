@@ -280,6 +280,9 @@ class _DetailMapHeaderState extends State<DetailMapHeader> {
     final basecampMarkers = <Marker>[];
     Marker? selectedMarker;
 
+    final labelMarkers = <Marker>[];
+    Marker? selectedLabelMarker;
+
     for (final wpt in _gpxData!.waypoints) {
       final isSelected = _selectedWaypoint == wpt;
       final isSummit = _isSummit(wpt);
@@ -303,34 +306,60 @@ class _DetailMapHeaderState extends State<DetailMapHeader> {
         showDangerLabel: false,
         showHelipadLabel: false,
         rotate: false,
+        hideLabel: true,
+        onTap: () => _onWaypointTap(wpt),
+      );
+
+      final labelMarker = buildWaypointLabelMarker(
+        waypoint: wpt,
+        isSelected: isSelected,
+        isSummit: isSummit,
+        isBasecamp: isBasecamp,
+        isCamp: isCamp,
+        isDanger: isDanger,
+        isHelipad: isHelipad,
+        showCampLabel: false,
+        showSummitLabel: false,
+        showDangerLabel: false,
+        showHelipadLabel: false,
+        rotate: false,
         onTap: () => _onWaypointTap(wpt),
       );
 
       if (isSelected) {
         selectedMarker = marker;
-      } else if (isBasecamp) {
-        basecampMarkers.add(marker);
-      } else if (isSummit) {
-        summitMarkers.add(marker);
-      } else if (isDanger) {
-        dangerMarkers.add(marker);
-      } else if (isHelipad) {
-        helipadMarkers.add(marker);
-      } else if (isCamp) {
-        campMarkers.add(marker);
+        selectedLabelMarker = labelMarker;
       } else {
-        regularMarkers.add(marker);
+        if (isBasecamp) {
+          basecampMarkers.add(marker);
+        } else if (isSummit) {
+          summitMarkers.add(marker);
+        } else if (isDanger) {
+          dangerMarkers.add(marker);
+        } else if (isHelipad) {
+          helipadMarkers.add(marker);
+        } else if (isCamp) {
+          campMarkers.add(marker);
+        } else {
+          regularMarkers.add(marker);
+        }
+
+        if (labelMarker != null) {
+          labelMarkers.add(labelMarker);
+        }
       }
     }
 
     // Urutan z-index dari belakang ke depan:
-    // 1. Danger markers
-    // 2. Regular markers
-    // 3. Camp markers
-    // 4. Helipad markers
-    // 5. Summit markers
-    // 6. Basecamp markers
-    // 7. Marker yang sedang aktif
+    // 1. Danger pins
+    // 2. Regular pins
+    // 3. Camp pins
+    // 4. Helipad pins
+    // 5. Summit pins
+    // 6. Basecamp pins
+    // 7. Pin yang sedang aktif
+    // 8. Seluruh label waypoint (selalu di atas semua pin)
+    // 9. Label marker yang sedang aktif (paling depan)
     final markers = <Marker>[
       ...dangerMarkers,
       ...regularMarkers,
@@ -338,11 +367,10 @@ class _DetailMapHeaderState extends State<DetailMapHeader> {
       ...helipadMarkers,
       ...summitMarkers,
       ...basecampMarkers,
+      ?selectedMarker,
+      ...labelMarkers,
+      ?selectedLabelMarker,
     ];
-
-    if (selectedMarker != null) {
-      markers.add(selectedMarker);
-    }
 
     _markers = markers;
   }
