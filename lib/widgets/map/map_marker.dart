@@ -868,9 +868,13 @@ class NavigationHelipadMarkerWidget extends StatelessWidget {
   Widget build(BuildContext context) {
     const helipadColor = Color(0xFF1565C0);
 
+    final isFocused = isSelected || showLabel;
+    final pinSize = isFocused ? 24.0 : 20.0;
+    final iconSize = isFocused ? 10.5 : 8.5;
+
     final pinWidget = Container(
-      width: 24,
-      height: 24,
+      width: pinSize,
+      height: pinSize,
       decoration: BoxDecoration(
         color: helipadColor,
         shape: BoxShape.circle,
@@ -878,19 +882,16 @@ class NavigationHelipadMarkerWidget extends StatelessWidget {
         boxShadow: [
           BoxShadow(
             color: Colors.black.withValues(alpha: 0.35),
-            blurRadius: 4,
-            offset: const Offset(0, 2),
+            blurRadius: isFocused ? 4 : 3,
+            offset: Offset(0, isFocused ? 2 : 1),
           ),
         ],
       ),
-      child: const Center(child: HelipadIcon()),
+      child: Center(child: HelipadIcon(size: iconSize)),
     );
 
     // Default label tidak muncul; hanya muncul saat di-klik (isSelected == true) atau showLabel == true
-    if (!isSelected && !showLabel) {
-      return Center(child: pinWidget);
-    }
-    if (hideLabel) {
+    if (!isFocused || hideLabel) {
       return Center(child: pinWidget);
     }
 
