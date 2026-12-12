@@ -173,7 +173,6 @@ class LibraryScreenState extends State<LibraryScreen> {
     final confirmed = await DeleteMountainDialog.show(context, mountain);
 
     if (confirmed == true) {
-      await GpxStorageService.deleteDownloadedMountain(mountain.id);
       await OfflineMapService.deleteOfflineMap(mountain.id);
       _loadDownloadedMountains();
 

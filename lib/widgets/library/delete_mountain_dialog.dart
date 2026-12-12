@@ -24,10 +24,7 @@ class DeleteMountainDialog extends StatelessWidget {
     return Dialog(
       backgroundColor: Colors.transparent,
       elevation: 0,
-      insetPadding: const EdgeInsets.symmetric(
-        horizontal: 24,
-        vertical: 24,
-      ),
+      insetPadding: const EdgeInsets.symmetric(horizontal: 24, vertical: 24),
       child: Container(
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(28),
@@ -109,7 +106,7 @@ class DeleteMountainDialog extends StatelessWidget {
                   ),
                   const SizedBox(height: 14),
                   const Text(
-                    'Data GPX dan map offline yang tersimpan di perangkat akan dihapus dari library.',
+                    'Map offline yang tersimpan di perangkat akan dihapus dari library.',
                     style: TextStyle(
                       fontSize: 14,
                       color: AppTheme.onSurfaceVariant,
@@ -137,9 +134,7 @@ class DeleteMountainDialog extends StatelessWidget {
                               backgroundColor: Colors.white.withValues(
                                 alpha: 0.35,
                               ),
-                              padding: const EdgeInsets.symmetric(
-                                vertical: 13,
-                              ),
+                              padding: const EdgeInsets.symmetric(vertical: 13),
                               side: BorderSide(
                                 color: Colors.white.withValues(alpha: 0.7),
                                 width: 1,
@@ -238,4 +233,3 @@ class DeleteMountainDialog extends StatelessWidget {
     );
   }
 }
-
