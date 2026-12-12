@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:latlong2/latlong.dart';
 import 'package:mendaki/core/services/download_service.dart';
 import 'package:mendaki/core/services/gpx_storage_service.dart';
 import 'package:mendaki/core/services/offline_map_service.dart';
@@ -26,6 +27,8 @@ class _DetailScreenState extends State<DetailScreen> {
   late Mountain _mountain;
   bool _isLoadingDetail = false;
   bool _isOfflineReady = false;
+  int? _estimatedMapSizeBytes;
+  List<LatLng>? _loadedTrackPoints;
 
   bool get _isDownloading =>
       DownloadService.instance.isDownloadingMap(_mountain.id);
@@ -37,6 +40,7 @@ class _DetailScreenState extends State<DetailScreen> {
     super.initState();
     _mountain = widget.mountain;
     DownloadService.instance.addListener(_onDownloadServiceUpdate);
+    _updateEstimatedMapSize();
     _checkOfflineStatus();
     _loadMountainDetail();
   }
@@ -78,6 +82,7 @@ class _DetailScreenState extends State<DetailScreen> {
           _mountain = updated;
           _isLoadingDetail = false;
         });
+        _updateEstimatedMapSize();
 
         // Simpan pembaruan metadata ke cache lokal jika gunung sudah diunduh
         if (updated.isGpxReady || updated.isMapReady) {
@@ -102,6 +107,49 @@ class _DetailScreenState extends State<DetailScreen> {
     if (mounted) {
       setState(() {
         _isOfflineReady = isReady;
+      });
+    }
+  }
+
+  void _onTrackPointsLoaded(List<LatLng> points) {
+    if (!mounted) return;
+    _loadedTrackPoints = points;
+    _updateEstimatedMapSize();
+  }
+
+  void _updateEstimatedMapSize() {
+    List<LatLng>? trackPoints = _loadedTrackPoints;
+    if (trackPoints == null || trackPoints.isEmpty) {
+      final routePoints = _mountain.routes
+          .expand((r) => r.trackPoints)
+          .map((p) => LatLng(p.latitude, p.longitude))
+          .toList();
+      if (routePoints.isNotEmpty) {
+        trackPoints = routePoints;
+      }
+    }
+
+    final hasCoords =
+        _mountain.latitude != null && _mountain.longitude != null;
+    if (!hasCoords && (trackPoints == null || trackPoints.isEmpty)) {
+      if (_estimatedMapSizeBytes != null) {
+        setState(() {
+          _estimatedMapSizeBytes = null;
+        });
+      }
+      return;
+    }
+
+    final estimatedBytes = OfflineMapService.estimateOfflineMapSizeBytes(
+      centerLat: _mountain.latitude ?? -7.455,
+      centerLng: _mountain.longitude ?? 110.435,
+      trackPoints: trackPoints,
+      zoomLevels: OfflineMapService.defaultZoomLevels,
+    );
+
+    if (_estimatedMapSizeBytes != estimatedBytes) {
+      setState(() {
+        _estimatedMapSizeBytes = estimatedBytes;
       });
     }
   }
@@ -183,6 +231,7 @@ class _DetailScreenState extends State<DetailScreen> {
               isOfflineReady: _isOfflineReady,
               isDownloading: _isDownloading,
               downloadProgress: _downloadProgress,
+              onTrackPointsLoaded: _onTrackPointsLoaded,
             ),
 
             // Quick Stats Floating Strip (overlapping hero with negative transform)
@@ -243,6 +292,7 @@ class _DetailScreenState extends State<DetailScreen> {
         isDownloading: _isDownloading,
         isOfflineReady: _isOfflineReady,
         downloadProgress: _downloadProgress,
+        estimatedMapSizeBytes: _estimatedMapSizeBytes,
       ),
     );
   }

@@ -423,8 +423,7 @@ class DownloadService extends ChangeNotifier {
         centerLat: mountain.latitude ?? -7.455,
         centerLng: mountain.longitude ?? 110.435,
         trackPoints: trackPoints,
-        minZoom: 16,
-        maxZoom: 16,
+        zoomLevels: OfflineMapService.defaultZoomLevels,
         isCancelled: () => task.isCancelled,
         onProgress: (downloaded, total) {
           if (task.isCancelled) return;

@@ -60,7 +60,7 @@ class NavigationMapViewport extends StatelessWidget {
         initialCenter: initialCenter,
         initialZoom: initialZoom,
         initialRotation: initialRotation,
-        minZoom: 13,
+        minZoom: 12,
         maxZoom: 16,
         cameraConstraint: CameraConstraint.containCenter(
           bounds: _calculateBounds(),
@@ -72,6 +72,7 @@ class NavigationMapViewport extends StatelessWidget {
         ),
       ),
       children: [
+        // Base overview layer (zoom 13) aktif di zoom 11-13 dan sebagai fallback luar koridor z16
         TileLayer(
           urlTemplate: 'https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png',
           subdomains: const ['a', 'b', 'c'],
@@ -83,7 +84,24 @@ class NavigationMapViewport extends StatelessWidget {
                 )
               : null,
           userAgentPackageName: 'ayo.mendaki.bersama',
-          minZoom: 13,
+          minZoom: 12,
+          maxZoom: 14,
+          minNativeZoom: 13,
+          maxNativeZoom: 13,
+        ),
+        // Detail layer (zoom 16) aktif di zoom 14-16
+        TileLayer(
+          urlTemplate: 'https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png',
+          subdomains: const ['a', 'b', 'c'],
+          tileProvider: offlineBasePath != null
+              ? OfflineFirstTileProvider(
+                  mountainId: mountainId,
+                  offlineBasePath: offlineBasePath!,
+                  enableNetworkFallback: false,
+                )
+              : null,
+          userAgentPackageName: 'ayo.mendaki.bersama',
+          minZoom: 14,
           maxZoom: 16,
           minNativeZoom: 16,
           maxNativeZoom: 16,

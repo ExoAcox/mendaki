@@ -17,6 +17,7 @@ class DetailMapHeader extends StatefulWidget {
   final bool isOfflineReady;
   final bool isDownloading;
   final double? downloadProgress;
+  final ValueChanged<List<LatLng>>? onTrackPointsLoaded;
 
   const DetailMapHeader({
     super.key,
@@ -26,6 +27,7 @@ class DetailMapHeader extends StatefulWidget {
     this.isOfflineReady = false,
     this.isDownloading = false,
     this.downloadProgress,
+    this.onTrackPointsLoaded,
   });
 
   @override
@@ -168,6 +170,7 @@ class _DetailMapHeaderState extends State<DetailMapHeader> {
         _mapCenter = calculatedCenter;
         _rebuildMarkers();
       });
+      widget.onTrackPointsLoaded?.call(allPoints);
       _fitBasecamps();
       WidgetsBinding.instance.addPostFrameCallback((_) {
         _fitBasecamps();

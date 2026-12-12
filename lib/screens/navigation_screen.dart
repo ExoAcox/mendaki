@@ -359,17 +359,69 @@ class _NavigationScreenState extends State<NavigationScreen>
   }
 
   void _focusMountain({double zoom = 14.0}) {
-    final targetCenter = _mapCenter;
-    if (mounted) {
-      setState(() {
-        _currentRotation = 0.0;
-      });
+    if (!mounted) return;
+    setState(() {
+      _currentRotation = 0.0;
+    });
+
+    final keyPoints =
+        _gpxData?.waypoints
+            .where((w) => w.isBasecamp || w.isSummit)
+            .map((w) => LatLng(w.latitude, w.longitude))
+            .toList() ??
+        [];
+
+    final List<LatLng> targetPoints;
+    if (keyPoints.isNotEmpty) {
+      targetPoints = List<LatLng>.from(keyPoints);
+      if (targetPoints.length == 1) {
+        targetPoints.add(_mapCenter);
+      }
+    } else {
+      final trackPoints = <LatLng>[];
+      if (_gpxData != null) {
+        for (final track in _gpxData!.tracks) {
+          trackPoints.addAll(
+            track.trackPoints.map((pt) => LatLng(pt.latitude, pt.longitude)),
+          );
+        }
+      }
+      if (trackPoints.isNotEmpty) {
+        targetPoints = trackPoints;
+      } else {
+        targetPoints = [_mapCenter];
+      }
     }
+
+    var bounds = LatLngBounds.fromPoints(targetPoints);
+    if (bounds.north == bounds.south && bounds.east == bounds.west) {
+      bounds = LatLngBounds(
+        LatLng(bounds.south - 0.02, bounds.west - 0.02),
+        LatLng(bounds.north + 0.02, bounds.east + 0.02),
+      );
+    }
+
+    final topPadding = MediaQuery.maybeOf(context)?.padding.top ?? 24.0;
+    final padding = EdgeInsets.only(
+      top: topPadding + 88.0,
+      bottom: 120.0,
+      left: 48.0,
+      right: 48.0,
+    );
+
     try {
-      _mapController.moveAndRotate(targetCenter, zoom, 0.0);
+      _mapController.rotate(0.0);
+      _mapController.fitCamera(
+        CameraFit.bounds(
+          bounds: bounds,
+          padding: padding,
+          minZoom: 11.0,
+          maxZoom: 14.0,
+        ),
+      );
     } catch (_) {
       try {
-        _mapController.move(targetCenter, zoom);
+        _mapController.move(bounds.center, zoom);
         _mapController.rotate(0.0);
       } catch (_) {}
     }

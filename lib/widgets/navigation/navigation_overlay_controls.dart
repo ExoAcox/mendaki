@@ -44,7 +44,7 @@ class NavigationOverlayControls extends StatelessWidget {
         // 1. Floating Far Notice jika pengguna berada jauh dari lokasi gunung
         if (isFarFromMountain)
           Positioned(
-            top: topPadding + 24,
+            top: topPadding + 20,
             left: 16,
             right: 16,
             child: NavigationFarNotice(distanceKm: distanceToMountainKm),
@@ -52,7 +52,7 @@ class NavigationOverlayControls extends StatelessWidget {
 
         // 2. Atribusi Peta (Di Atas Kanan atau Tengah jika Far Notice aktif)
         Positioned(
-          top: topPadding + (isFarFromMountain ? 76 : 12),
+          top: topPadding + (isFarFromMountain ? 70 : 12),
           left: 16,
           right: 16,
           child: Align(

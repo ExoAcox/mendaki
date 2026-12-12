@@ -18,12 +18,73 @@ class OfflineFirstTileProvider extends TileProvider {
   final NetworkTileProvider? _fallbackProvider;
 
   static final Uint8List transparentTileBytes = Uint8List.fromList(const [
-    0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A, 0x00, 0x00, 0x00, 0x0D,
-    0x49, 0x48, 0x44, 0x52, 0x00, 0x00, 0x00, 0x01, 0x00, 0x00, 0x00, 0x01,
-    0x08, 0x06, 0x00, 0x00, 0x00, 0x1F, 0x15, 0xC4, 0x89, 0x00, 0x00, 0x00,
-    0x0A, 0x49, 0x44, 0x41, 0x54, 0x78, 0x9C, 0x63, 0x00, 0x01, 0x00, 0x00,
-    0x05, 0x00, 0x01, 0x0D, 0x0A, 0x2D, 0xB4, 0x00, 0x00, 0x00, 0x00, 0x49,
-    0x45, 0x4E, 0x44, 0xAE, 0x42, 0x60, 0x82,
+    0x89,
+    0x50,
+    0x4E,
+    0x47,
+    0x0D,
+    0x0A,
+    0x1A,
+    0x0A,
+    0x00,
+    0x00,
+    0x00,
+    0x0D,
+    0x49,
+    0x48,
+    0x44,
+    0x52,
+    0x00,
+    0x00,
+    0x00,
+    0x01,
+    0x00,
+    0x00,
+    0x00,
+    0x01,
+    0x08,
+    0x06,
+    0x00,
+    0x00,
+    0x00,
+    0x1F,
+    0x15,
+    0xC4,
+    0x89,
+    0x00,
+    0x00,
+    0x00,
+    0x0A,
+    0x49,
+    0x44,
+    0x41,
+    0x54,
+    0x78,
+    0x9C,
+    0x63,
+    0x00,
+    0x01,
+    0x00,
+    0x00,
+    0x05,
+    0x00,
+    0x01,
+    0x0D,
+    0x0A,
+    0x2D,
+    0xB4,
+    0x00,
+    0x00,
+    0x00,
+    0x00,
+    0x49,
+    0x45,
+    0x4E,
+    0x44,
+    0xAE,
+    0x42,
+    0x60,
+    0x82,
   ]);
 
   OfflineFirstTileProvider({
@@ -245,69 +306,229 @@ class OfflineMapService {
     }
   }
 
+  /// Level zoom default untuk paket peta offline (13 = overview gunung, 16 = detail jalur).
+  static const List<int> defaultZoomLevels = [13, 16];
+
+  /// Estimasi rata-rata ukuran satu tile PNG OpenTopoMap zoom 16 (32 KB).
+  static const int estimatedBytesPerTile = 32 * 1024;
+
+  /// Radius koridor di sekitar jalur pendakian (~1.2 km) agar area kosong di luar
+  /// jalur tidak ikut terunduh.
+  static const double corridorBufferDegrees = 0.011;
+
+  /// Mengumpulkan himpunan koordinat tile `(x, y)` pada level zoom [z].
+  /// Jika [trackPoints] tersedia, hanya tile di sepanjang koridor jalur yang dipilih.
+  static Set<({int x, int y})> _collectTilesForZoom(
+    int z, {
+    required double centerLat,
+    required double centerLng,
+    List<LatLng>? trackPoints,
+  }) {
+    final tileSet = <({int x, int y})>{};
+
+    if (trackPoints == null || trackPoints.isEmpty || z <= 13) {
+      // Gunakan persegi (bounding box) untuk fallback atau zoom overview (<= 13)
+      double minLat;
+      double maxLat;
+      double minLng;
+      double maxLng;
+
+      if (trackPoints != null && trackPoints.isNotEmpty) {
+        minLat = trackPoints.first.latitude;
+        maxLat = trackPoints.first.latitude;
+        minLng = trackPoints.first.longitude;
+        maxLng = trackPoints.first.longitude;
+        for (final pt in trackPoints) {
+          if (pt.latitude < minLat) minLat = pt.latitude;
+          if (pt.latitude > maxLat) maxLat = pt.latitude;
+          if (pt.longitude < minLng) minLng = pt.longitude;
+          if (pt.longitude > maxLng) maxLng = pt.longitude;
+        }
+        minLat -= 0.03;
+        maxLat += 0.03;
+        minLng -= 0.03;
+        maxLng += 0.03;
+      } else {
+        minLat = centerLat - 0.045;
+        maxLat = centerLat + 0.045;
+        minLng = centerLng - 0.045;
+        maxLng = centerLng + 0.045;
+      }
+
+      final minX = lon2tileX(minLng, z);
+      final maxX = lon2tileX(maxLng, z);
+      final minY = lat2tileY(maxLat, z);
+      final maxY = lat2tileY(minLat, z);
+
+      for (int x = minX; x <= maxX; x++) {
+        for (int y = minY; y <= maxY; y++) {
+          tileSet.add((x: x, y: y));
+        }
+      }
+      return tileSet;
+    }
+
+    final degPerTile = 360.0 / (1 << z);
+    final tileRadius = (corridorBufferDegrees / degPerTile).ceil().clamp(1, 8);
+    final radiusSquared = tileRadius * tileRadius;
+    final stepDeg = degPerTile * 0.5;
+
+    // 1. Kumpulkan tile unik yang dilalui segmen jalur (dengan interpolasi agar tanpa celah)
+    final trackTiles = <({int x, int y})>{};
+    for (int i = 0; i < trackPoints.length; i++) {
+      final p1 = trackPoints[i];
+      trackTiles.add((
+        x: lon2tileX(p1.longitude, z),
+        y: lat2tileY(p1.latitude, z),
+      ));
+
+      if (i + 1 < trackPoints.length) {
+        final p2 = trackPoints[i + 1];
+        final dLat = p2.latitude - p1.latitude;
+        final dLng = p2.longitude - p1.longitude;
+        final maxDelta = dLat.abs() > dLng.abs() ? dLat.abs() : dLng.abs();
+
+        if (maxDelta > stepDeg) {
+          final steps = (maxDelta / stepDeg).ceil();
+          for (int s = 1; s < steps; s++) {
+            final t = s / steps;
+            trackTiles.add((
+              x: lon2tileX(p1.longitude + dLng * t, z),
+              y: lat2tileY(p1.latitude + dLat * t, z),
+            ));
+          }
+        }
+      }
+    }
+
+    // 2. Perluas setiap tile jalur menjadi koridor melingkar beradius [tileRadius]
+    for (final center in trackTiles) {
+      for (int dx = -tileRadius; dx <= tileRadius; dx++) {
+        for (int dy = -tileRadius; dy <= tileRadius; dy++) {
+          if (dx * dx + dy * dy <= radiusSquared) {
+            tileSet.add((x: center.x + dx, y: center.y + dy));
+          }
+        }
+      }
+    }
+
+    return tileSet;
+  }
+
+  static List<int> _resolveZoomLevels({
+    List<int>? zoomLevels,
+    int? minZoom,
+    int? maxZoom,
+  }) {
+    if (zoomLevels != null) return zoomLevels;
+    if (minZoom != null || maxZoom != null) {
+      final start = minZoom ?? 16;
+      final end = maxZoom ?? start;
+      return [for (int z = start; z <= end; z++) z];
+    }
+    return defaultZoomLevels;
+  }
+
+  /// Menghitung daftar koordinat tile yang mencakup area gunung atau koridor trek GPX.
+  static List<({int z, int x, int y})> calculateTiles({
+    required double centerLat,
+    required double centerLng,
+    List<LatLng>? trackPoints,
+    int? minZoom,
+    int? maxZoom,
+    List<int>? zoomLevels,
+  }) {
+    final levels = _resolveZoomLevels(
+      zoomLevels: zoomLevels,
+      minZoom: minZoom,
+      maxZoom: maxZoom,
+    );
+    final tiles = <({int z, int x, int y})>[];
+
+    for (final z in levels) {
+      final coords = _collectTilesForZoom(
+        z,
+        centerLat: centerLat,
+        centerLng: centerLng,
+        trackPoints: trackPoints,
+      );
+      for (final c in coords) {
+        tiles.add((z: z, x: c.x, y: c.y));
+      }
+    }
+    return tiles;
+  }
+
+  /// Memprediksi jumlah tile yang akan diunduh untuk area gunung.
+  static int estimateTileCount({
+    required double centerLat,
+    required double centerLng,
+    List<LatLng>? trackPoints,
+    int? minZoom,
+    int? maxZoom,
+    List<int>? zoomLevels,
+  }) {
+    final levels = _resolveZoomLevels(
+      zoomLevels: zoomLevels,
+      minZoom: minZoom,
+      maxZoom: maxZoom,
+    );
+    int total = 0;
+    for (final z in levels) {
+      total += _collectTilesForZoom(
+        z,
+        centerLat: centerLat,
+        centerLng: centerLng,
+        trackPoints: trackPoints,
+      ).length;
+    }
+    return total;
+  }
+
+  /// Memprediksi ukuran unduhan peta offline (dalam bytes) berdasarkan jumlah tile.
+  static int estimateOfflineMapSizeBytes({
+    required double centerLat,
+    required double centerLng,
+    List<LatLng>? trackPoints,
+    int? minZoom,
+    int? maxZoom,
+    List<int>? zoomLevels,
+  }) {
+    final tileCount = estimateTileCount(
+      centerLat: centerLat,
+      centerLng: centerLng,
+      trackPoints: trackPoints,
+      minZoom: minZoom,
+      maxZoom: maxZoom,
+      zoomLevels: zoomLevels,
+    );
+    return tileCount * estimatedBytesPerTile;
+  }
+
   /// Mengunduh seluruh ubin peta OpenTopoMap di sekitar area gunung.
-  /// Secara default mengunduh zoom 16 (detail setapak).
+  /// Secara default mengunduh zoom 13 (overview) dan zoom 16 (detail setapak).
   static Future<void> downloadOfflineMap({
     required String mountainId,
     required double centerLat,
     required double centerLng,
     List<LatLng>? trackPoints,
-    int minZoom = 16,
-    int maxZoom = 16,
+    int? minZoom,
+    int? maxZoom,
     List<int>? zoomLevels,
     void Function(int downloaded, int total)? onProgress,
     bool Function()? isCancelled,
   }) async {
-    // 1. Tentukan batas koordinat bounding box
-    double minLat;
-    double maxLat;
-    double minLng;
-    double maxLng;
-
-    if (trackPoints != null && trackPoints.isNotEmpty) {
-      minLat = trackPoints.first.latitude;
-      maxLat = trackPoints.first.latitude;
-      minLng = trackPoints.first.longitude;
-      maxLng = trackPoints.first.longitude;
-
-      for (final pt in trackPoints) {
-        if (pt.latitude < minLat) minLat = pt.latitude;
-        if (pt.latitude > maxLat) maxLat = pt.latitude;
-        if (pt.longitude < minLng) minLng = pt.longitude;
-        if (pt.longitude > maxLng) maxLng = pt.longitude;
-      }
-      // Tambahkan batas aman 0.03 derajat (~3.3 km) di sekeliling seluruh trek
-      minLat -= 0.03;
-      maxLat += 0.03;
-      minLng -= 0.03;
-      maxLng += 0.03;
-    } else {
-      // Fallback jika belum ada data koordinat rute: radius 0.045 derajat
-      minLat = centerLat - 0.045;
-      maxLat = centerLat + 0.045;
-      minLng = centerLng - 0.045;
-      maxLng = centerLng + 0.045;
-    }
-
-    // 2. Kumpulkan daftar tile yang perlu diunduh
-    final levels = zoomLevels ?? [for (int z = minZoom; z <= maxZoom; z++) z];
-
-    final tiles = <({int z, int x, int y})>[];
-    for (final z in levels) {
-      final minX = lon2tileX(minLng, z);
-      final maxX = lon2tileX(maxLng, z);
-      final minY = lat2tileY(
-        maxLat,
-        z,
-      ); // Kutub utara memiliki nilai Y lebih kecil
-      final maxY = lat2tileY(minLat, z);
-
-      for (int x = minX; x <= maxX; x++) {
-        for (int y = minY; y <= maxY; y++) {
-          tiles.add((z: z, x: x, y: y));
-        }
-      }
-    }
+    final levels = _resolveZoomLevels(
+      zoomLevels: zoomLevels,
+      minZoom: minZoom,
+      maxZoom: maxZoom,
+    );
+    final tiles = calculateTiles(
+      centerLat: centerLat,
+      centerLng: centerLng,
+      trackPoints: trackPoints,
+      zoomLevels: levels,
+    );
 
     final total = tiles.length;
     if (total == 0) return;

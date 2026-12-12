@@ -8,6 +8,7 @@ class DetailBottomBar extends StatelessWidget {
   final bool isDownloading;
   final bool isOfflineReady;
   final double? downloadProgress;
+  final int? estimatedMapSizeBytes;
 
   const DetailBottomBar({
     super.key,
@@ -16,7 +17,18 @@ class DetailBottomBar extends StatelessWidget {
     this.isDownloading = false,
     this.isOfflineReady = false,
     this.downloadProgress,
+    this.estimatedMapSizeBytes,
   });
+
+  /// Memformat estimasi ukuran unduhan map (misal `23MB` atau `512KB`).
+  static String formatEstimatedSize(int bytes) {
+    if (bytes < 1024 * 1024) {
+      final kb = (bytes / 1024).round().clamp(1, 999);
+      return '$kb KB';
+    }
+    final mb = (bytes / (1024 * 1024)).round().clamp(1, 99999);
+    return '$mb MB';
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -106,7 +118,7 @@ class DetailBottomBar extends StatelessWidget {
                         ),
                         const SizedBox(width: 10),
                         Text(
-                          'Mengunduh Map Offline... ${(progress * 100).toInt()}%',
+                          'Mengunduh Map... ${(progress * 100).toInt()}%',
                           style: const TextStyle(
                             fontSize: 14,
                             fontWeight: FontWeight.w700,
@@ -253,20 +265,23 @@ class DetailBottomBar extends StatelessWidget {
                     width: 1.2,
                   ),
                 ),
-                child: const Row(
+                child: Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Icon(
+                    const Icon(
                       Icons.file_download_outlined,
                       color: Colors.white,
                       size: 20,
                     ),
-                    SizedBox(width: 8),
+                    const SizedBox(width: 8),
                     Flexible(
                       child: Text(
-                        'Download Map Offline',
-                        style: TextStyle(
+                        estimatedMapSizeBytes != null &&
+                                estimatedMapSizeBytes! > 0
+                            ? 'Download Map (${formatEstimatedSize(estimatedMapSizeBytes!)})'
+                            : 'Download Map',
+                        style: const TextStyle(
                           color: Colors.white,
                           fontSize: 14,
                           fontWeight: FontWeight.w700,

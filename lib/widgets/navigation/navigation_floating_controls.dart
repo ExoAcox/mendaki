@@ -216,7 +216,12 @@ class NavigationFloatingControls extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.end,
       children: [
-        // 1. Floating Toggle Label Button (Di Atas Compass)
+        NavigationFloatingButton(
+          customChild: CompassNeedle(rotationDegrees: currentRotation),
+          onTap: onCompassTap,
+        ),
+        const SizedBox(height: 10),
+
         NavigationFloatingButton(
           icon: showAllLabels ? Icons.label_outline : Icons.label_off_outlined,
           color: showAllLabels ? AppTheme.primary : AppTheme.onSurface,
@@ -224,14 +229,6 @@ class NavigationFloatingControls extends StatelessWidget {
         ),
         const SizedBox(height: 10),
 
-        // 2. Floating Compass Button (Di Tengah)
-        NavigationFloatingButton(
-          customChild: CompassNeedle(rotationDegrees: currentRotation),
-          onTap: onCompassTap,
-        ),
-        const SizedBox(height: 10),
-
-        // 3. Floating Find Me Button (Di Bawah Compass)
         NavigationFloatingButton(
           icon: Icons.my_location_rounded,
           color: AppTheme.primary,
