@@ -39,6 +39,7 @@ class HikingRoute {
   final bool hasWater;
   final String? city;
   final List<String> igLinks;
+  final String? locationLink;
   final List<Waypoint> waypoints;
   final List<LatLngPoint> trackPoints;
 
@@ -80,6 +81,7 @@ class HikingRoute {
     this.hasWater = false,
     this.city,
     this.igLinks = const [],
+    this.locationLink,
     this.waypoints = const [],
     this.trackPoints = const [],
   });
@@ -96,6 +98,7 @@ class HikingRoute {
       'hasWater': hasWater,
       'city': city,
       'igLinks': igLinks,
+      'locationLink': locationLink,
       'waypoints': waypoints.map((w) => w.toJson()).toList(),
       'trackPoints': trackPoints.map((tp) => tp.toJson()).toList(),
     };
@@ -117,6 +120,9 @@ class HikingRoute {
               .where((e) => e.isNotEmpty)
               .toList() ??
           const [],
+      locationLink: (json['locationLink'] ?? json['location_link'])
+          ?.toString()
+          .trim(),
       waypoints: (json['waypoints'] as List<dynamic>?)
               ?.map((w) => Waypoint.fromJson(w as Map<String, dynamic>))
               .toList() ??

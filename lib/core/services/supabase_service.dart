@@ -3,6 +3,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:mendaki/core/config/supabase_config.dart';
 import 'package:mendaki/core/services/gpx_storage_service.dart';
 import 'package:mendaki/core/services/mountain_sort_service.dart';
+import 'package:mendaki/models/announcement.dart';
 import 'package:mendaki/models/app_version.dart';
 import 'package:mendaki/models/mountain.dart';
 import 'package:mendaki/models/mountain_category.dart';
@@ -72,6 +73,30 @@ class SupabaseService {
     } catch (e) {
       debugPrint('❌ Gagal mengambil data versi dari Supabase: $e');
       return null;
+    }
+  }
+
+  static Future<List<Announcement>>? _announcementsFuture;
+
+  /// Mengambil daftar pengumuman dari tabel 'announcement' (di-cache sekali per sesi)
+  static Future<List<Announcement>> getAnnouncements() {
+    if (!isReady) return Future.value([]);
+    return _announcementsFuture ??= _fetchAnnouncements();
+  }
+
+  static Future<List<Announcement>> _fetchAnnouncements() async {
+    try {
+      final response = await client
+          .from('announcement')
+          .select('id, message')
+          .order('id', ascending: true);
+
+      return (response as List<dynamic>)
+          .map((row) => Announcement.fromJson(Map<String, dynamic>.from(row)))
+          .toList();
+    } catch (e) {
+      _announcementsFuture = null;
+      rethrow;
     }
   }
 
@@ -308,6 +333,11 @@ class SupabaseService {
               .where((e) => e.isNotEmpty)
               .toList() ??
           const <String>[];
+      final rawLocationLink = routeMap['location_link']?.toString().trim();
+      final locationLink =
+          (rawLocationLink != null && rawLocationLink.isNotEmpty)
+              ? rawLocationLink
+              : null;
 
       // Estimasi waktu spesifik per rute dari Supabase (dukung estimated_time & estimatedTime)
       String estimatedDuration = '';
@@ -336,6 +366,7 @@ class SupabaseService {
           hasWater: hasWater,
           city: cityVal,
           igLinks: igLinks,
+          locationLink: locationLink,
           waypoints: const [],
         ),
       );

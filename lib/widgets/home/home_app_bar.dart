@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:mendaki/core/services/supabase_service.dart';
 import 'package:mendaki/core/theme/app_theme.dart';
+import 'package:mendaki/widgets/home/announcement_modal.dart';
 
 class HomeAppBar extends StatelessWidget implements PreferredSizeWidget {
   final int downloadedCount;
@@ -79,9 +81,10 @@ class HomeAppBar extends StatelessWidget implements PreferredSizeWidget {
           ),
         ],
       ),
-      actions: shouldShowAction
-          ? [
-              Padding(
+      actions: [
+        const _NotificationButton(),
+        if (shouldShowAction)
+          Padding(
                 padding: const EdgeInsets.only(right: 12.0),
                 child: Tooltip(
                   message: 'Library Offline',
@@ -139,8 +142,54 @@ class HomeAppBar extends StatelessWidget implements PreferredSizeWidget {
                   ),
                 ),
               ),
-            ]
-          : null,
+      ],
+    );
+  }
+}
+
+class _NotificationButton extends StatefulWidget {
+  const _NotificationButton();
+
+  @override
+  State<_NotificationButton> createState() => _NotificationButtonState();
+}
+
+class _NotificationButtonState extends State<_NotificationButton> {
+  bool _hasAnnouncements = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _checkAnnouncements();
+  }
+
+  Future<void> _checkAnnouncements() async {
+    try {
+      final announcements = await SupabaseService.getAnnouncements();
+      if (mounted) {
+        setState(() {
+          _hasAnnouncements = announcements.isNotEmpty;
+        });
+      }
+    } catch (_) {
+      // Abaikan jika gagal/offline
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return IconButton(
+      tooltip: 'Pengumuman',
+      icon: Badge(
+        isLabelVisible: _hasAnnouncements,
+        backgroundColor: Colors.red,
+        smallSize: 8,
+        child: const Icon(
+          Icons.notifications_outlined,
+          color: AppTheme.onSurface,
+        ),
+      ),
+      onPressed: () => showAnnouncementModal(context),
     );
   }
 }

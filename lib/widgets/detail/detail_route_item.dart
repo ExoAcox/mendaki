@@ -224,17 +224,96 @@ class DetailRouteItem extends StatelessWidget {
             ],
           ),
 
-          if (route.igLinks.isNotEmpty) ...[
+          if (route.igLinks.isNotEmpty ||
+              (route.locationLink != null &&
+                  route.locationLink!.isNotEmpty)) ...[
             const SizedBox(height: 10),
             Wrap(
               spacing: 6,
               runSpacing: 6,
-              children: route.igLinks
-                  .map((ig) => _buildInstagramChip(context, ig))
-                  .toList(),
+              children: [
+                ...route.igLinks.map((ig) => _buildInstagramChip(context, ig)),
+                if (route.locationLink != null &&
+                    route.locationLink!.isNotEmpty)
+                  _buildLocationChip(context, route.locationLink!),
+              ],
             ),
           ],
         ],
+      ),
+    );
+  }
+
+  Future<void> _openLocation(BuildContext context, String rawLink) async {
+    final uri = Uri.tryParse(rawLink.trim());
+    if (uri == null) {
+      if (context.mounted) {
+        AppSnackBar.showError(context, 'Link lokasi tidak valid');
+      }
+      return;
+    }
+    try {
+      final launched = await launchUrl(
+        uri,
+        mode: LaunchMode.externalApplication,
+      );
+      if (!launched && context.mounted) {
+        AppSnackBar.showError(context, 'Tidak dapat membuka lokasi');
+      }
+    } catch (_) {
+      if (context.mounted) {
+        AppSnackBar.showError(context, 'Tidak dapat membuka lokasi');
+      }
+    }
+  }
+
+  Widget _buildLocationChip(BuildContext context, String rawLink) {
+    return Material(
+      color: AppTheme.primary.withValues(alpha: 0.06),
+      borderRadius: BorderRadius.circular(10),
+      child: InkWell(
+        onTap: () => _openLocation(context, rawLink),
+        borderRadius: BorderRadius.circular(10),
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 4),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(10),
+            border: Border.all(
+              color: AppTheme.primary.withValues(alpha: 0.25),
+              width: 1,
+            ),
+          ),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const SizedBox(width: 2),
+              ClipRRect(
+                borderRadius: BorderRadius.circular(4),
+                child: Image.asset(
+                  'assets/gmaps_logo.png',
+                  width: 15,
+                  height: 15,
+                  fit: BoxFit.cover,
+                ),
+              ),
+              const SizedBox(width: 6),
+              const Text(
+                'Google Maps',
+                style: TextStyle(
+                  fontSize: 12,
+                  fontWeight: FontWeight.w600,
+                  color: AppTheme.primary,
+                ),
+              ),
+              const SizedBox(width: 4),
+              const Icon(
+                Icons.arrow_outward_rounded,
+                size: 13,
+                color: AppTheme.primary,
+              ),
+            ],
+          ),
+        ),
       ),
     );
   }
