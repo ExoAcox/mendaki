@@ -47,6 +47,7 @@ dependencies:
   disk_space_plus: ^0.2.6
   cached_network_image: ^3.4.1
   flutter_cache_manager: ^3.5.0
+  webview_flutter: ^4.14.1
 
 dev_dependencies:
   flutter_test:

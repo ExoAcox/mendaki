@@ -7,6 +7,7 @@ import 'package:mendaki/core/services/gpx_storage_service.dart';
 import 'package:mendaki/core/theme/app_theme.dart';
 import 'package:mendaki/models/mountain.dart';
 import 'package:mendaki/models/waypoint.dart';
+import 'package:mendaki/widgets/detail/terrain_3d_map.dart';
 import 'package:mendaki/widgets/map/map_attribution_badge.dart';
 import 'package:mendaki/widgets/map/map_marker.dart';
 
@@ -40,6 +41,7 @@ class _DetailMapHeaderState extends State<DetailMapHeader> {
   List<Marker> _markers = [];
   late LatLng _mapCenter;
   bool _isMapExpanded = false;
+  bool _is3dMode = false;
   GpxData? _gpxData;
   Waypoint? _selectedWaypoint;
 
@@ -440,32 +442,38 @@ class _DetailMapHeaderState extends State<DetailMapHeader> {
         fit: StackFit.expand,
         children: [
           // 1. Interactive Topo / OSM Map with GPX Polyline (Fullscreen under status bar)
-          FlutterMap(
-            mapController: _mapController,
-            options: MapOptions(
-              initialCenter: _mapCenter,
-              initialZoom: 11.0,
-              minZoom: 11,
-              maxZoom: 16,
-              onTap: _onMapTap,
-              cameraConstraint: CameraConstraint.containCenter(
-                bounds: _calculateBounds(),
+          if (_is3dMode)
+            Terrain3dMap(
+              center: _mapCenter,
+              gpxData: _gpxData,
+            )
+          else
+            FlutterMap(
+              mapController: _mapController,
+              options: MapOptions(
+                initialCenter: _mapCenter,
+                initialZoom: 11.0,
+                minZoom: 11,
+                maxZoom: 16,
+                onTap: _onMapTap,
+                cameraConstraint: CameraConstraint.containCenter(
+                  bounds: _calculateBounds(),
+                ),
+                interactionOptions: const InteractionOptions(
+                  flags: InteractiveFlag.all & ~InteractiveFlag.rotate,
+                ),
               ),
-              interactionOptions: const InteractionOptions(
-                flags: InteractiveFlag.all & ~InteractiveFlag.rotate,
-              ),
+              children: [
+                TileLayer(
+                  urlTemplate: 'https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png',
+                  subdomains: const ['a', 'b', 'c'],
+                  userAgentPackageName: 'ayo.mendaki.bersama',
+                  maxNativeZoom: 16,
+                ),
+                if (_polylines.isNotEmpty) PolylineLayer(polylines: _polylines),
+                if (_markers.isNotEmpty) MarkerLayer(markers: _markers),
+              ],
             ),
-            children: [
-              TileLayer(
-                urlTemplate: 'https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png',
-                subdomains: const ['a', 'b', 'c'],
-                userAgentPackageName: 'ayo.mendaki.bersama',
-                maxNativeZoom: 16,
-              ),
-              if (_polylines.isNotEmpty) PolylineLayer(polylines: _polylines),
-              if (_markers.isNotEmpty) MarkerLayer(markers: _markers),
-            ],
-          ),
 
           // Bottom Vignette Gradient for Title & Elevation legibility
           Positioned(
@@ -626,6 +634,89 @@ class _DetailMapHeaderState extends State<DetailMapHeader> {
                                   'Pusatkan',
                                   style: TextStyle(
                                     color: AppTheme.onSurface,
+                                    fontSize: 11,
+                                    fontWeight: FontWeight.w700,
+                                    fontFamily: 'Plus Jakarta Sans',
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 6),
+
+                // 3D Terrain Toggle Button
+                Container(
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(20),
+                    boxShadow: [
+                      BoxShadow(
+                        color: Colors.black.withValues(alpha: 0.10),
+                        blurRadius: 20,
+                        offset: const Offset(0, 6),
+                      ),
+                      BoxShadow(
+                        color: Colors.black.withValues(alpha: 0.04),
+                        blurRadius: 8,
+                        offset: const Offset(0, 2),
+                      ),
+                    ],
+                  ),
+                  child: ClipRRect(
+                    borderRadius: BorderRadius.circular(20),
+                    child: BackdropFilter(
+                      filter: ImageFilter.blur(sigmaX: 25, sigmaY: 25),
+                      child: Material(
+                        color: Colors.transparent,
+                        child: InkWell(
+                          onTap: () => setState(() => _is3dMode = !_is3dMode),
+                          splashColor: AppTheme.primary.withValues(alpha: 0.12),
+                          highlightColor: Colors.transparent,
+                          borderRadius: BorderRadius.circular(20),
+                          child: Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 10,
+                              vertical: 6,
+                            ),
+                            decoration: BoxDecoration(
+                              borderRadius: BorderRadius.circular(20),
+                              gradient: LinearGradient(
+                                begin: Alignment.topLeft,
+                                end: Alignment.bottomRight,
+                                colors: _is3dMode
+                                    ? [
+                                        AppTheme.primary.withValues(alpha: 0.92),
+                                        AppTheme.primary.withValues(alpha: 0.80),
+                                      ]
+                                    : [
+                                        Colors.white.withValues(alpha: 0.85),
+                                        Colors.white.withValues(alpha: 0.58),
+                                        Colors.white.withValues(alpha: 0.72),
+                                      ],
+                                stops: _is3dMode ? const [0.0, 1.0] : const [0.0, 0.5, 1.0],
+                              ),
+                              border: Border.all(
+                                color: Colors.white.withValues(alpha: 0.5),
+                                width: 1.2,
+                              ),
+                            ),
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Icon(
+                                  Icons.terrain_rounded,
+                                  color: _is3dMode ? Colors.white : AppTheme.primary,
+                                  size: 14,
+                                ),
+                                const SizedBox(width: 4),
+                                Text(
+                                  '3D',
+                                  style: TextStyle(
+                                    color: _is3dMode ? Colors.white : AppTheme.onSurface,
                                     fontSize: 11,
                                     fontWeight: FontWeight.w700,
                                     fontFamily: 'Plus Jakarta Sans',
