@@ -57,14 +57,13 @@ class AppTheme {
         foregroundColor: onSurface,
         elevation: 0,
         centerTitle: false,
+        scrolledUnderElevation: 0,
       ),
       cardTheme: CardThemeData(
         color: surfaceContainerLowest,
         elevation: 2,
         shadowColor: Colors.black.withValues(alpha: 0.05),
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(16),
-        ),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
       ),
       chipTheme: ChipThemeData(
         color: WidgetStateProperty.resolveWith((states) {
@@ -82,4 +81,3 @@ class AppTheme {
     );
   }
 }
-

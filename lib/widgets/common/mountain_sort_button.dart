@@ -7,11 +7,13 @@ import 'mountain_sort_modal.dart';
 class MountainSortButton extends StatelessWidget {
   final MountainSortOption currentSort;
   final ValueChanged<MountainSortOption> onSortChanged;
+  final bool showRecentlySaved;
 
   const MountainSortButton({
     super.key,
     required this.currentSort,
     required this.onSortChanged,
+    this.showRecentlySaved = false,
   });
 
   @override
@@ -25,6 +27,7 @@ class MountainSortButton extends StatelessWidget {
             context,
             currentSort: currentSort,
             onSortSelected: onSortChanged,
+            showRecentlySaved: showRecentlySaved,
           );
         },
         behavior: HitTestBehavior.opaque,

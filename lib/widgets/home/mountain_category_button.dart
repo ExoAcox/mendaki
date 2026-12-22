@@ -43,11 +43,13 @@ class MountainCategoryButton extends StatelessWidget {
             height: 38,
             padding: const EdgeInsets.only(left: 16, right: 10),
             decoration: BoxDecoration(
-              color: isSelected ? AppTheme.primary : AppTheme.surfaceContainer,
+              color: isSelected
+                  ? AppTheme.primary.withValues(alpha: 0.85)
+                  : AppTheme.surfaceContainer,
               borderRadius: BorderRadius.circular(20),
               border: Border.all(
                 color: isSelected
-                    ? AppTheme.primary
+                    ? AppTheme.primary.withValues(alpha: 0.85)
                     : AppTheme.outlineVariant.withValues(alpha: 0.3),
               ),
             ),

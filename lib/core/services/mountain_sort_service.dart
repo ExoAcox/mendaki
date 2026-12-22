@@ -4,6 +4,14 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 /// Opsi pengurutan daftar gunung
 enum MountainSortOption {
+  // Baru Disimpan (khusus Library)
+  recentlySaved(
+    label: 'Baru Disimpan',
+    category: 'Disimpan',
+    directionLabel: 'Terbaru',
+    icon: Icons.history_rounded,
+  ),
+
   // Elevasi
   elevationDesc(
     label: 'Elevasi Tertinggi',
@@ -75,29 +83,39 @@ enum MountainSortOption {
 
 /// Service untuk sorting dan persistensi preferensi pengurutan gunung (tersinkronisasi untuk Home & Library)
 class MountainSortService {
-  static const MountainSortOption defaultSort = MountainSortOption.elevationDesc;
+  static const MountainSortOption defaultSort =
+      MountainSortOption.elevationDesc;
+  static const MountainSortOption defaultLibrarySort =
+      MountainSortOption.recentlySaved;
 
   static const String _keySort = 'mountain_sort';
   static const String _keyLegacyHomeSort = 'home_mountain_sort';
   static const String _keyLegacyLibrarySort = 'library_mountain_sort';
+  static const String _keyLibrarySort = 'library_mountain_sort_v2';
 
   static MountainSortOption _cachedSort = defaultSort;
+  static MountainSortOption _cachedLibrarySort = defaultLibrarySort;
 
-  /// Notifier agar perubahan sort di Home atau Library langsung sinkron secara reaktif
+  /// Notifier agar perubahan sort di Home langsung sinkron secara reaktif
   static final ValueNotifier<MountainSortOption> sortNotifier =
       ValueNotifier<MountainSortOption>(defaultSort);
+
+  /// Notifier khusus untuk sort di Library
+  static final ValueNotifier<MountainSortOption> librarySortNotifier =
+      ValueNotifier<MountainSortOption>(defaultLibrarySort);
 
   static MountainSortOption get currentSort => _cachedSort;
 
   // Backward compatibility getters
   static MountainSortOption get homeSortCached => currentSort;
-  static MountainSortOption get librarySortCached => currentSort;
+  static MountainSortOption get librarySortCached => _cachedLibrarySort;
 
   /// Membaca preferensi sort bersama dari cache / SharedPreferences
   static Future<MountainSortOption> getSort() async {
     try {
       final prefs = await SharedPreferences.getInstance();
-      final key = prefs.getString(_keySort) ??
+      final key =
+          prefs.getString(_keySort) ??
           prefs.getString(_keyLegacyHomeSort) ??
           prefs.getString(_keyLegacyLibrarySort);
       _cachedSort = _parseOption(key);
@@ -109,7 +127,7 @@ class MountainSortService {
     return _cachedSort;
   }
 
-  /// Menyimpan preferensi sort bersama untuk Home dan Library
+  /// Menyimpan preferensi sort bersama untuk Home
   static Future<void> setSort(MountainSortOption option) async {
     _cachedSort = option;
     sortNotifier.value = option;
@@ -119,11 +137,33 @@ class MountainSortService {
     } catch (_) {}
   }
 
+  /// Membaca preferensi sort khusus Library
+  static Future<MountainSortOption> getLibrarySort() async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final key = prefs.getString(_keyLibrarySort);
+      _cachedLibrarySort = key != null ? _parseOption(key) : defaultLibrarySort;
+      librarySortNotifier.value = _cachedLibrarySort;
+    } catch (_) {
+      _cachedLibrarySort = defaultLibrarySort;
+      librarySortNotifier.value = defaultLibrarySort;
+    }
+    return _cachedLibrarySort;
+  }
+
+  /// Menyimpan preferensi sort khusus Library
+  static Future<void> setLibrarySort(MountainSortOption option) async {
+    _cachedLibrarySort = option;
+    librarySortNotifier.value = option;
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setString(_keyLibrarySort, option.name);
+    } catch (_) {}
+  }
+
   // Backward compatibility methods
   static Future<MountainSortOption> getHomeSort() => getSort();
   static Future<void> setHomeSort(MountainSortOption option) => setSort(option);
-  static Future<MountainSortOption> getLibrarySort() => getSort();
-  static Future<void> setLibrarySort(MountainSortOption option) => setSort(option);
 
   static MountainSortOption _parseOption(String? name) {
     if (name == null || name.isEmpty) return defaultSort;
@@ -162,7 +202,9 @@ class MountainSortService {
   /// Mengekstrak rata-rata jam estimasi waktu dari format "min - max Jam" atau "X Jam"
   static double parseEstimatedHours(String estimatedTime) {
     if (estimatedTime.trim().isEmpty) return 0.0;
-    final matches = RegExp(r'(\d+(?:\.\d+)?)').allMatches(estimatedTime).toList();
+    final matches = RegExp(
+      r'(\d+(?:\.\d+)?)',
+    ).allMatches(estimatedTime).toList();
     if (matches.isEmpty) return 0.0;
     if (matches.length >= 2) {
       final min = double.tryParse(matches[0].group(1)!) ?? 0.0;
@@ -182,10 +224,18 @@ class MountainSortService {
   }
 
   /// Mengurutkan list gunung sesuai opsi pengurutan yang dipilih
-  static List<Mountain> sort(List<Mountain> mountains, MountainSortOption sortOption) {
+  static List<Mountain> sort(
+    List<Mountain> mountains,
+    MountainSortOption sortOption,
+  ) {
     final list = List<Mountain>.from(mountains);
+    if (sortOption == MountainSortOption.recentlySaved) {
+      return list;
+    }
     list.sort((a, b) {
       switch (sortOption) {
+        case MountainSortOption.recentlySaved:
+          return 0;
         case MountainSortOption.elevationDesc:
           final cmp = b.elevation.compareTo(a.elevation);
           if (cmp != 0) return cmp;
@@ -232,7 +282,11 @@ class MountainSortService {
     return list;
   }
 
-  static int _compareEstimatedTime(Mountain a, Mountain b, {required bool ascending}) {
+  static int _compareEstimatedTime(
+    Mountain a,
+    Mountain b, {
+    required bool ascending,
+  }) {
     final hoursA = parseEstimatedHours(a.estimatedTime);
     final hoursB = parseEstimatedHours(b.estimatedTime);
     final aKnown = hoursA > 0;
@@ -252,7 +306,8 @@ class MountainSortService {
   static Future<void> init() async {
     try {
       final prefs = await SharedPreferences.getInstance();
-      final sort = prefs.getString(_keySort) ??
+      final sort =
+          prefs.getString(_keySort) ??
           prefs.getString(_keyLegacyHomeSort) ??
           prefs.getString(_keyLegacyLibrarySort);
       _cachedSort = _parseOption(sort);

@@ -47,7 +47,10 @@ class HomeSearchBar extends StatelessWidget {
             color: AppTheme.outline.withValues(alpha: 0.8),
             fontSize: 14,
           ),
-          prefixIcon: const Icon(Icons.search_rounded, color: AppTheme.primary),
+          prefixIcon: const Padding(
+            padding: EdgeInsets.only(left: 6),
+            child: Icon(Icons.search_rounded, color: AppTheme.primary),
+          ),
           suffixIcon: controller.text.isNotEmpty
               ? IconButton(
                   icon: const Icon(Icons.clear, size: 18),
@@ -55,10 +58,7 @@ class HomeSearchBar extends StatelessWidget {
                 )
               : null,
           border: InputBorder.none,
-          contentPadding: const EdgeInsets.symmetric(
-            horizontal: 16,
-            vertical: 14,
-          ),
+          contentPadding: const EdgeInsets.symmetric(vertical: 10),
         ),
       ),
     );

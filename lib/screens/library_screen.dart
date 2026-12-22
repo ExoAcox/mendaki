@@ -59,12 +59,12 @@ class LibraryScreenState extends State<LibraryScreen> {
     super.initState();
     _loadViewPreference();
     _loadSortPreference();
-    MountainSortService.sortNotifier.addListener(_onSortNotifierChanged);
+    MountainSortService.librarySortNotifier.addListener(_onSortNotifierChanged);
     _loadDownloadedMountains();
   }
 
   void _onSortNotifierChanged() {
-    final newSort = MountainSortService.sortNotifier.value;
+    final newSort = MountainSortService.librarySortNotifier.value;
     if (_sortOption != newSort && mounted) {
       setState(() {
         _sortOption = newSort;
@@ -82,7 +82,7 @@ class LibraryScreenState extends State<LibraryScreen> {
   }
 
   Future<void> _loadSortPreference() async {
-    final sort = await MountainSortService.getSort();
+    final sort = await MountainSortService.getLibrarySort();
     if (mounted && _sortOption != sort) {
       setState(() {
         _sortOption = sort;
@@ -92,7 +92,7 @@ class LibraryScreenState extends State<LibraryScreen> {
 
   @override
   void dispose() {
-    MountainSortService.sortNotifier.removeListener(_onSortNotifierChanged);
+    MountainSortService.librarySortNotifier.removeListener(_onSortNotifierChanged);
     _searchController.dispose();
     _searchFocusNode.dispose();
     super.dispose();
@@ -235,28 +235,15 @@ class LibraryScreenState extends State<LibraryScreen> {
             physics: const AlwaysScrollableScrollPhysics(),
             slivers: [
               SliverPadding(
-                padding: const EdgeInsets.fromLTRB(16.0, 12.0, 16.0, 0),
+                padding: const EdgeInsets.fromLTRB(16.0, 6.0, 16.0, 0),
                 sliver: SliverToBoxAdapter(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       const OfflineStorageNotice(),
                       const SizedBox(height: 12),
-                      // 1. Search Bar (tanpa filter provinsi)
-                      HomeSearchBar(
-                        controller: _searchController,
-                        focusNode: _searchFocusNode,
-                        hintText: 'Cari gunung di library...',
-                        onChanged: (_) => setState(() {}),
-                        onSubmitted: (_) => setState(() {}),
-                        onClear: () {
-                          _searchController.clear();
-                          setState(() {});
-                        },
-                      ),
-                      const SizedBox(height: 12),
 
-                      // 2. Indikator ukuran penyimpanan offline (GPX, Map & Images)
+                      // Indikator ukuran penyimpanan offline (GPX, Map & Images)
                       OfflineStorageBar(
                         gpxBytes: _gpxBytes,
                         mapBytes: _mapBytes,
@@ -264,8 +251,68 @@ class LibraryScreenState extends State<LibraryScreen> {
                         availableBytes: _availableBytes,
                         onDeletePressed: _handleDeleteStorage,
                       ),
-                      const SizedBox(height: 16),
+                      const SizedBox(height: 12),
                     ],
+                  ),
+                ),
+              ),
+
+              // Search Bar + Sort & View Mode sticky
+              SliverPersistentHeader(
+                floating: true,
+                delegate: _LibraryStickyHeaderDelegate(
+                  height:
+                      (!_isLoading &&
+                          _downloadedMountains.isNotEmpty &&
+                          filtered.isNotEmpty)
+                      ? 107.0
+                      : 62.0,
+                  child: Container(
+                    color: AppTheme.surface,
+                    padding: const EdgeInsets.symmetric(horizontal: 16.0),
+                    child: SingleChildScrollView(
+                      physics: const NeverScrollableScrollPhysics(),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          HomeSearchBar(
+                            controller: _searchController,
+                            focusNode: _searchFocusNode,
+                            hintText: 'Cari gunung di library...',
+                            onChanged: (_) => setState(() {}),
+                            onSubmitted: (_) => setState(() {}),
+                            onClear: () {
+                              _searchController.clear();
+                              setState(() {});
+                            },
+                          ),
+                          if (!_isLoading &&
+                              _downloadedMountains.isNotEmpty &&
+                              filtered.isNotEmpty) ...[
+                            const SizedBox(height: 12),
+                            MountainSectionHeader(
+                              count: filtered.length,
+                              currentSort: _sortOption,
+                              showRecentlySaved: true,
+                              onSortChanged: (newSort) {
+                                MountainSortService.setLibrarySort(newSort);
+                              },
+                              currentViewMode: _viewMode,
+                              onViewModeChanged: (newMode) {
+                                setState(() {
+                                  _viewMode = newMode;
+                                });
+                                ViewPreferenceService.setLibraryViewMode(
+                                  newMode,
+                                );
+                              },
+                            ),
+                            // const SizedBox(height: 12),
+                          ] else
+                            const SizedBox(height: 20),
+                        ],
+                      ),
+                    ),
                   ),
                 ),
               ),
@@ -305,31 +352,7 @@ class LibraryScreenState extends State<LibraryScreen> {
                   ),
                 )
               else ...[
-                SliverPadding(
-                  padding: const EdgeInsets.symmetric(horizontal: 16.0),
-                  sliver: SliverToBoxAdapter(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        MountainSectionHeader(
-                          count: filtered.length,
-                          currentSort: _sortOption,
-                          onSortChanged: (newSort) {
-                            MountainSortService.setSort(newSort);
-                          },
-                          currentViewMode: _viewMode,
-                          onViewModeChanged: (newMode) {
-                            setState(() {
-                              _viewMode = newMode;
-                            });
-                            ViewPreferenceService.setLibraryViewMode(newMode);
-                          },
-                        ),
-                        const SizedBox(height: 12),
-                      ],
-                    ),
-                  ),
-                ),
+                const SliverToBoxAdapter(child: SizedBox(height: 3)),
                 SliverPadding(
                   padding: const EdgeInsets.symmetric(horizontal: 16.0),
                   sliver: ResponsiveMountainSliver(
@@ -399,5 +422,35 @@ class LibraryScreenState extends State<LibraryScreen> {
         }
       },
     );
+  }
+}
+
+class _LibraryStickyHeaderDelegate extends SliverPersistentHeaderDelegate {
+  final double height;
+  final Widget child;
+
+  const _LibraryStickyHeaderDelegate({
+    required this.height,
+    required this.child,
+  });
+
+  @override
+  double get minExtent => height;
+
+  @override
+  double get maxExtent => height;
+
+  @override
+  Widget build(
+    BuildContext context,
+    double shrinkOffset,
+    bool overlapsContent,
+  ) {
+    return SizedBox.expand(child: child);
+  }
+
+  @override
+  bool shouldRebuild(covariant _LibraryStickyHeaderDelegate oldDelegate) {
+    return height != oldDelegate.height || child != oldDelegate.child;
   }
 }

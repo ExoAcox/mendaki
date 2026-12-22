@@ -36,7 +36,7 @@ class HomeFilterChips extends StatelessWidget {
             ),
             color: WidgetStateProperty.resolveWith((states) {
               if (states.contains(WidgetState.selected)) {
-                return AppTheme.primary;
+                return AppTheme.primary.withValues(alpha: 0.85);
               }
               if (states.contains(WidgetState.pressed)) {
                 return AppTheme.primary.withValues(alpha: 0.15);
@@ -45,7 +45,7 @@ class HomeFilterChips extends StatelessWidget {
             }),
             side: BorderSide(
               color: isSelected
-                  ? AppTheme.primary
+                  ? AppTheme.primary.withValues(alpha: 0.85)
                   : AppTheme.outlineVariant.withValues(alpha: 0.3),
             ),
             shape: RoundedRectangleBorder(

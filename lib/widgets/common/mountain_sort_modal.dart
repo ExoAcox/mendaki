@@ -6,17 +6,20 @@ import 'package:mendaki/core/theme/app_theme.dart';
 class MountainSortModal extends StatelessWidget {
   final MountainSortOption currentSort;
   final ValueChanged<MountainSortOption> onSortSelected;
+  final bool showRecentlySaved;
 
   const MountainSortModal({
     super.key,
     required this.currentSort,
     required this.onSortSelected,
+    this.showRecentlySaved = false,
   });
 
   static Future<void> show(
     BuildContext context, {
     required MountainSortOption currentSort,
     required ValueChanged<MountainSortOption> onSortSelected,
+    bool showRecentlySaved = false,
   }) {
     return showDialog<void>(
       context: context,
@@ -24,6 +27,7 @@ class MountainSortModal extends StatelessWidget {
       builder: (ctx) => MountainSortModal(
         currentSort: currentSort,
         onSortSelected: onSortSelected,
+        showRecentlySaved: showRecentlySaved,
       ),
     );
   }
@@ -123,6 +127,13 @@ class MountainSortModal extends StatelessWidget {
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
                     children: [
+                      if (showRecentlySaved)
+                        _buildTile(
+                          context: context,
+                          label: 'Baru Disimpan',
+                          option: MountainSortOption.recentlySaved,
+                          icon: Icons.history_rounded,
+                        ),
                       _buildTile(
                         context: context,
                         label: 'Elevasi Tertinggi',
