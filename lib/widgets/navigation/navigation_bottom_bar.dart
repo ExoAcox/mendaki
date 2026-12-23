@@ -51,11 +51,7 @@ class NavigationBottomBar extends StatelessWidget {
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Icon(
-                Icons.timer_outlined,
-                color: colors.primary,
-                size: 20,
-              ),
+              Icon(Icons.timer_outlined, color: colors.primary, size: 20),
               const SizedBox(width: 8),
               Text(
                 _formatDuration(elapsedDuration),
@@ -72,11 +68,7 @@ class NavigationBottomBar extends StatelessWidget {
                   height: 14,
                   color: colors.outlineVariant.withValues(alpha: 0.6),
                 ),
-                Icon(
-                  Icons.landscape_rounded,
-                  color: colors.primary,
-                  size: 18,
-                ),
+                Icon(Icons.landscape_rounded, color: colors.primary, size: 18),
                 const SizedBox(width: 4),
                 Text(
                   '${altitude!.round()} mdpl',

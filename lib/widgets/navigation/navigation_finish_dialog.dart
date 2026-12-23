@@ -155,9 +155,9 @@ class NavigationFinishDialog extends StatelessWidget {
                       vertical: 14,
                     ),
                     decoration: BoxDecoration(
-                      color: colors.surfaceContainerLow.withValues(
-                        alpha: colors.isDark ? 0.8 : 0.4,
-                      ),
+                      color: colors.isDark
+                          ? Colors.white.withValues(alpha: 0.05)
+                          : colors.surfaceContainerLow.withValues(alpha: 0.4),
                       borderRadius: BorderRadius.circular(14),
                     ),
                     child: Row(

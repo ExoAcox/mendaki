@@ -44,12 +44,12 @@ class NavigationMetricsChip extends StatelessWidget {
         borderRadius: BorderRadius.circular(28),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withValues(alpha: colors.isDark ? 0.35 : 0.08),
+            color: Colors.black.withValues(alpha: 0.08),
             blurRadius: 24,
             offset: const Offset(0, 8),
           ),
           BoxShadow(
-            color: Colors.black.withValues(alpha: colors.isDark ? 0.20 : 0.04),
+            color: Colors.black.withValues(alpha: 0.04),
             blurRadius: 10,
             offset: const Offset(0, 2),
           ),
@@ -75,10 +75,7 @@ class NavigationMetricsChip extends StatelessWidget {
                 stops: const [0.0, 0.5, 1.0],
               ),
               borderRadius: BorderRadius.circular(28),
-              border: Border.all(
-                color: colors.glassBorderColor,
-                width: 1.2,
-              ),
+              border: Border.all(color: colors.glassBorderColor, width: 1.2),
             ),
             child: Row(
               children: [
