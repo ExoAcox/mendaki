@@ -112,10 +112,7 @@ class SupabaseService {
       );
     }
 
-    final data = <String, dynamic>{
-      'type': type,
-      'comment': comment.trim(),
-    };
+    final data = <String, dynamic>{'type': type, 'comment': comment.trim()};
     if (email != null && email.trim().isNotEmpty) {
       data['email'] = email.trim();
     }
@@ -160,12 +157,37 @@ class SupabaseService {
 
       // Filter provinsi langsung di sisi API / Database Supabase
       if (province != null && province.isNotEmpty && province != 'Semua') {
-        if (province == 'Luar Jawa') {
-          query = query.not(
-            'province',
-            'ov',
-            '{Jawa Tengah,Jawa Barat,Jawa Timur}',
-          );
+        const sumateraProvinces = [
+          'Aceh',
+          'Sumatera Utara',
+          'Sumatera Barat',
+          'Riau',
+          'Kepulauan Riau',
+          'Jambi',
+          'Sumatera Selatan',
+          'Bengkulu',
+          'Lampung',
+          'Kepulauan Bangka Belitung',
+        ];
+        const baliNusaProvinces = [
+          'Bali',
+          'Nusa Tenggara Barat',
+          'Nusa Tenggara Timur',
+        ];
+
+        if (province == 'Sumatera') {
+          query = query.overlaps('province', sumateraProvinces);
+        } else if (province == 'Bali & Nusa Tenggara') {
+          query = query.overlaps('province', baliNusaProvinces);
+        } else if (province == 'Lainnya') {
+          final excluded = [
+            'Jawa Tengah',
+            'Jawa Barat',
+            'Jawa Timur',
+            ...sumateraProvinces,
+            ...baliNusaProvinces,
+          ].map((p) => '"$p"').join(',');
+          query = query.not('province', 'ov', '{$excluded}');
         } else {
           // Kolom province bertipe array TEXT[], gunakan filter contains ('cs')
           query = query.contains('province', [province]);
@@ -214,10 +236,7 @@ class SupabaseService {
       // Pastikan sorting konsisten di client-side (terutama difficulty & estimated time)
       list = MountainSortService.sort(list, sortOption);
 
-      return MountainQueryResult(
-        mountains: list,
-        totalCount: totalCount,
-      );
+      return MountainQueryResult(mountains: list, totalCount: totalCount);
     } catch (e) {
       debugPrint('Error fetching mountains from Supabase: $e');
       rethrow;
@@ -328,7 +347,8 @@ class SupabaseService {
       final eleGain = (routeMap['elevation'] as num?)?.toInt() ?? 0;
       final hasWater = routeMap['has_water'] as bool? ?? false;
       final cityVal = routeMap['city'] as String?;
-      final igLinks = (routeMap['ig_link'] as List<dynamic>?)
+      final igLinks =
+          (routeMap['ig_link'] as List<dynamic>?)
               ?.map((e) => e.toString().trim().replaceFirst(RegExp(r'^@'), ''))
               .where((e) => e.isNotEmpty)
               .toList() ??
@@ -336,8 +356,8 @@ class SupabaseService {
       final rawLocationLink = routeMap['location_link']?.toString().trim();
       final locationLink =
           (rawLocationLink != null && rawLocationLink.isNotEmpty)
-              ? rawLocationLink
-              : null;
+          ? rawLocationLink
+          : null;
 
       // Estimasi waktu spesifik per rute dari Supabase (dukung estimated_time & estimatedTime)
       String estimatedDuration = '';
@@ -362,7 +382,9 @@ class SupabaseService {
           distanceKm: distanceVal,
           estimatedDuration: estimatedDuration,
           elevationGainMeters: eleGain,
-          difficulty: routeMap['difficulty']?.toString() ?? (eleGain > 1500 ? 'Sulit' : 'Sedang'),
+          difficulty:
+              routeMap['difficulty']?.toString() ??
+              (eleGain > 1500 ? 'Sulit' : 'Sedang'),
           hasWater: hasWater,
           city: cityVal,
           igLinks: igLinks,
@@ -419,7 +441,9 @@ class SupabaseService {
       difficultyVal = rawDiff.toInt();
     } else if (rawDiff is List && rawDiff.isNotEmpty) {
       final first = rawDiff.first;
-      difficultyVal = (first is num) ? first.toInt() : (int.tryParse(first.toString()) ?? 3);
+      difficultyVal = (first is num)
+          ? first.toInt()
+          : (int.tryParse(first.toString()) ?? 3);
     } else if (rawDiff is String) {
       difficultyVal = int.tryParse(rawDiff.trim()) ?? 3;
     }
@@ -455,8 +479,12 @@ class SupabaseService {
 
     // Kategori gunung
     final List<String> categories =
-        (json['category'] as List<dynamic>?)?.map((e) => e.toString()).toList() ??
-        (json['categories'] as List<dynamic>?)?.map((e) => e.toString()).toList() ??
+        (json['category'] as List<dynamic>?)
+            ?.map((e) => e.toString())
+            .toList() ??
+        (json['categories'] as List<dynamic>?)
+            ?.map((e) => e.toString())
+            .toList() ??
         const [];
 
     return Mountain(

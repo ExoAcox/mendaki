@@ -77,7 +77,9 @@ class HomeScreenState extends State<HomeScreen> {
     'Jawa Tengah',
     'Jawa Barat',
     'Jawa Timur',
-    'Luar Jawa',
+    'Sumatera',
+    'Bali & Nusa Tenggara',
+    'Lainnya',
   ];
 
   @override
@@ -347,64 +349,90 @@ class HomeScreenState extends State<HomeScreen> {
             controller: _scrollController,
             physics: const AlwaysScrollableScrollPhysics(),
             slivers: [
-              SliverPadding(
-                padding: const EdgeInsets.fromLTRB(16.0, 12.0, 16.0, 0),
-                sliver: SliverToBoxAdapter(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      HomeSearchBar(
-                        controller: searchController,
-                        focusNode: searchFocusNode,
-                        onSubmitted: (_) {
-                          setState(() {
-                            selectedFilter = 'Semua';
-                            selectedCategory = null;
-                          });
-                          _loadMountains();
-                        },
-                        onClear: () {
-                          searchController.clear();
-                          _loadMountains();
-                        },
-                      ),
-                      const SizedBox(height: 14),
-                      Row(
+              SliverPersistentHeader(
+                floating: true,
+                delegate: _HomeStickyHeaderDelegate(
+                  height: _hasError ? 134.0 : 164.0,
+                  child: Container(
+                    color: AppTheme.surface,
+                    padding: const EdgeInsets.fromLTRB(16.0, 6.0, 16.0, 0),
+                    child: SingleChildScrollView(
+                      physics: const NeverScrollableScrollPhysics(),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          MountainCategoryButton(
-                            selectedCategory: selectedCategory,
-                            onCategoryChanged: (category) {
-                              searchController.clear();
+                          HomeSearchBar(
+                            controller: searchController,
+                            focusNode: searchFocusNode,
+                            onSubmitted: (_) {
                               setState(() {
-                                selectedCategory = category;
-                                if (category != null) {
-                                  selectedFilter = 'Semua';
-                                }
+                                selectedFilter = 'Semua';
+                                selectedCategory = null;
                               });
                               _loadMountains();
                             },
+                            onClear: () {
+                              searchController.clear();
+                              _loadMountains();
+                            },
                           ),
-                          if (selectedCategory == null ||
-                              selectedCategory!.isEmpty) ...[
-                            const SizedBox(width: 8),
-                            Expanded(
-                              child: HomeFilterChips(
-                                filters: filters,
-                                selectedFilter: selectedFilter,
-                                onSelected: (filter) {
+                          const SizedBox(height: 12),
+                          Row(
+                            children: [
+                              MountainCategoryButton(
+                                selectedCategory: selectedCategory,
+                                onCategoryChanged: (category) {
                                   searchController.clear();
                                   setState(() {
-                                    selectedFilter = filter;
+                                    selectedCategory = category;
+                                    if (category != null) {
+                                      selectedFilter = 'Semua';
+                                    }
                                   });
                                   _loadMountains();
                                 },
                               ),
+                              if (selectedCategory == null ||
+                                  selectedCategory!.isEmpty) ...[
+                                const SizedBox(width: 8),
+                                Expanded(
+                                  child: HomeFilterChips(
+                                    filters: filters,
+                                    selectedFilter: selectedFilter,
+                                    onSelected: (filter) {
+                                      searchController.clear();
+                                      setState(() {
+                                        selectedFilter = filter;
+                                      });
+                                      _loadMountains();
+                                    },
+                                  ),
+                                ),
+                              ],
+                            ],
+                          ),
+                          if (!_hasError) ...[
+                            const SizedBox(height: 12),
+                            MountainSectionHeader(
+                              count: _totalCount > 0
+                                  ? _totalCount
+                                  : mountains.length,
+                              currentSort: _sortOption,
+                              onSortChanged: _onSortChanged,
+                              currentViewMode: _viewMode,
+                              onViewModeChanged: (newMode) {
+                                setState(() {
+                                  _viewMode = newMode;
+                                });
+                                ViewPreferenceService.setHomeViewMode(newMode);
+                              },
                             ),
-                          ],
+                            // const SizedBox(height: 12),
+                          ] else
+                            const SizedBox(height: 20),
                         ],
                       ),
-                      const SizedBox(height: 20),
-                    ],
+                    ),
                   ),
                 ),
               ),
@@ -421,31 +449,6 @@ class HomeScreenState extends State<HomeScreen> {
                   ),
                 )
               else ...[
-                SliverPadding(
-                  padding: const EdgeInsets.symmetric(horizontal: 16.0),
-                  sliver: SliverToBoxAdapter(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        MountainSectionHeader(
-                          count: _totalCount > 0
-                              ? _totalCount
-                              : mountains.length,
-                          currentSort: _sortOption,
-                          onSortChanged: _onSortChanged,
-                          currentViewMode: _viewMode,
-                          onViewModeChanged: (newMode) {
-                            setState(() {
-                              _viewMode = newMode;
-                            });
-                            ViewPreferenceService.setHomeViewMode(newMode);
-                          },
-                        ),
-                        const SizedBox(height: 12),
-                      ],
-                    ),
-                  ),
-                ),
                 if (isLoading)
                   const SliverToBoxAdapter(
                     child: Padding(
@@ -471,6 +474,7 @@ class HomeScreenState extends State<HomeScreen> {
                     ),
                   )
                 else ...[
+                  const SliverToBoxAdapter(child: SizedBox(height: 4)),
                   SliverPadding(
                     padding: const EdgeInsets.symmetric(horizontal: 16.0),
                     sliver: ResponsiveMountainSliver(
@@ -547,5 +551,32 @@ class HomeScreenState extends State<HomeScreen> {
         ),
       ),
     );
+  }
+}
+
+class _HomeStickyHeaderDelegate extends SliverPersistentHeaderDelegate {
+  final double height;
+  final Widget child;
+
+  const _HomeStickyHeaderDelegate({required this.height, required this.child});
+
+  @override
+  double get minExtent => height;
+
+  @override
+  double get maxExtent => height;
+
+  @override
+  Widget build(
+    BuildContext context,
+    double shrinkOffset,
+    bool overlapsContent,
+  ) {
+    return SizedBox.expand(child: child);
+  }
+
+  @override
+  bool shouldRebuild(covariant _HomeStickyHeaderDelegate oldDelegate) {
+    return height != oldDelegate.height || child != oldDelegate.child;
   }
 }

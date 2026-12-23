@@ -12,6 +12,7 @@ class MountainSectionHeader extends StatelessWidget {
   final ValueChanged<MountainSortOption> onSortChanged;
   final String currentViewMode;
   final ValueChanged<String> onViewModeChanged;
+  final bool showRecentlySaved;
 
   const MountainSectionHeader({
     super.key,
@@ -20,6 +21,7 @@ class MountainSectionHeader extends StatelessWidget {
     required this.onSortChanged,
     required this.currentViewMode,
     required this.onViewModeChanged,
+    this.showRecentlySaved = false,
   });
 
   @override
@@ -43,6 +45,7 @@ class MountainSectionHeader extends StatelessWidget {
             MountainSortButton(
               currentSort: currentSort,
               onSortChanged: onSortChanged,
+              showRecentlySaved: showRecentlySaved,
             ),
             const SizedBox(width: 8),
             ViewModeToggle(

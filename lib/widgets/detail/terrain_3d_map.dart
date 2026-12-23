@@ -176,14 +176,20 @@ class _Terrain3dMapState extends State<Terrain3dMap> {
     const map = new maplibregl.Map({
       container: 'map',
       attributionControl: false,
-      dragPan: true,
+      dragPan: false,
       touchZoomRotate: true,
       touchPitch: true,
       center: [$centerLng, $centerLat],
-      zoom: 12.5,
+      padding: { top: 0, bottom: 0, left: 0, right: 0 },
+      minZoom: 7,
+      maxZoom: 14,
+      maxBounds: [
+        [$centerLng - 0.05, $centerLat - 0.05],
+        [$centerLng + 0.05, $centerLat + 0.05]
+      ],
       pitch: 60,
-      bearing: -20,
       maxPitch: 85,
+      bearing: -20,
       style: {
         version: 8,
         sources: {
@@ -193,7 +199,7 @@ class _Terrain3dMapState extends State<Terrain3dMap> {
               'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}'
             ],
             tileSize: 256,
-            maxzoom: 18
+            bounds: [$centerLng - 0.05, $centerLat - 0.05, $centerLng + 0.05, $centerLat + 0.05]
           },
           'terrain-dem': {
             type: 'raster-dem',
@@ -202,7 +208,6 @@ class _Terrain3dMapState extends State<Terrain3dMap> {
             ],
             encoding: 'terrarium',
             tileSize: 256,
-            maxzoom: 15
           }
         },
         layers: [
@@ -215,6 +220,15 @@ class _Terrain3dMapState extends State<Terrain3dMap> {
         terrain: {
           source: 'terrain-dem',
           exaggeration: 1.35
+        },
+        sky: {
+          'sky-color': '#5FA8E8',
+          'horizon-color': '#DCEEFB',
+          'fog-color': '#E8F2F9',
+          'sky-horizon-blend': 0.5,
+          'horizon-fog-blend': 0.8,
+          'fog-ground-blend': 0.65,
+          'atmosphere-blend': 0.8
         }
       }
     });
@@ -258,6 +272,39 @@ class _Terrain3dMapState extends State<Terrain3dMap> {
 
     let selectedWrap = null;
 
+    const mapEl = map.getContainer();
+    let isOneFingerDragging = false;
+    let lastTouchX = 0;
+    let lastTouchY = 0;
+
+    mapEl.addEventListener('touchstart', (e) => {
+      if (e.touches.length === 1) {
+        isOneFingerDragging = true;
+        lastTouchX = e.touches[0].clientX;
+        lastTouchY = e.touches[0].clientY;
+      } else {
+        isOneFingerDragging = false;
+      }
+    }, { passive: true });
+
+    mapEl.addEventListener('touchmove', (e) => {
+      if (!isOneFingerDragging || e.touches.length !== 1) return;
+      const touch = e.touches[0];
+      const dx = touch.clientX - lastTouchX;
+      const dy = touch.clientY - lastTouchY;
+      lastTouchX = touch.clientX;
+      lastTouchY = touch.clientY;
+
+      map.setBearing(map.getBearing() + dx * 0.4);
+      const nextPitch = Math.max(0, Math.min(65, map.getPitch() - dy * 0.3));
+      map.setPitch(nextPitch);
+      map.setCenter([$centerLng, $centerLat]);
+    }, { passive: true });
+
+    mapEl.addEventListener('touchend', () => {
+      isOneFingerDragging = false;
+    }, { passive: true });
+
     map.on('click', () => {
       if (selectedWrap) {
         selectedWrap.classList.remove('selected');
@@ -266,96 +313,9 @@ class _Terrain3dMapState extends State<Terrain3dMap> {
     });
 
     map.on('load', () => {
-      if (trackData.features.length > 0) {
-        map.addSource('gpx-track', {
-          type: 'geojson',
-          data: trackData
-        });
-
-        map.addLayer({
-          id: 'gpx-track-casing',
-          type: 'line',
-          source: 'gpx-track',
-          layout: {
-            'line-join': 'round',
-            'line-cap': 'round'
-          },
-          paint: {
-            'line-color': '#ffffff',
-            'line-width': 6,
-            'line-opacity': 0.85
-          }
-        });
-
-        map.addLayer({
-          id: 'gpx-track-line',
-          type: 'line',
-          source: 'gpx-track',
-          layout: {
-            'line-join': 'round',
-            'line-cap': 'round'
-          },
-          paint: {
-            'line-color': '#0F5238',
-            'line-width': 3.5
-          }
-        });
-
-        const bounds = new maplibregl.LngLatBounds();
-        trackData.features.forEach(f => {
-          f.geometry.coordinates.forEach(c => bounds.extend(c));
-        });
-        if (!bounds.isEmpty()) {
-          map.fitBounds(bounds, {
-            padding: 40,
-            pitch: 60,
-            bearing: -20,
-            duration: 600
-          });
-        }
-      }
-
-      waypoints.forEach(wp => {
-        const cfg = getMarkerConfig(wp.kind);
-        const wrap = document.createElement('div');
-        wrap.className = 'wp-wrap';
-
-        const label = document.createElement('div');
-        label.className = 'wp-label';
-        label.style.backgroundColor = cfg.color;
-        label.textContent = wp.name;
-
-        const pin = document.createElement('div');
-        pin.className = 'wp-pin' + (wp.kind === 'regular' ? ' regular' : '');
-        pin.style.backgroundColor = cfg.color;
-        pin.innerHTML = cfg.svg;
-
-        wrap.appendChild(label);
-        wrap.appendChild(pin);
-
-        wrap.addEventListener('click', (e) => {
-          e.stopPropagation();
-          if (selectedWrap && selectedWrap !== wrap) {
-            selectedWrap.classList.remove('selected');
-          }
-          wrap.classList.toggle('selected');
-          selectedWrap = wrap.classList.contains('selected') ? wrap : null;
-        });
-
-        const zIndexMap = {
-          danger: '1',
-          regular: '2',
-          camp: '2',
-          helipad: '3',
-          basecamp: '4',
-          summit: '5',
-        };
-        wrap.style.zIndex = zIndexMap[wp.kind] || '2';
-
-        new maplibregl.Marker({ element: wrap, anchor: 'bottom' })
-          .setLngLat([wp.lng, wp.lat])
-          .addTo(map);
-      });
+      map.setPadding({ top: 0, bottom: 180, left: 0, right: 0 });
+      map.touchZoomRotate.enable({ around: 'center' })
+      map.setCenter([$centerLng, $centerLat]);
     });
   </script>
 </body>

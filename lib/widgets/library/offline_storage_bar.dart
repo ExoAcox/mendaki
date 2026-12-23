@@ -59,7 +59,7 @@ class OfflineStorageBar extends StatelessWidget {
         color: AppTheme.surfaceContainerLowest,
         borderRadius: BorderRadius.circular(14),
         border: Border.all(
-          color: AppTheme.outlineVariant.withValues(alpha: 0.35),
+          color: AppTheme.outlineVariant.withValues(alpha: 0.6),
           width: 1,
         ),
         boxShadow: [

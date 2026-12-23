@@ -232,6 +232,15 @@ class GpxStorageService {
       if (!await dir.exists()) return [];
 
       final files = dir.listSync();
+      files.sort((a, b) {
+        final aTime = a is File
+            ? a.lastModifiedSync()
+            : DateTime.fromMillisecondsSinceEpoch(0);
+        final bTime = b is File
+            ? b.lastModifiedSync()
+            : DateTime.fromMillisecondsSinceEpoch(0);
+        return bTime.compareTo(aTime);
+      });
 
       // 1. Baca semua file .mountain.json
       for (final entity in files) {
