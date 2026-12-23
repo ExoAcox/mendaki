@@ -820,7 +820,7 @@ class _DetailMapHeaderState extends State<DetailMapHeader> {
           Positioned(
             top: topPadding + 48,
             right: 12,
-            child: const MapAttributionBadge(),
+            child: MapAttributionBadge(is3dMode: _is3dMode),
           ),
 
           // Bottom Content Overlay (Swipe Up to Expand, Swipe Down to Collapse)

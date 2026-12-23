@@ -89,6 +89,7 @@ class SupabaseService {
       final response = await client
           .from('announcement')
           .select('id, message')
+          .or('hidden.is.null,hidden.eq.false')
           .order('id', ascending: true);
 
       return (response as List<dynamic>)

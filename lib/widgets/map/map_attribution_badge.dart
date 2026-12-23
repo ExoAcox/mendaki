@@ -2,13 +2,19 @@ import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:mendaki/core/theme/app_theme.dart';
 
-/// Badge atribusi ringkas untuk lisensi OpenTopoMap & OpenStreetMap.
+/// Badge atribusi ringkas untuk lisensi peta 2D (OpenTopoMap & OpenStreetMap)
+/// dan mode 3D (Esri World Imagery & AWS/Mapzen Terrain Tiles).
 /// Menampilkan teks ringkas legal di layar dan menampilkan detail lengkap saat diklik.
 class MapAttributionBadge extends StatelessWidget {
-  const MapAttributionBadge({super.key});
+  final bool is3dMode;
+
+  const MapAttributionBadge({super.key, this.is3dMode = false});
 
   /// Menampilkan dialog atribusi lisensi resmi lengkap
-  static void showMapLicenseDialog(BuildContext context) {
+  static void showMapLicenseDialog(
+    BuildContext context, {
+    bool is3dMode = false,
+  }) {
     showDialog(
       context: context,
       builder: (ctx) => AlertDialog(
@@ -24,28 +30,57 @@ class MapAttributionBadge extends StatelessWidget {
             ),
           ],
         ),
-        content: const Column(
+        content: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              'Map Data: \n© OpenStreetMap contributors, SRTM',
-              style: TextStyle(
-                color: Colors.white,
-                fontSize: 12,
-                fontWeight: FontWeight.w600,
-              ),
-            ),
-            SizedBox(height: 12),
-            Text(
-              'Map Style: \n© OpenTopoMap (CC-BY-SA)',
-              style: TextStyle(
-                color: Colors.white,
-                fontSize: 12,
-                fontWeight: FontWeight.w600,
-              ),
-            ),
-          ],
+          children: is3dMode
+              ? const [
+                  Text(
+                    'Satellite Imagery:\n© Esri, Maxar, Earthstar Geographics, and the GIS User Community',
+                    style: TextStyle(
+                      color: Colors.white,
+                      fontSize: 12,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                  SizedBox(height: 12),
+                  Text(
+                    'Terrain Elevation (DEM):\n© Mapzen / AWS Open Data Terrain Tiles',
+                    style: TextStyle(
+                      color: Colors.white,
+                      fontSize: 12,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                  SizedBox(height: 12),
+                  Text(
+                    '3D Map Engine:\nMapLibre GL JS',
+                    style: TextStyle(
+                      color: Colors.white,
+                      fontSize: 12,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ]
+              : const [
+                  Text(
+                    'Map Data: \n© OpenStreetMap contributors, SRTM',
+                    style: TextStyle(
+                      color: Colors.white,
+                      fontSize: 12,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                  SizedBox(height: 12),
+                  Text(
+                    'Map Style: \n© OpenTopoMap (CC-BY-SA)',
+                    style: TextStyle(
+                      color: Colors.white,
+                      fontSize: 12,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ],
         ),
         actions: [
           TextButton(
@@ -90,7 +125,7 @@ class MapAttributionBadge extends StatelessWidget {
           child: Material(
             color: Colors.transparent,
             child: InkWell(
-              onTap: () => showMapLicenseDialog(context),
+              onTap: () => showMapLicenseDialog(context, is3dMode: is3dMode),
               splashColor: colors.primary.withValues(alpha: 0.12),
               highlightColor: Colors.transparent,
               borderRadius: BorderRadius.circular(8),
@@ -110,7 +145,7 @@ class MapAttributionBadge extends StatelessWidget {
                   ),
                 ),
                 child: Text(
-                  '© OpenTopoMap',
+                  is3dMode ? '© Esri • Mapzen' : '© OpenTopoMap',
                   style: TextStyle(
                     color: colors.onSurface,
                     fontSize: 9.5,

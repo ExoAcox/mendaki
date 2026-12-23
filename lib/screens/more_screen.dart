@@ -326,7 +326,11 @@ class MoreScreen extends StatelessWidget {
             curve: Curves.easeInOut,
             padding: const EdgeInsets.symmetric(vertical: 9, horizontal: 6),
             decoration: BoxDecoration(
-              color: isSelected ? colors.primaryAction : Colors.transparent,
+              color: isSelected
+                  ? colors.primaryAction.withValues(
+                      alpha: colors.isDark ? 1 : 0.8,
+                    )
+                  : Colors.transparent,
               borderRadius: BorderRadius.circular(10),
               boxShadow: isSelected
                   ? [
