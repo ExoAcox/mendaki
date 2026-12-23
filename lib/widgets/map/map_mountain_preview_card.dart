@@ -146,7 +146,8 @@ class _MapMountainPreviewCardState extends State<MapMountainPreviewCard> {
     }
   }
 
-  Widget _buildGlassActionButton({
+  Widget _buildGlassActionButton(
+    AppPalette colors, {
     required VoidCallback onTap,
     required Widget child,
   }) {
@@ -155,12 +156,12 @@ class _MapMountainPreviewCardState extends State<MapMountainPreviewCard> {
         borderRadius: BorderRadius.circular(18),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withValues(alpha: 0.08),
+            color: Colors.black.withValues(alpha: colors.isDark ? 0.30 : 0.08),
             blurRadius: 16,
             offset: const Offset(0, 4),
           ),
           BoxShadow(
-            color: AppTheme.primary.withValues(alpha: 0.22),
+            color: colors.primaryAction.withValues(alpha: 0.22),
             blurRadius: 12,
             offset: const Offset(0, 3),
           ),
@@ -185,15 +186,17 @@ class _MapMountainPreviewCardState extends State<MapMountainPreviewCard> {
                     begin: Alignment.topLeft,
                     end: Alignment.bottomRight,
                     colors: [
-                      AppTheme.primary.withValues(alpha: 0.92),
-                      const Color(0xFF1E523C).withValues(alpha: 0.78),
-                      AppTheme.primary.withValues(alpha: 0.88),
+                      colors.primaryAction.withValues(alpha: 0.92),
+                      colors.primaryActionMid.withValues(alpha: 0.78),
+                      colors.primaryAction.withValues(alpha: 0.88),
                     ],
                     stops: const [0.0, 0.5, 1.0],
                   ),
                   borderRadius: BorderRadius.circular(18),
                   border: Border.all(
-                    color: Colors.white.withValues(alpha: 0.45),
+                    color: Colors.white.withValues(
+                      alpha: colors.isDark ? 0.22 : 0.45,
+                    ),
                     width: 1.2,
                   ),
                 ),
@@ -206,19 +209,21 @@ class _MapMountainPreviewCardState extends State<MapMountainPreviewCard> {
     );
   }
 
-  Widget _buildActionButton() {
+  Widget _buildActionButton(AppPalette colors) {
     if (_isDownloading) {
       return Container(
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(18),
           boxShadow: [
             BoxShadow(
-              color: Colors.black.withValues(alpha: 0.06),
+              color: Colors.black.withValues(
+                alpha: colors.isDark ? 0.25 : 0.06,
+              ),
               blurRadius: 16,
               offset: const Offset(0, 4),
             ),
             BoxShadow(
-              color: AppTheme.primary.withValues(alpha: 0.12),
+              color: colors.primary.withValues(alpha: 0.12),
               blurRadius: 12,
               offset: const Offset(0, 3),
             ),
@@ -234,11 +239,7 @@ class _MapMountainPreviewCardState extends State<MapMountainPreviewCard> {
                 gradient: LinearGradient(
                   begin: Alignment.topLeft,
                   end: Alignment.bottomRight,
-                  colors: [
-                    Colors.white.withValues(alpha: 0.85),
-                    Colors.white.withValues(alpha: 0.58),
-                    Colors.white.withValues(alpha: 0.72),
-                  ],
+                  colors: colors.glassGradientColors,
                   stops: const [0.0, 0.5, 1.0],
                 ),
                 borderRadius: BorderRadius.circular(18),
@@ -251,7 +252,7 @@ class _MapMountainPreviewCardState extends State<MapMountainPreviewCard> {
                     alignment: Alignment.centerLeft,
                     child: Container(
                       decoration: BoxDecoration(
-                        color: AppTheme.primary.withValues(alpha: 0.25),
+                        color: colors.primary.withValues(alpha: 0.25),
                       ),
                     ),
                   ),
@@ -259,21 +260,21 @@ class _MapMountainPreviewCardState extends State<MapMountainPreviewCard> {
                     child: Row(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
-                        const SizedBox(
+                        SizedBox(
                           width: 16,
                           height: 16,
                           child: CircularProgressIndicator(
                             strokeWidth: 2.2,
-                            color: AppTheme.primary,
+                            color: colors.primary,
                           ),
                         ),
                         const SizedBox(width: 10),
                         Text(
                           'Mengunduh GPX... ${(_downloadProgress * 100).toInt()}%',
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 14,
                             fontWeight: FontWeight.w700,
-                            color: AppTheme.primary,
+                            color: colors.primary,
                             fontFamily: 'Plus Jakarta Sans',
                           ),
                         ),
@@ -290,6 +291,7 @@ class _MapMountainPreviewCardState extends State<MapMountainPreviewCard> {
 
     if (_isGpxDownloaded) {
       return _buildGlassActionButton(
+        colors,
         onTap: _handleOpenDetail,
         child: const Row(
           mainAxisAlignment: MainAxisAlignment.center,
@@ -315,6 +317,7 @@ class _MapMountainPreviewCardState extends State<MapMountainPreviewCard> {
     }
 
     return _buildGlassActionButton(
+      colors,
       onTap: _downloadGpx,
       child: const Row(
         mainAxisAlignment: MainAxisAlignment.center,
@@ -341,6 +344,7 @@ class _MapMountainPreviewCardState extends State<MapMountainPreviewCard> {
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.appColors;
     final mountain = widget.mountain;
 
     return Container(
@@ -349,17 +353,17 @@ class _MapMountainPreviewCardState extends State<MapMountainPreviewCard> {
         borderRadius: BorderRadius.circular(24),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withValues(alpha: 0.08),
+            color: Colors.black.withValues(alpha: colors.isDark ? 0.35 : 0.08),
             blurRadius: 24,
             offset: const Offset(0, 8),
           ),
           BoxShadow(
-            color: Colors.black.withValues(alpha: 0.04),
+            color: Colors.black.withValues(alpha: colors.isDark ? 0.20 : 0.04),
             blurRadius: 10,
             offset: const Offset(0, 2),
           ),
           BoxShadow(
-            color: AppTheme.primary.withValues(alpha: 0.05),
+            color: colors.primary.withValues(alpha: 0.05),
             blurRadius: 16,
             offset: const Offset(0, 4),
           ),
@@ -375,16 +379,12 @@ class _MapMountainPreviewCardState extends State<MapMountainPreviewCard> {
               gradient: LinearGradient(
                 begin: Alignment.topLeft,
                 end: Alignment.bottomRight,
-                colors: [
-                  Colors.white.withValues(alpha: 0.85),
-                  Colors.white.withValues(alpha: 0.58),
-                  Colors.white.withValues(alpha: 0.72),
-                ],
+                colors: colors.glassGradientColors,
                 stops: const [0.0, 0.5, 1.0],
               ),
               borderRadius: BorderRadius.circular(24),
               border: Border.all(
-                color: Colors.white.withValues(alpha: 0.5),
+                color: colors.glassBorderColor,
                 width: 1.2,
               ),
             ),
@@ -404,20 +404,20 @@ class _MapMountainPreviewCardState extends State<MapMountainPreviewCard> {
                             mountain.name,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(
+                            style: TextStyle(
                               fontFamily: 'Plus Jakarta Sans',
                               fontSize: 18,
                               fontWeight: FontWeight.w800,
-                              color: AppTheme.onSurface,
+                              color: colors.onSurface,
                               letterSpacing: -0.4,
                             ),
                           ),
                           const SizedBox(height: 2),
                           Row(
                             children: [
-                              const Icon(
+                              Icon(
                                 Icons.location_on_rounded,
-                                color: AppTheme.primary,
+                                color: colors.primary,
                                 size: 14,
                               ),
                               const SizedBox(width: 4),
@@ -428,8 +428,8 @@ class _MapMountainPreviewCardState extends State<MapMountainPreviewCard> {
                                       : mountain.province,
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
-                                  style: const TextStyle(
-                                    color: AppTheme.onSurfaceVariant,
+                                  style: TextStyle(
+                                    color: colors.onSurfaceVariant,
                                     fontSize: 12,
                                     fontWeight: FontWeight.w500,
                                   ),
@@ -443,12 +443,12 @@ class _MapMountainPreviewCardState extends State<MapMountainPreviewCard> {
                     GestureDetector(
                       onTap: widget.onClose,
                       behavior: HitTestBehavior.opaque,
-                      child: const Padding(
-                        padding: EdgeInsets.all(4),
+                      child: Padding(
+                        padding: const EdgeInsets.all(4),
                         child: Icon(
                           Icons.close_rounded,
                           size: 18,
-                          color: AppTheme.outline,
+                          color: colors.outline,
                         ),
                       ),
                     ),
@@ -479,22 +479,22 @@ class _MapMountainPreviewCardState extends State<MapMountainPreviewCard> {
 
                 if (mountain.displayRoutes.isNotEmpty) ...[
                   const SizedBox(height: 12),
-                  const Divider(height: 1, color: AppTheme.outlineVariant),
+                  Divider(height: 1, color: colors.outlineVariant),
                   const SizedBox(height: 10),
                   Row(
                     children: [
-                      const Icon(
+                      Icon(
                         Icons.alt_route_rounded,
                         size: 14,
-                        color: AppTheme.primary,
+                        color: colors.primary,
                       ),
                       const SizedBox(width: 5),
                       Text(
                         '${mountain.displayRoutes.length} Jalur Pendakian :',
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 12.5,
                           fontWeight: FontWeight.w700,
-                          color: AppTheme.onSurface,
+                          color: colors.onSurface,
                         ),
                       ),
                     ],
@@ -510,18 +510,18 @@ class _MapMountainPreviewCardState extends State<MapMountainPreviewCard> {
                           vertical: 4,
                         ),
                         decoration: BoxDecoration(
-                          color: Colors.white.withValues(alpha: 0.55),
+                          color: colors.glassSubtleFill,
                           borderRadius: BorderRadius.circular(18),
                           border: Border.all(
-                            color: Colors.white.withValues(alpha: 0.65),
+                            color: colors.glassSubtleBorder,
                           ),
                         ),
                         child: Text(
                           routeStr,
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 11,
                             fontWeight: FontWeight.w500,
-                            color: AppTheme.onSurface,
+                            color: colors.onSurface,
                           ),
                         ),
                       );
@@ -530,7 +530,7 @@ class _MapMountainPreviewCardState extends State<MapMountainPreviewCard> {
                 ],
 
                 const SizedBox(height: 14),
-                _buildActionButton(),
+                _buildActionButton(colors),
               ],
             ),
           ),

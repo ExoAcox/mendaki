@@ -95,7 +95,8 @@ class _FeedbackModalState extends State<FeedbackModal> {
     return match['placeholder'] ?? 'Tuliskan masukan atau permintaan Anda...';
   }
 
-  InputDecoration _buildGlassInputDecoration({
+  InputDecoration _buildGlassInputDecoration(
+    AppPalette colors, {
     String? hintText,
     Widget? prefixIcon,
     EdgeInsetsGeometry contentPadding = const EdgeInsets.symmetric(
@@ -107,40 +108,34 @@ class _FeedbackModalState extends State<FeedbackModal> {
       hintText: hintText,
       hintStyle: TextStyle(
         fontSize: 14,
-        color: AppTheme.outline.withValues(alpha: 0.6),
+        color: colors.outline.withValues(alpha: 0.65),
       ),
       prefixIcon: prefixIcon,
       filled: true,
-      fillColor: Colors.white.withValues(alpha: 0.55),
+      fillColor: colors.glassSubtleFill,
       contentPadding: contentPadding,
       border: OutlineInputBorder(
         borderRadius: BorderRadius.circular(14),
-        borderSide: BorderSide(
-          color: Colors.white.withValues(alpha: 0.8),
-          width: 1,
-        ),
+        borderSide: BorderSide(color: colors.glassSubtleBorder, width: 1),
       ),
       enabledBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(14),
-        borderSide: BorderSide(
-          color: Colors.white.withValues(alpha: 0.8),
-          width: 1,
-        ),
+        borderSide: BorderSide(color: colors.glassSubtleBorder, width: 1),
       ),
       focusedBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(14),
         borderSide: BorderSide(
-          color: AppTheme.primary.withValues(alpha: 0.5),
+          color: colors.primary.withValues(alpha: 0.55),
           width: 1,
         ),
       ),
       errorBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(14),
-        borderSide: const BorderSide(color: AppTheme.error, width: 1),
+        borderSide: BorderSide(color: colors.error, width: 1),
       ),
       focusedErrorBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(14),
-        borderSide: const BorderSide(color: AppTheme.error, width: 1),
+        borderSide: BorderSide(color: colors.error, width: 1),
       ),
     );
   }
@@ -180,6 +175,7 @@ class _FeedbackModalState extends State<FeedbackModal> {
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.appColors;
     final bottomInset = MediaQuery.of(context).viewInsets.bottom;
 
     return Container(
@@ -187,12 +183,12 @@ class _FeedbackModalState extends State<FeedbackModal> {
         borderRadius: const BorderRadius.vertical(top: Radius.circular(28)),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withValues(alpha: 0.12),
+            color: Colors.black.withValues(alpha: colors.isDark ? 0.40 : 0.12),
             blurRadius: 30,
             offset: const Offset(0, -6),
           ),
           BoxShadow(
-            color: AppTheme.primary.withValues(alpha: 0.08),
+            color: colors.primary.withValues(alpha: 0.08),
             blurRadius: 20,
             offset: const Offset(0, -2),
           ),
@@ -207,18 +203,14 @@ class _FeedbackModalState extends State<FeedbackModal> {
               gradient: LinearGradient(
                 begin: Alignment.topLeft,
                 end: Alignment.bottomRight,
-                colors: [
-                  Colors.white.withValues(alpha: 0.92),
-                  Colors.white.withValues(alpha: 0.72),
-                  Colors.white.withValues(alpha: 0.85),
-                ],
+                colors: colors.glassGradientColors,
                 stops: const [0.0, 0.5, 1.0],
               ),
               borderRadius: const BorderRadius.vertical(
                 top: Radius.circular(28),
               ),
               border: Border.all(
-                color: Colors.white.withValues(alpha: 0.65),
+                color: colors.glassBorderColor,
                 width: 1.2,
               ),
             ),
@@ -239,7 +231,7 @@ class _FeedbackModalState extends State<FeedbackModal> {
                           width: 42,
                           height: 4.5,
                           decoration: BoxDecoration(
-                            color: AppTheme.onSurfaceVariant.withValues(
+                            color: colors.onSurfaceVariant.withValues(
                               alpha: 0.25,
                             ),
                             borderRadius: BorderRadius.circular(2.5),
@@ -254,35 +246,23 @@ class _FeedbackModalState extends State<FeedbackModal> {
                         children: [
                           Row(
                             children: [
-                              const Icon(
+                              Icon(
                                 Icons.rate_review_outlined,
-                                color: AppTheme.primary,
+                                color: colors.primary,
                                 size: 24,
                               ),
                               const SizedBox(width: 12),
-                              const Text(
+                              Text(
                                 'Kirim Masukan & Request',
                                 style: TextStyle(
                                   fontFamily: 'Plus Jakarta Sans',
                                   fontSize: 18,
                                   fontWeight: FontWeight.w700,
-                                  color: AppTheme.onSurface,
+                                  color: colors.onSurface,
                                 ),
                               ),
                             ],
                           ),
-                          // Container(
-                          //   decoration: BoxDecoration(
-                          //     color: Colors.black.withValues(alpha: 0.05),
-                          //     shape: BoxShape.circle,
-                          //   ),
-                          //   child: IconButton(
-                          //     icon: const Icon(Icons.close_rounded, size: 20),
-                          //     color: AppTheme.onSurfaceVariant,
-                          //     onPressed: () => Navigator.of(context).pop(),
-                          //     visualDensity: VisualDensity.compact,
-                          //   ),
-                          // ),
                         ],
                       ),
                       const SizedBox(height: 8),
@@ -290,7 +270,7 @@ class _FeedbackModalState extends State<FeedbackModal> {
                         'Bantu kami mengembangkan data jalur dan aplikasi Mendaki.',
                         style: TextStyle(
                           fontSize: 13,
-                          color: AppTheme.onSurfaceVariant.withValues(
+                          color: colors.onSurfaceVariant.withValues(
                             alpha: 0.85,
                           ),
                         ),
@@ -298,26 +278,32 @@ class _FeedbackModalState extends State<FeedbackModal> {
                       const SizedBox(height: 20),
 
                       // Dropdown Tipe
-                      const Text(
+                      Text(
                         'Tipe Masukan',
                         style: TextStyle(
                           fontSize: 13,
                           fontWeight: FontWeight.w600,
-                          color: AppTheme.onSurface,
+                          color: colors.onSurface,
                         ),
                       ),
                       const SizedBox(height: 6),
                       DropdownButtonFormField<String>(
                         initialValue: _selectedType,
-                        dropdownColor: Colors.white.withValues(alpha: 0.95),
+                        dropdownColor: colors.isDark
+                            ? colors.surfaceContainerLow
+                            : Colors.white.withValues(alpha: 0.95),
+                        style: TextStyle(fontSize: 14, color: colors.onSurface),
                         borderRadius: BorderRadius.circular(14),
-                        decoration: _buildGlassInputDecoration(),
+                        decoration: _buildGlassInputDecoration(colors),
                         items: _types.map((type) {
                           return DropdownMenuItem<String>(
                             value: type['value'],
                             child: Text(
                               type['label']!,
-                              style: const TextStyle(fontSize: 14),
+                              style: TextStyle(
+                                fontSize: 14,
+                                color: colors.onSurface,
+                              ),
                             ),
                           );
                         }).toList(),
@@ -334,12 +320,12 @@ class _FeedbackModalState extends State<FeedbackModal> {
                       const SizedBox(height: 16),
 
                       // Email Input (Optional)
-                      const Text(
+                      Text(
                         'Email (Opsional)',
                         style: TextStyle(
                           fontSize: 13,
                           fontWeight: FontWeight.w600,
-                          color: AppTheme.onSurface,
+                          color: colors.onSurface,
                         ),
                       ),
                       const SizedBox(height: 6),
@@ -347,8 +333,9 @@ class _FeedbackModalState extends State<FeedbackModal> {
                         controller: _emailController,
                         enabled: !_isSubmitting,
                         keyboardType: TextInputType.emailAddress,
-                        style: const TextStyle(fontSize: 14),
+                        style: TextStyle(fontSize: 14, color: colors.onSurface),
                         decoration: _buildGlassInputDecoration(
+                          colors,
                           hintText: 'nama@email.com',
                           prefixIcon: const Icon(
                             Icons.email_outlined,
@@ -359,12 +346,12 @@ class _FeedbackModalState extends State<FeedbackModal> {
                       const SizedBox(height: 16),
 
                       // Textarea / Comment
-                      const Text(
+                      Text(
                         'Pesan / Keterangan',
                         style: TextStyle(
                           fontSize: 13,
                           fontWeight: FontWeight.w600,
-                          color: AppTheme.onSurface,
+                          color: colors.onSurface,
                         ),
                       ),
                       const SizedBox(height: 6),
@@ -373,8 +360,9 @@ class _FeedbackModalState extends State<FeedbackModal> {
                         enabled: !_isSubmitting,
                         minLines: 3,
                         maxLines: 5,
-                        style: const TextStyle(fontSize: 14),
+                        style: TextStyle(fontSize: 14, color: colors.onSurface),
                         decoration: _buildGlassInputDecoration(
+                          colors,
                           hintText: _currentPlaceholder,
                           contentPadding: const EdgeInsets.all(14),
                         ),
@@ -388,12 +376,12 @@ class _FeedbackModalState extends State<FeedbackModal> {
                       const SizedBox(height: 16),
 
                       // Simple Math Captcha
-                      const Text(
+                      Text(
                         'Verifikasi',
                         style: TextStyle(
                           fontSize: 13,
                           fontWeight: FontWeight.w600,
-                          color: AppTheme.onSurface,
+                          color: colors.onSurface,
                         ),
                       ),
                       const SizedBox(height: 6),
@@ -405,10 +393,10 @@ class _FeedbackModalState extends State<FeedbackModal> {
                             padding: const EdgeInsets.symmetric(horizontal: 14),
                             alignment: Alignment.center,
                             decoration: BoxDecoration(
-                              color: Colors.white.withValues(alpha: 0.65),
+                              color: colors.glassSubtleFill,
                               borderRadius: BorderRadius.circular(14),
                               border: Border.all(
-                                color: Colors.white.withValues(alpha: 0.9),
+                                color: colors.glassSubtleBorder,
                                 width: 1,
                               ),
                               boxShadow: [
@@ -421,12 +409,12 @@ class _FeedbackModalState extends State<FeedbackModal> {
                             ),
                             child: Text(
                               '$_num1 + $_num2 =',
-                              style: const TextStyle(
+                              style: TextStyle(
                                 fontSize: 15,
                                 fontWeight: FontWeight.w700,
                                 fontFamily: 'monospace',
                                 letterSpacing: 1.2,
-                                color: AppTheme.onSurface,
+                                color: colors.onSurface,
                               ),
                             ),
                           ),
@@ -438,8 +426,12 @@ class _FeedbackModalState extends State<FeedbackModal> {
                               enabled: !_isSubmitting,
                               keyboardType: TextInputType.number,
                               textAlign: TextAlign.center,
-                              style: const TextStyle(fontSize: 14),
+                              style: TextStyle(
+                                fontSize: 14,
+                                color: colors.onSurface,
+                              ),
                               decoration: _buildGlassInputDecoration(
+                                colors,
                                 hintText: 'Hasil',
                               ),
                               validator: (value) {
@@ -458,17 +450,17 @@ class _FeedbackModalState extends State<FeedbackModal> {
                           const SizedBox(width: 6),
                           Container(
                             decoration: BoxDecoration(
-                              color: Colors.white.withValues(alpha: 0.6),
+                              color: colors.glassSubtleFill,
                               shape: BoxShape.circle,
                               border: Border.all(
-                                color: Colors.white.withValues(alpha: 0.8),
+                                color: colors.glassSubtleBorder,
                                 width: 1,
                               ),
                             ),
                             child: IconButton(
                               icon: const Icon(Icons.refresh_rounded, size: 20),
                               tooltip: 'Ganti Pertanyaan',
-                              color: AppTheme.onSurfaceVariant,
+                              color: colors.onSurfaceVariant,
                               onPressed: _isSubmitting
                                   ? null
                                   : _generateCaptcha,

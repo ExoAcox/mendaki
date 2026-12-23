@@ -59,6 +59,8 @@ class NavigationFinishDialog extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.appColors;
+
     return Dialog(
       backgroundColor: Colors.transparent,
       elevation: 0,
@@ -68,7 +70,9 @@ class NavigationFinishDialog extends StatelessWidget {
           borderRadius: BorderRadius.circular(28),
           boxShadow: [
             BoxShadow(
-              color: Colors.black.withValues(alpha: 0.12),
+              color: Colors.black.withValues(
+                alpha: colors.isDark ? 0.42 : 0.12,
+              ),
               blurRadius: 30,
               offset: const Offset(0, 10),
             ),
@@ -89,18 +93,11 @@ class NavigationFinishDialog extends StatelessWidget {
                 gradient: LinearGradient(
                   begin: Alignment.topLeft,
                   end: Alignment.bottomRight,
-                  colors: [
-                    Colors.white.withValues(alpha: 0.88),
-                    Colors.white.withValues(alpha: 0.60),
-                    Colors.white.withValues(alpha: 0.78),
-                  ],
+                  colors: colors.glassGradientColors,
                   stops: const [0.0, 0.5, 1.0],
                 ),
                 borderRadius: BorderRadius.circular(28),
-                border: Border.all(
-                  color: Colors.white.withValues(alpha: 0.6),
-                  width: 1.2,
-                ),
+                border: Border.all(color: colors.glassBorderColor, width: 1.2),
               ),
               child: Column(
                 mainAxisSize: MainAxisSize.min,
@@ -129,14 +126,14 @@ class NavigationFinishDialog extends StatelessWidget {
                         ),
                       ),
                       const SizedBox(width: 12),
-                      const Expanded(
+                      Expanded(
                         child: Text(
                           'Selesaikan Navigasi?',
                           style: TextStyle(
                             fontFamily: 'Plus Jakarta Sans',
                             fontSize: 18,
                             fontWeight: FontWeight.w700,
-                            color: AppTheme.onSurface,
+                            color: colors.onSurface,
                           ),
                         ),
                       ),
@@ -145,9 +142,9 @@ class NavigationFinishDialog extends StatelessWidget {
                   const SizedBox(height: 14),
                   Text(
                     'Apakah Anda yakin ingin menyelesaikan sesi navigasi di ${mountain.name}?',
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 14,
-                      color: AppTheme.onSurfaceVariant,
+                      color: colors.onSurfaceVariant,
                       height: 1.4,
                     ),
                   ),
@@ -158,8 +155,8 @@ class NavigationFinishDialog extends StatelessWidget {
                       vertical: 14,
                     ),
                     decoration: BoxDecoration(
-                      color: AppTheme.surfaceContainerLow.withValues(
-                        alpha: 0.4,
+                      color: colors.surfaceContainerLow.withValues(
+                        alpha: colors.isDark ? 0.8 : 0.4,
                       ),
                       borderRadius: BorderRadius.circular(14),
                     ),
@@ -168,22 +165,22 @@ class NavigationFinishDialog extends StatelessWidget {
                       children: [
                         Column(
                           children: [
-                            const Text(
+                            Text(
                               'WAKTU DILALUI',
                               style: TextStyle(
                                 fontSize: 10,
                                 fontWeight: FontWeight.bold,
-                                color: AppTheme.outline,
+                                color: colors.outline,
                                 letterSpacing: 0.5,
                               ),
                             ),
                             const SizedBox(height: 4),
                             Text(
                               _formatStopwatch(elapsed),
-                              style: const TextStyle(
+                              style: TextStyle(
                                 fontSize: 15,
                                 fontWeight: FontWeight.bold,
-                                color: AppTheme.onSurface,
+                                color: colors.onSurface,
                               ),
                             ),
                           ],
@@ -192,18 +189,16 @@ class NavigationFinishDialog extends StatelessWidget {
                           Container(
                             width: 1,
                             height: 28,
-                            color: AppTheme.outlineVariant.withValues(
-                              alpha: 0.5,
-                            ),
+                            color: colors.outlineVariant.withValues(alpha: 0.5),
                           ),
                           Column(
                             children: [
-                              const Text(
+                              Text(
                                 'JARAK DITEMPUH',
                                 style: TextStyle(
                                   fontSize: 10,
                                   fontWeight: FontWeight.bold,
-                                  color: AppTheme.outline,
+                                  color: colors.outline,
                                   letterSpacing: 0.5,
                                 ),
                               ),
@@ -214,10 +209,10 @@ class NavigationFinishDialog extends StatelessWidget {
                                       route?.distanceKm ??
                                       0.0,
                                 ),
-                                style: const TextStyle(
+                                style: TextStyle(
                                   fontSize: 15,
                                   fontWeight: FontWeight.bold,
-                                  color: AppTheme.primary,
+                                  color: colors.onSurface,
                                 ),
                               ),
                             ],
@@ -244,22 +239,20 @@ class NavigationFinishDialog extends StatelessWidget {
                           child: OutlinedButton(
                             onPressed: () => Navigator.of(context).pop(),
                             style: OutlinedButton.styleFrom(
-                              backgroundColor: Colors.white.withValues(
-                                alpha: 0.35,
-                              ),
+                              backgroundColor: colors.glassSubtleFill,
                               padding: const EdgeInsets.symmetric(vertical: 13),
                               side: BorderSide(
-                                color: Colors.white.withValues(alpha: 0.7),
+                                color: colors.glassSubtleBorder,
                                 width: 1,
                               ),
                               shape: RoundedRectangleBorder(
                                 borderRadius: BorderRadius.circular(16),
                               ),
                             ),
-                            child: const Text(
+                            child: Text(
                               'Batal',
                               style: TextStyle(
-                                color: AppTheme.onSurface,
+                                color: colors.onSurface,
                                 fontWeight: FontWeight.w600,
                                 fontSize: 14,
                               ),

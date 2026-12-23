@@ -36,23 +36,30 @@ class LiquidGlassButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.appColors;
     final radius = BorderRadius.circular(borderRadius);
     final isDisabled = isLoading || onTap == null;
-    final foregroundColor = isPrimary ? AppTheme.onPrimary : AppTheme.primary;
+    final foregroundColor = isPrimary ? colors.onPrimary : colors.primary;
     final effectiveWeight =
         fontWeight ?? (isPrimary ? FontWeight.w700 : FontWeight.w600);
 
     final gradientColors = isPrimary
         ? [
-            AppTheme.primary.withValues(alpha: isDisabled ? 0.60 : 0.92),
-            const Color(0xFF1B6B4A).withValues(alpha: isDisabled ? 0.56 : 0.86),
-            AppTheme.primary.withValues(alpha: isDisabled ? 0.62 : 0.95),
+            colors.primaryAction.withValues(alpha: isDisabled ? 0.60 : 0.92),
+            colors.primaryActionMid.withValues(alpha: isDisabled ? 0.56 : 0.86),
+            colors.primaryAction.withValues(alpha: isDisabled ? 0.62 : 0.95),
           ]
-        : [
-            Colors.white.withValues(alpha: isDisabled ? 0.65 : 0.90),
-            Colors.white.withValues(alpha: isDisabled ? 0.50 : 0.70),
-            Colors.white.withValues(alpha: isDisabled ? 0.60 : 0.84),
-          ];
+        : colors.isDark
+            ? [
+                const Color(0xFF1F2D28).withValues(alpha: isDisabled ? 0.65 : 0.90),
+                const Color(0xFF15201C).withValues(alpha: isDisabled ? 0.55 : 0.78),
+                const Color(0xFF1A2722).withValues(alpha: isDisabled ? 0.62 : 0.86),
+              ]
+            : [
+                Colors.white.withValues(alpha: isDisabled ? 0.65 : 0.90),
+                Colors.white.withValues(alpha: isDisabled ? 0.50 : 0.70),
+                Colors.white.withValues(alpha: isDisabled ? 0.60 : 0.84),
+              ];
 
     return Container(
       width: expanded ? double.infinity : null,
@@ -60,13 +67,17 @@ class LiquidGlassButton extends StatelessWidget {
         borderRadius: radius,
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withValues(alpha: isPrimary ? 0.10 : 0.06),
+            color: Colors.black.withValues(
+              alpha: colors.isDark
+                  ? (isPrimary ? 0.30 : 0.22)
+                  : (isPrimary ? 0.10 : 0.06),
+            ),
             blurRadius: 20,
             offset: const Offset(0, 6),
           ),
           if (isPrimary)
             BoxShadow(
-              color: AppTheme.primary.withValues(alpha: 0.22),
+              color: colors.primaryAction.withValues(alpha: 0.22),
               blurRadius: 16,
               offset: const Offset(0, 4),
             ),
@@ -87,8 +98,8 @@ class LiquidGlassButton extends StatelessWidget {
               borderRadius: radius,
               border: Border.all(
                 color: isPrimary
-                    ? Colors.white.withValues(alpha: 0.35)
-                    : AppTheme.primary.withValues(alpha: 0.28),
+                    ? Colors.white.withValues(alpha: colors.isDark ? 0.20 : 0.35)
+                    : colors.primary.withValues(alpha: colors.isDark ? 0.35 : 0.28),
                 width: 1.2,
               ),
             ),
@@ -98,9 +109,9 @@ class LiquidGlassButton extends StatelessWidget {
                 key: buttonKey,
                 onTap: isLoading ? null : onTap,
                 borderRadius: radius,
-                splashColor: (isPrimary ? Colors.white : AppTheme.primary)
+                splashColor: (isPrimary ? Colors.white : colors.primary)
                     .withValues(alpha: 0.15),
-                highlightColor: (isPrimary ? Colors.white : AppTheme.primary)
+                highlightColor: (isPrimary ? Colors.white : colors.primary)
                     .withValues(alpha: 0.08),
                 child: Padding(
                   padding: padding,

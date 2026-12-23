@@ -160,15 +160,22 @@ class _MountainCardState extends State<MountainCard> {
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.appColors;
     final mountain = widget.mountain;
 
     return Container(
       decoration: BoxDecoration(
-        color: AppTheme.surfaceContainerLowest,
+        color: colors.surfaceContainerLowest,
         borderRadius: BorderRadius.circular(24),
+        border: colors.isDark
+            ? Border.all(
+                color: colors.outlineVariant.withValues(alpha: 0.6),
+                width: 0.8,
+              )
+            : null,
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withValues(alpha: 0.06),
+            color: colors.cardShadowColor,
             blurRadius: 16,
             offset: const Offset(0, 4),
           ),
@@ -415,20 +422,20 @@ class _MountainCardState extends State<MountainCard> {
                   ],
                 ),
                 const SizedBox(height: 16),
-                const Divider(height: 1, color: AppTheme.outlineVariant),
+                Divider(height: 1, color: colors.outlineVariant),
                 const SizedBox(height: 14),
 
                 // Jalur Pendakian (Data routes apa adanya dari API)
                 if (mountain.displayRoutes.isNotEmpty) ...[
                   Padding(
-                    padding: EdgeInsets.symmetric(horizontal: 4),
+                    padding: const EdgeInsets.symmetric(horizontal: 4),
                     child: Row(
                       crossAxisAlignment: CrossAxisAlignment.center,
                       children: [
-                        const Icon(
+                        Icon(
                           Icons.alt_route_rounded,
                           size: 14,
-                          color: AppTheme.primary,
+                          color: colors.primary,
                         ),
                         const SizedBox(width: 5),
                         Text(
@@ -436,7 +443,7 @@ class _MountainCardState extends State<MountainCard> {
                           style: TextStyle(
                             fontSize: 13,
                             fontWeight: FontWeight.w700,
-                            color: AppTheme.onSurface,
+                            color: colors.onSurface,
                           ),
                         ),
                       ],
@@ -453,20 +460,20 @@ class _MountainCardState extends State<MountainCard> {
                           vertical: 5,
                         ),
                         decoration: BoxDecoration(
-                          color: AppTheme.surfaceContainerHigh,
+                          color: colors.surfaceContainerHigh,
                           borderRadius: BorderRadius.circular(18),
                           border: Border.all(
-                            color: AppTheme.outlineVariant.withValues(
+                            color: colors.outlineVariant.withValues(
                               alpha: 0.6,
                             ),
                           ),
                         ),
                         child: Text(
                           routeStr,
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 11,
                             fontWeight: FontWeight.w500,
-                            color: AppTheme.onSurface,
+                            color: colors.onSurface,
                           ),
                         ),
                       );
@@ -486,18 +493,20 @@ class _MountainCardState extends State<MountainCard> {
   }
 
   Widget _buildActionButton(BuildContext context) {
+    final colors = context.appColors;
+
     if (_isDownloading) {
       return Container(
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(18),
           boxShadow: [
             BoxShadow(
-              color: Colors.black.withValues(alpha: 0.08),
+              color: Colors.black.withValues(alpha: colors.isDark ? 0.25 : 0.08),
               blurRadius: 16,
               offset: const Offset(0, 4),
             ),
             BoxShadow(
-              color: AppTheme.primary.withValues(alpha: 0.12),
+              color: colors.primary.withValues(alpha: 0.12),
               blurRadius: 12,
               offset: const Offset(0, 3),
             ),
@@ -513,18 +522,10 @@ class _MountainCardState extends State<MountainCard> {
                 gradient: LinearGradient(
                   begin: Alignment.topLeft,
                   end: Alignment.bottomRight,
-                  colors: [
-                    Colors.white.withValues(alpha: 0.85),
-                    Colors.white.withValues(alpha: 0.58),
-                    Colors.white.withValues(alpha: 0.72),
-                  ],
+                  colors: colors.glassGradientColors,
                   stops: const [0.0, 0.5, 1.0],
                 ),
                 borderRadius: BorderRadius.circular(18),
-                // border: Border.all(
-                //   color: Colors.white.withValues(alpha: 0.5),
-                //   width: 1.2,
-                // ),
               ),
               clipBehavior: Clip.antiAlias,
               child: Stack(
@@ -534,7 +535,7 @@ class _MountainCardState extends State<MountainCard> {
                     alignment: Alignment.centerLeft,
                     child: Container(
                       decoration: BoxDecoration(
-                        color: AppTheme.primary.withValues(alpha: 0.25),
+                        color: colors.primary.withValues(alpha: 0.25),
                       ),
                     ),
                   ),
@@ -542,21 +543,21 @@ class _MountainCardState extends State<MountainCard> {
                     child: Row(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
-                        const SizedBox(
+                        SizedBox(
                           width: 16,
                           height: 16,
                           child: CircularProgressIndicator(
                             strokeWidth: 2.2,
-                            color: AppTheme.primary,
+                            color: colors.primary,
                           ),
                         ),
                         const SizedBox(width: 10),
                         Text(
                           'Mengunduh GPX... ${(_downloadProgress * 100).toInt()}%',
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 14,
                             fontWeight: FontWeight.w700,
-                            color: AppTheme.primary,
+                            color: colors.primary,
                             fontFamily: 'Plus Jakarta Sans',
                           ),
                         ),
@@ -577,12 +578,12 @@ class _MountainCardState extends State<MountainCard> {
           borderRadius: BorderRadius.circular(18),
           boxShadow: [
             BoxShadow(
-              color: Colors.black.withValues(alpha: 0.08),
+              color: Colors.black.withValues(alpha: colors.isDark ? 0.25 : 0.08),
               blurRadius: 16,
               offset: const Offset(0, 4),
             ),
             BoxShadow(
-              color: AppTheme.primary.withValues(alpha: 0.22),
+              color: colors.primaryAction.withValues(alpha: 0.22),
               blurRadius: 12,
               offset: const Offset(0, 3),
             ),
@@ -607,15 +608,17 @@ class _MountainCardState extends State<MountainCard> {
                       begin: Alignment.topLeft,
                       end: Alignment.bottomRight,
                       colors: [
-                        AppTheme.primary.withValues(alpha: 0.92),
-                        const Color(0xFF1E523C).withValues(alpha: 0.78),
-                        AppTheme.primary.withValues(alpha: 0.88),
+                        colors.primaryAction.withValues(alpha: 0.92),
+                        colors.primaryActionMid.withValues(alpha: 0.78),
+                        colors.primaryAction.withValues(alpha: 0.88),
                       ],
                       stops: const [0.0, 0.5, 1.0],
                     ),
                     borderRadius: BorderRadius.circular(18),
                     border: Border.all(
-                      color: Colors.white.withValues(alpha: 0.45),
+                      color: Colors.white.withValues(
+                        alpha: colors.isDark ? 0.22 : 0.45,
+                      ),
                       width: 1.2,
                     ),
                   ),
@@ -653,12 +656,12 @@ class _MountainCardState extends State<MountainCard> {
         borderRadius: BorderRadius.circular(18),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withValues(alpha: 0.08),
+            color: Colors.black.withValues(alpha: colors.isDark ? 0.25 : 0.08),
             blurRadius: 16,
             offset: const Offset(0, 4),
           ),
           BoxShadow(
-            color: AppTheme.primary.withValues(alpha: 0.22),
+            color: colors.primaryAction.withValues(alpha: 0.22),
             blurRadius: 12,
             offset: const Offset(0, 3),
           ),
@@ -683,15 +686,17 @@ class _MountainCardState extends State<MountainCard> {
                     begin: Alignment.topLeft,
                     end: Alignment.bottomRight,
                     colors: [
-                      AppTheme.primary.withValues(alpha: 0.92),
-                      const Color(0xFF1E523C).withValues(alpha: 0.78),
-                      AppTheme.primary.withValues(alpha: 0.88),
+                      colors.primaryAction.withValues(alpha: 0.92),
+                      colors.primaryActionMid.withValues(alpha: 0.78),
+                      colors.primaryAction.withValues(alpha: 0.88),
                     ],
                     stops: const [0.0, 0.5, 1.0],
                   ),
                   borderRadius: BorderRadius.circular(18),
                   border: Border.all(
-                    color: Colors.white.withValues(alpha: 0.45),
+                    color: Colors.white.withValues(
+                      alpha: colors.isDark ? 0.22 : 0.45,
+                    ),
                     width: 1.2,
                   ),
                 ),

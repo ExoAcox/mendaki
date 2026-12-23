@@ -65,17 +65,19 @@ class MapAttributionBadge extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.appColors;
+
     return Container(
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(8),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withValues(alpha: 0.10),
+            color: Colors.black.withValues(alpha: colors.isDark ? 0.30 : 0.10),
             blurRadius: 16,
             offset: const Offset(0, 4),
           ),
           BoxShadow(
-            color: Colors.black.withValues(alpha: 0.03),
+            color: Colors.black.withValues(alpha: colors.isDark ? 0.18 : 0.03),
             blurRadius: 6,
             offset: const Offset(0, 2),
           ),
@@ -89,7 +91,7 @@ class MapAttributionBadge extends StatelessWidget {
             color: Colors.transparent,
             child: InkWell(
               onTap: () => showMapLicenseDialog(context),
-              splashColor: AppTheme.primary.withValues(alpha: 0.12),
+              splashColor: colors.primary.withValues(alpha: 0.12),
               highlightColor: Colors.transparent,
               borderRadius: BorderRadius.circular(8),
               child: Container(
@@ -98,23 +100,19 @@ class MapAttributionBadge extends StatelessWidget {
                   gradient: LinearGradient(
                     begin: Alignment.topLeft,
                     end: Alignment.bottomRight,
-                    colors: [
-                      Colors.white.withValues(alpha: 0.85),
-                      Colors.white.withValues(alpha: 0.58),
-                      Colors.white.withValues(alpha: 0.72),
-                    ],
+                    colors: colors.glassGradientColors,
                     stops: const [0.0, 0.5, 1.0],
                   ),
                   borderRadius: BorderRadius.circular(8),
                   border: Border.all(
-                    color: Colors.white.withValues(alpha: 0.5),
+                    color: colors.glassBorderColor,
                     width: 1.0,
                   ),
                 ),
-                child: const Text(
+                child: Text(
                   '© OpenTopoMap',
                   style: TextStyle(
-                    color: AppTheme.onSurface,
+                    color: colors.onSurface,
                     fontSize: 9.5,
                     fontWeight: FontWeight.w600,
                     fontFamily: 'Plus Jakarta Sans',

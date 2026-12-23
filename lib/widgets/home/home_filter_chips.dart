@@ -15,6 +15,8 @@ class HomeFilterChips extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.appColors;
+
     return SizedBox(
       height: 38,
       child: ListView.separated(
@@ -32,21 +34,21 @@ class HomeFilterChips extends StatelessWidget {
             labelStyle: TextStyle(
               fontSize: 12,
               fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
-              color: isSelected ? Colors.white : AppTheme.onSurface,
+              color: isSelected ? Colors.white : colors.onSurface,
             ),
             color: WidgetStateProperty.resolveWith((states) {
               if (states.contains(WidgetState.selected)) {
-                return AppTheme.primary.withValues(alpha: 0.85);
+                return colors.primaryAction.withValues(alpha: 0.90);
               }
               if (states.contains(WidgetState.pressed)) {
-                return AppTheme.primary.withValues(alpha: 0.15);
+                return colors.primary.withValues(alpha: 0.15);
               }
-              return AppTheme.surfaceContainer;
+              return colors.surfaceContainer;
             }),
             side: BorderSide(
               color: isSelected
-                  ? AppTheme.primary.withValues(alpha: 0.85)
-                  : AppTheme.outlineVariant.withValues(alpha: 0.3),
+                  ? colors.primaryAction.withValues(alpha: 0.90)
+                  : colors.outlineVariant.withValues(alpha: 0.35),
             ),
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(20),

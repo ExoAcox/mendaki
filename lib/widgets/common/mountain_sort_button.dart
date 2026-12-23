@@ -18,6 +18,8 @@ class MountainSortButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.appColors;
+
     return Tooltip(
       message: 'Urutkan: ${currentSort.label}',
       child: GestureDetector(
@@ -38,17 +40,17 @@ class MountainSortButton extends StatelessWidget {
           height: 34,
           alignment: Alignment.center,
           decoration: BoxDecoration(
-            color: AppTheme.surfaceContainerHigh,
+            color: colors.surfaceContainerHigh,
             borderRadius: BorderRadius.circular(20),
             border: Border.all(
-              color: AppTheme.outlineVariant.withValues(alpha: 0.5),
+              color: colors.outlineVariant.withValues(alpha: 0.5),
               width: 0.8,
             ),
           ),
           child: Icon(
             Icons.swap_vert_rounded,
             size: 19,
-            color: AppTheme.onSurfaceVariant,
+            color: colors.onSurfaceVariant,
           ),
         ),
       ),

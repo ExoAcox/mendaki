@@ -16,6 +16,7 @@ class MountainCategoryButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.appColors;
     final isSelected = selectedCategory != null && selectedCategory!.isNotEmpty;
     final catObj = MountainCategory.fromSlugOrTitle(selectedCategory);
     final displayLabel = isSelected
@@ -44,24 +45,18 @@ class MountainCategoryButton extends StatelessWidget {
             padding: const EdgeInsets.only(left: 16, right: 10),
             decoration: BoxDecoration(
               color: isSelected
-                  ? AppTheme.primary.withValues(alpha: 0.85)
-                  : AppTheme.surfaceContainer,
+                  ? colors.primaryAction.withValues(alpha: 0.90)
+                  : colors.surfaceContainer,
               borderRadius: BorderRadius.circular(20),
               border: Border.all(
                 color: isSelected
-                    ? AppTheme.primary.withValues(alpha: 0.85)
-                    : AppTheme.outlineVariant.withValues(alpha: 0.3),
+                    ? colors.primaryAction.withValues(alpha: 0.90)
+                    : colors.outlineVariant.withValues(alpha: 0.35),
               ),
             ),
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                // Icon(
-                //   Icons.category_outlined,
-                //   size: 15,
-                //   color: isSelected ? Colors.white : AppTheme.onSurface,
-                // ),
-                // const SizedBox(width: 6),
                 Text(
                   displayLabel,
                   overflow: TextOverflow.ellipsis,
@@ -69,7 +64,7 @@ class MountainCategoryButton extends StatelessWidget {
                   style: TextStyle(
                     fontSize: 12,
                     fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
-                    color: isSelected ? Colors.white : AppTheme.onSurface,
+                    color: isSelected ? Colors.white : colors.onSurface,
                   ),
                 ),
                 const SizedBox(width: 2),
@@ -91,7 +86,7 @@ class MountainCategoryButton extends StatelessWidget {
                   Icon(
                     Icons.arrow_drop_down_rounded,
                     size: 18,
-                    color: AppTheme.onSurface,
+                    color: colors.onSurface,
                   ),
               ],
             ),

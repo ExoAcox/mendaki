@@ -172,6 +172,7 @@ class MapsScreenState extends State<MapsScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.appColors;
     final canPopStandalone =
         widget.onMountainSelected != null || _selectedMountain == null;
 
@@ -185,7 +186,7 @@ class MapsScreenState extends State<MapsScreen> {
         }
       },
       child: Scaffold(
-        backgroundColor: AppTheme.surface,
+        backgroundColor: colors.surface,
         body: Stack(
           children: [
             FlutterMap(
@@ -258,25 +259,21 @@ class MapsScreenState extends State<MapsScreen> {
                             gradient: LinearGradient(
                               begin: Alignment.topLeft,
                               end: Alignment.bottomRight,
-                              colors: [
-                                Colors.white.withValues(alpha: 0.85),
-                                Colors.white.withValues(alpha: 0.58),
-                                Colors.white.withValues(alpha: 0.72),
-                              ],
+                              colors: colors.glassGradientColors,
                               stops: const [0.0, 0.5, 1.0],
                             ),
                             borderRadius: BorderRadius.circular(20),
                             border: Border.all(
-                              color: Colors.white.withValues(alpha: 0.5),
+                              color: colors.glassBorderColor,
                               width: 1.2,
                             ),
                           ),
-                          child: const SizedBox(
+                          child: SizedBox(
                             width: 24,
                             height: 24,
                             child: CircularProgressIndicator(
                               strokeWidth: 2.5,
-                              color: AppTheme.primary,
+                              color: colors.primary,
                             ),
                           ),
                         ),
@@ -324,35 +321,31 @@ class MapsScreenState extends State<MapsScreen> {
                                 gradient: LinearGradient(
                                   begin: Alignment.topLeft,
                                   end: Alignment.bottomRight,
-                                  colors: [
-                                    Colors.white.withValues(alpha: 0.85),
-                                    Colors.white.withValues(alpha: 0.58),
-                                    Colors.white.withValues(alpha: 0.72),
-                                  ],
+                                  colors: colors.glassGradientColors,
                                   stops: const [0.0, 0.5, 1.0],
                                 ),
                                 borderRadius: BorderRadius.circular(20),
                                 border: Border.all(
-                                  color: Colors.white.withValues(alpha: 0.5),
+                                  color: colors.glassBorderColor,
                                   width: 1.2,
                                 ),
                               ),
-                              child: const Row(
+                              child: Row(
                                 mainAxisSize: MainAxisSize.min,
                                 children: [
                                   Icon(
                                     Icons.info_outline_rounded,
                                     size: 14,
-                                    color: AppTheme.primary,
+                                    color: colors.primary,
                                   ),
-                                  SizedBox(width: 5),
+                                  const SizedBox(width: 5),
                                   Text(
                                     'Informasi Warna',
                                     style: TextStyle(
                                       fontFamily: 'Plus Jakarta Sans',
                                       fontSize: 10,
                                       fontWeight: FontWeight.w700,
-                                      color: AppTheme.onSurface,
+                                      color: colors.onSurface,
                                     ),
                                   ),
                                 ],
@@ -433,8 +426,11 @@ class MapsScreenState extends State<MapsScreen> {
   void _showColorInfoModal() {
     showDialog<void>(
       context: context,
-      barrierColor: Colors.black.withValues(alpha: 0.25),
+      barrierColor: Colors.black.withValues(
+        alpha: context.appColors.isDark ? 0.55 : 0.25,
+      ),
       builder: (dialogContext) {
+        final colors = dialogContext.appColors;
         return Dialog(
           backgroundColor: Colors.transparent,
           elevation: 0,
@@ -444,12 +440,14 @@ class MapsScreenState extends State<MapsScreen> {
               borderRadius: BorderRadius.circular(24),
               boxShadow: [
                 BoxShadow(
-                  color: Colors.black.withValues(alpha: 0.12),
+                  color: Colors.black.withValues(
+                    alpha: colors.isDark ? 0.40 : 0.12,
+                  ),
                   blurRadius: 28,
                   offset: const Offset(0, 10),
                 ),
                 BoxShadow(
-                  color: AppTheme.primary.withValues(alpha: 0.08),
+                  color: colors.primary.withValues(alpha: 0.08),
                   blurRadius: 16,
                   offset: const Offset(0, 4),
                 ),
@@ -465,16 +463,12 @@ class MapsScreenState extends State<MapsScreen> {
                     gradient: LinearGradient(
                       begin: Alignment.topLeft,
                       end: Alignment.bottomRight,
-                      colors: [
-                        Colors.white.withValues(alpha: 0.88),
-                        Colors.white.withValues(alpha: 0.65),
-                        Colors.white.withValues(alpha: 0.78),
-                      ],
+                      colors: colors.glassGradientColors,
                       stops: const [0.0, 0.5, 1.0],
                     ),
                     borderRadius: BorderRadius.circular(24),
                     border: Border.all(
-                      color: Colors.white.withValues(alpha: 0.55),
+                      color: colors.glassBorderColor,
                       width: 1.2,
                     ),
                   ),
@@ -484,26 +478,26 @@ class MapsScreenState extends State<MapsScreen> {
                     children: [
                       Row(
                         children: [
-                          const Expanded(
+                          Expanded(
                             child: Text(
                               'Informasi Warna',
                               style: TextStyle(
                                 fontFamily: 'Plus Jakarta Sans',
                                 fontSize: 16,
                                 fontWeight: FontWeight.w800,
-                                color: AppTheme.onSurface,
+                                color: colors.onSurface,
                               ),
                             ),
                           ),
                           GestureDetector(
                             onTap: () => Navigator.of(dialogContext).pop(),
                             behavior: HitTestBehavior.opaque,
-                            child: const Padding(
-                              padding: EdgeInsets.all(4),
+                            child: Padding(
+                              padding: const EdgeInsets.all(4),
                               child: Icon(
                                 Icons.close_rounded,
                                 size: 18,
-                                color: AppTheme.onSurfaceVariant,
+                                color: colors.onSurfaceVariant,
                               ),
                             ),
                           ),
@@ -511,18 +505,21 @@ class MapsScreenState extends State<MapsScreen> {
                       ),
                       const SizedBox(height: 16),
                       _buildColorInfoRow(
+                        dialogContext,
                         color: const Color(0xFF18181B),
                         title: 'Gunung Non-vulkanik',
                         subtitle: 'Bukan gunung api aktif atau dorman.',
                       ),
                       const SizedBox(height: 10),
                       _buildColorInfoRow(
+                        dialogContext,
                         color: AppTheme.primary,
                         title: 'Level I (Normal)',
                         subtitle: 'Aktivitas gunung api terpantau normal.',
                       ),
                       const SizedBox(height: 10),
                       _buildColorInfoRow(
+                        dialogContext,
                         color: const Color(0xFFF97316),
                         title: 'Level II (Waspada)',
                         subtitle:
@@ -530,6 +527,7 @@ class MapsScreenState extends State<MapsScreen> {
                       ),
                       const SizedBox(height: 10),
                       _buildColorInfoRow(
+                        dialogContext,
                         color: const Color(0xFFDC2626),
                         title: 'Level III (Siaga) / IV (Awas)',
                         subtitle:
@@ -546,11 +544,14 @@ class MapsScreenState extends State<MapsScreen> {
     );
   }
 
-  Widget _buildColorInfoRow({
+  Widget _buildColorInfoRow(
+    BuildContext context, {
     required Color color,
     required String title,
     required String subtitle,
   }) {
+    final colors = context.appColors;
+
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -583,21 +584,21 @@ class MapsScreenState extends State<MapsScreen> {
             children: [
               Text(
                 title,
-                style: const TextStyle(
+                style: TextStyle(
                   fontFamily: 'Plus Jakarta Sans',
                   fontSize: 13,
                   fontWeight: FontWeight.w700,
-                  color: AppTheme.onSurface,
+                  color: colors.onSurface,
                 ),
               ),
               const SizedBox(height: 1),
               Text(
                 subtitle,
-                style: const TextStyle(
+                style: TextStyle(
                   fontFamily: 'Plus Jakarta Sans',
                   fontSize: 11.5,
                   fontWeight: FontWeight.w500,
-                  color: AppTheme.onSurfaceVariant,
+                  color: colors.onSurfaceVariant,
                 ),
               ),
             ],

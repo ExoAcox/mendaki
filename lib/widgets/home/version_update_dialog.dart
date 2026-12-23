@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:mendaki/core/services/version_state_service.dart';
 import 'package:mendaki/core/theme/app_snack_bar.dart';
+import 'package:mendaki/core/theme/app_theme.dart';
 import 'package:mendaki/models/app_version.dart';
 
 class VersionUpdateDialog extends StatelessWidget {
@@ -56,7 +57,9 @@ class VersionUpdateDialog extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    const primaryColor = Color(0xFF0F5238);
+    final colors = context.appColors;
+    final primaryColor = colors.primary;
+    final actionColor = colors.primaryAction;
 
     return Dialog(
       elevation: 0,
@@ -69,12 +72,16 @@ class VersionUpdateDialog extends StatelessWidget {
             borderRadius: BorderRadius.circular(28),
             boxShadow: [
               BoxShadow(
-                color: Colors.black.withValues(alpha: 0.14),
+                color: Colors.black.withValues(
+                  alpha: colors.isDark ? 0.42 : 0.14,
+                ),
                 blurRadius: 32,
                 offset: const Offset(0, 14),
               ),
               BoxShadow(
-                color: Colors.black.withValues(alpha: 0.05),
+                color: Colors.black.withValues(
+                  alpha: colors.isDark ? 0.24 : 0.05,
+                ),
                 blurRadius: 12,
                 offset: const Offset(0, 4),
               ),
@@ -95,16 +102,12 @@ class VersionUpdateDialog extends StatelessWidget {
                   gradient: LinearGradient(
                     begin: Alignment.topLeft,
                     end: Alignment.bottomRight,
-                    colors: [
-                      Colors.white.withValues(alpha: 0.90),
-                      Colors.white.withValues(alpha: 0.72),
-                      Colors.white.withValues(alpha: 0.84),
-                    ],
+                    colors: colors.glassGradientColors,
                     stops: const [0.0, 0.5, 1.0],
                   ),
                   borderRadius: BorderRadius.circular(28),
                   border: Border.all(
-                    color: Colors.white.withValues(alpha: 0.65),
+                    color: colors.glassBorderColor,
                     width: 1.4,
                   ),
                 ),
@@ -120,14 +123,14 @@ class VersionUpdateDialog extends StatelessWidget {
                           width: 36,
                           height: 36,
                           decoration: BoxDecoration(
-                            color: primaryColor.withValues(alpha: 0.12),
+                            color: primaryColor.withValues(alpha: 0.14),
                             shape: BoxShape.circle,
                             border: Border.all(
-                              color: primaryColor.withValues(alpha: 0.2),
+                              color: primaryColor.withValues(alpha: 0.24),
                               width: 1,
                             ),
                           ),
-                          child: const Icon(
+                          child: Icon(
                             Icons.system_update_rounded,
                             color: primaryColor,
                             size: 19,
@@ -137,10 +140,10 @@ class VersionUpdateDialog extends StatelessWidget {
                         Expanded(
                           child: Text(
                             version.title,
-                            style: const TextStyle(
+                            style: TextStyle(
                               fontSize: 18,
                               fontWeight: FontWeight.w800,
-                              color: Color(0xFF0F172A),
+                              color: colors.onSurface,
                               letterSpacing: -0.4,
                             ),
                           ),
@@ -151,7 +154,7 @@ class VersionUpdateDialog extends StatelessWidget {
                     const SizedBox(height: 16),
                     Divider(
                       height: 1,
-                      color: Colors.black.withValues(alpha: 0.08),
+                      color: colors.outlineVariant.withValues(alpha: 0.5),
                     ),
                     const SizedBox(height: 14),
 
@@ -161,11 +164,11 @@ class VersionUpdateDialog extends StatelessWidget {
                         physics: const BouncingScrollPhysics(),
                         child: version.desc.trim().isNotEmpty
                             ? _HtmlContentView(htmlContent: version.desc)
-                            : const Text(
+                            : Text(
                                 'Pembaruan aplikasi telah tersedia. Silakan perbarui aplikasi untuk menikmati fitur dan stabilitas terbaru.',
                                 style: TextStyle(
                                   fontSize: 13,
-                                  color: Color(0xFF334155),
+                                  color: colors.onSurfaceVariant,
                                   height: 1.4,
                                 ),
                               ),
@@ -180,9 +183,11 @@ class VersionUpdateDialog extends StatelessWidget {
                         if (!version.forceUpdate) ...[
                           Expanded(
                             child: _buildLiquidGlassButton(
+                              context,
                               label: 'Nanti Saja',
                               isPrimary: false,
                               primaryColor: primaryColor,
+                              actionColor: actionColor,
                               onTap: () => _handleDismiss(context),
                             ),
                           ),
@@ -190,11 +195,13 @@ class VersionUpdateDialog extends StatelessWidget {
                         ],
                         Expanded(
                           child: _buildLiquidGlassButton(
+                            context,
                             label: version.forceUpdate
                                 ? 'Update Sekarang'
                                 : 'Update',
                             isPrimary: true,
                             primaryColor: primaryColor,
+                            actionColor: actionColor,
                             onTap: () => _handleUpdateTap(context),
                           ),
                         ),
@@ -210,12 +217,15 @@ class VersionUpdateDialog extends StatelessWidget {
     );
   }
 
-  Widget _buildLiquidGlassButton({
+  Widget _buildLiquidGlassButton(
+    BuildContext context, {
     required String label,
     required bool isPrimary,
     required Color primaryColor,
+    required Color actionColor,
     required VoidCallback onTap,
   }) {
+    final colors = context.appColors;
     final borderRadius = BorderRadius.circular(14);
 
     return Container(
@@ -223,13 +233,17 @@ class VersionUpdateDialog extends StatelessWidget {
         borderRadius: borderRadius,
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withValues(alpha: isPrimary ? 0.10 : 0.05),
+            color: Colors.black.withValues(
+              alpha: colors.isDark
+                  ? (isPrimary ? 0.30 : 0.22)
+                  : (isPrimary ? 0.10 : 0.05),
+            ),
             blurRadius: 16,
             offset: const Offset(0, 5),
           ),
           if (isPrimary)
             BoxShadow(
-              color: primaryColor.withValues(alpha: 0.22),
+              color: actionColor.withValues(alpha: 0.22),
               blurRadius: 14,
               offset: const Offset(0, 4),
             ),
@@ -246,22 +260,28 @@ class VersionUpdateDialog extends StatelessWidget {
                 end: Alignment.bottomRight,
                 colors: isPrimary
                     ? [
-                        primaryColor.withValues(alpha: 0.92),
-                        const Color(0xFF1B6B4A).withValues(alpha: 0.86),
-                        primaryColor.withValues(alpha: 0.95),
+                        actionColor.withValues(alpha: 0.92),
+                        colors.primaryActionMid.withValues(alpha: 0.86),
+                        actionColor.withValues(alpha: 0.95),
                       ]
-                    : [
-                        Colors.white.withValues(alpha: 0.90),
-                        Colors.white.withValues(alpha: 0.70),
-                        Colors.white.withValues(alpha: 0.84),
-                      ],
+                    : colors.isDark
+                        ? [
+                            const Color(0xFF1F2D28).withValues(alpha: 0.90),
+                            const Color(0xFF15201C).withValues(alpha: 0.78),
+                            const Color(0xFF1A2722).withValues(alpha: 0.86),
+                          ]
+                        : [
+                            Colors.white.withValues(alpha: 0.90),
+                            Colors.white.withValues(alpha: 0.70),
+                            Colors.white.withValues(alpha: 0.84),
+                          ],
                 stops: const [0.0, 0.5, 1.0],
               ),
               borderRadius: borderRadius,
               border: Border.all(
                 color: isPrimary
-                    ? Colors.white.withValues(alpha: 0.35)
-                    : primaryColor.withValues(alpha: 0.28),
+                    ? Colors.white.withValues(alpha: colors.isDark ? 0.20 : 0.35)
+                    : primaryColor.withValues(alpha: colors.isDark ? 0.35 : 0.28),
                 width: 1.2,
               ),
             ),
@@ -305,14 +325,15 @@ class _HtmlContentView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final widgets = _parseHtmlToWidgets(htmlContent);
+    final colors = context.appColors;
+    final widgets = _parseHtmlToWidgets(htmlContent, colors);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: widgets,
     );
   }
 
-  static List<Widget> _parseHtmlToWidgets(String rawHtml) {
+  static List<Widget> _parseHtmlToWidgets(String rawHtml, AppPalette colors) {
     final widgets = <Widget>[];
 
     String clean = rawHtml.trim();
@@ -334,7 +355,7 @@ class _HtmlContentView extends StatelessWidget {
     for (final match in ulRegex.allMatches(clean)) {
       if (match.start > lastIndex) {
         final before = clean.substring(lastIndex, match.start).trim();
-        _addTextBlocks(widgets, before);
+        _addTextBlocks(widgets, before, colors);
       }
 
       final ulContent = match.group(1) ?? '';
@@ -359,8 +380,8 @@ class _HtmlContentView extends StatelessWidget {
                     margin: const EdgeInsets.only(top: 6, right: 8),
                     width: 5,
                     height: 5,
-                    decoration: const BoxDecoration(
-                      color: Color(0xFF0F5238),
+                    decoration: BoxDecoration(
+                      color: colors.primary,
                       shape: BoxShape.circle,
                     ),
                   ),
@@ -369,11 +390,12 @@ class _HtmlContentView extends StatelessWidget {
                       TextSpan(
                         children: _parseInlineSpans(
                           liText,
-                          const TextStyle(
+                          TextStyle(
                             fontSize: 12.5,
                             height: 1.45,
-                            color: Color(0xFF334155),
+                            color: colors.onSurfaceVariant,
                           ),
+                          colors,
                         ),
                       ),
                     ),
@@ -390,17 +412,21 @@ class _HtmlContentView extends StatelessWidget {
 
     if (lastIndex < clean.length) {
       final after = clean.substring(lastIndex).trim();
-      _addTextBlocks(widgets, after);
+      _addTextBlocks(widgets, after, colors);
     }
 
     if (widgets.isEmpty && clean.isNotEmpty) {
-      _addTextBlocks(widgets, clean);
+      _addTextBlocks(widgets, clean, colors);
     }
 
     return widgets;
   }
 
-  static void _addTextBlocks(List<Widget> widgets, String rawText) {
+  static void _addTextBlocks(
+    List<Widget> widgets,
+    String rawText,
+    AppPalette colors,
+  ) {
     // Pecah berdasarkan <br> untuk mempertahankan jarak baris vertikal (line break)
     final segments = rawText.split(RegExp(r'<br\s*/?>', caseSensitive: false));
 
@@ -420,10 +446,10 @@ class _HtmlContentView extends StatelessWidget {
                 padding: const EdgeInsets.only(top: 8.0, bottom: 6.0),
                 child: Text(
                   cleanText,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 13.5,
                     fontWeight: FontWeight.w700,
-                    color: Color(0xFF0F5238),
+                    color: colors.primary,
                     letterSpacing: -0.2,
                   ),
                 ),
@@ -437,11 +463,12 @@ class _HtmlContentView extends StatelessWidget {
                   TextSpan(
                     children: _parseInlineSpans(
                       segment,
-                      const TextStyle(
+                      TextStyle(
                         fontSize: 12.5,
                         height: 1.45,
-                        color: Color(0xFF334155),
+                        color: colors.onSurfaceVariant,
                       ),
+                      colors,
                     ),
                   ),
                 ),
@@ -458,7 +485,11 @@ class _HtmlContentView extends StatelessWidget {
     }
   }
 
-  static List<InlineSpan> _parseInlineSpans(String text, TextStyle baseStyle) {
+  static List<InlineSpan> _parseInlineSpans(
+    String text,
+    TextStyle baseStyle,
+    AppPalette colors,
+  ) {
     final unescaped = text
         .replaceAll(RegExp(r'<br\s*/?>', caseSensitive: false), '\n')
         .replaceAll('&lt;', '<')
@@ -494,7 +525,7 @@ class _HtmlContentView extends StatelessWidget {
             text: content,
             style: baseStyle.copyWith(
               fontWeight: FontWeight.w700,
-              color: const Color(0xFF0F172A),
+              color: colors.onSurface,
             ),
           ),
         );
@@ -506,8 +537,8 @@ class _HtmlContentView extends StatelessWidget {
               fontFamily: 'monospace',
               fontSize: (baseStyle.fontSize ?? 12.5) * 0.92,
               fontWeight: FontWeight.w600,
-              color: const Color(0xFF0F5238),
-              backgroundColor: const Color(0xFFF1F5F9),
+              color: colors.primary,
+              backgroundColor: colors.surfaceContainerLow,
             ),
           ),
         );

@@ -14,6 +14,7 @@ class DetailElevationProfile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.appColors;
     // Elevasi basecamp dari API dan elevasi gain ke puncak
     final basecampElevation = route.basecampElevation;
     final elevationGain = peakElevation > basecampElevation
@@ -30,11 +31,17 @@ class DetailElevationProfile extends StatelessWidget {
       child: Container(
         padding: const EdgeInsets.all(16),
         decoration: BoxDecoration(
-          color: AppTheme.surfaceContainerLowest,
+          color: colors.surfaceContainerLowest,
           borderRadius: BorderRadius.circular(16),
+          border: colors.isDark
+              ? Border.all(
+                  color: colors.outlineVariant.withValues(alpha: 0.6),
+                  width: 0.8,
+                )
+              : null,
           boxShadow: [
             BoxShadow(
-              color: Colors.black.withValues(alpha: 0.05),
+              color: colors.cardShadowColor,
               blurRadius: 12,
               offset: const Offset(0, 3),
             ),
@@ -53,18 +60,18 @@ class DetailElevationProfile extends StatelessWidget {
                     children: [
                       Text(
                         'Profil Elevasi Jalur ${route.name}',
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 16,
                           fontWeight: FontWeight.w700,
-                          color: AppTheme.onSurface,
+                          color: colors.onSurface,
                         ),
                       ),
                       const SizedBox(height: 2),
-                      const Text(
+                      Text(
                         'Kontur ketinggian & pos pendakian',
                         style: TextStyle(
                           fontSize: 12,
-                          color: AppTheme.onSurfaceVariant,
+                          color: colors.onSurfaceVariant,
                         ),
                       ),
                     ],
@@ -73,19 +80,19 @@ class DetailElevationProfile extends StatelessWidget {
                 Column(
                   crossAxisAlignment: CrossAxisAlignment.end,
                   children: [
-                    const Text(
+                    Text(
                       'Total Tanjakan',
                       style: TextStyle(
                         fontSize: 11,
-                        color: AppTheme.onSurfaceVariant,
+                        color: colors.onSurfaceVariant,
                       ),
                     ),
                     Text(
                       '+$elevationGain m',
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 16,
                         fontWeight: FontWeight.w800,
-                        color: AppTheme.primary,
+                        color: colors.primary,
                       ),
                     ),
                   ],
@@ -100,11 +107,15 @@ class DetailElevationProfile extends StatelessWidget {
               width: double.infinity,
               padding: const EdgeInsets.fromLTRB(8, 12, 8, 4),
               decoration: BoxDecoration(
-                color: AppTheme.surfaceContainerLow,
+                color: colors.surfaceContainerLow,
                 borderRadius: BorderRadius.circular(12),
               ),
               child: CustomPaint(
-                painter: _ElevationChartPainter(),
+                painter: _ElevationChartPainter(
+                  accentColor: colors.primary,
+                  gridColor: colors.outlineVariant.withValues(alpha: 0.4),
+                  markerBgColor: colors.surfaceContainerLowest,
+                ),
               ),
             ),
             const SizedBox(height: 8),
@@ -113,10 +124,30 @@ class DetailElevationProfile extends StatelessWidget {
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                _buildWaypointLabel('Basecamp', '${basecampElevation}m', AppTheme.onSurface),
-                _buildWaypointLabel(route.hasWater ? 'Pos Air' : 'Pos 2', '${pos2Elevation}m', const Color(0xFF0288D1)),
-                _buildWaypointLabel('Pos Camp', '${pos3Elevation}m', AppTheme.primary),
-                _buildWaypointLabel('Puncak', '${peakElevation}m', const Color(0xFFBA1A1A)),
+                _buildWaypointLabel(
+                  colors,
+                  'Basecamp',
+                  '${basecampElevation}m',
+                  colors.onSurface,
+                ),
+                _buildWaypointLabel(
+                  colors,
+                  route.hasWater ? 'Pos Air' : 'Pos 2',
+                  '${pos2Elevation}m',
+                  const Color(0xFF0288D1),
+                ),
+                _buildWaypointLabel(
+                  colors,
+                  'Pos Camp',
+                  '${pos3Elevation}m',
+                  colors.primary,
+                ),
+                _buildWaypointLabel(
+                  colors,
+                  'Puncak',
+                  '${peakElevation}m',
+                  colors.error,
+                ),
               ],
             ),
           ],
@@ -125,7 +156,12 @@ class DetailElevationProfile extends StatelessWidget {
     );
   }
 
-  Widget _buildWaypointLabel(String name, String elevation, Color color) {
+  Widget _buildWaypointLabel(
+    AppPalette colors,
+    String name,
+    String elevation,
+    Color color,
+  ) {
     return Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.center,
@@ -140,9 +176,9 @@ class DetailElevationProfile extends StatelessWidget {
         ),
         Text(
           elevation,
-          style: const TextStyle(
+          style: TextStyle(
             fontSize: 10,
-            color: AppTheme.onSurfaceVariant,
+            color: colors.onSurfaceVariant,
           ),
         ),
       ],
@@ -151,6 +187,16 @@ class DetailElevationProfile extends StatelessWidget {
 }
 
 class _ElevationChartPainter extends CustomPainter {
+  final Color accentColor;
+  final Color gridColor;
+  final Color markerBgColor;
+
+  _ElevationChartPainter({
+    required this.accentColor,
+    required this.gridColor,
+    required this.markerBgColor,
+  });
+
   @override
   void paint(Canvas canvas, Size size) {
     final w = size.width;
@@ -158,7 +204,7 @@ class _ElevationChartPainter extends CustomPainter {
 
     // Draw dashed horizontal grid lines
     final gridPaint = Paint()
-      ..color = const Color(0xFFBFC9C1).withValues(alpha: 0.35)
+      ..color = gridColor
       ..strokeWidth = 1
       ..style = PaintingStyle.stroke;
 
@@ -185,12 +231,12 @@ class _ElevationChartPainter extends CustomPainter {
       ..close();
 
     final fillPaint = Paint()
-      ..shader = const LinearGradient(
+      ..shader = LinearGradient(
         begin: Alignment.topCenter,
         end: Alignment.bottomCenter,
         colors: [
-          Color(0x600F5238),
-          Color(0x050F5238),
+          accentColor.withValues(alpha: 0.38),
+          accentColor.withValues(alpha: 0.02),
         ],
       ).createShader(Rect.fromLTWH(0, 0, w, h))
       ..style = PaintingStyle.fill;
@@ -199,7 +245,7 @@ class _ElevationChartPainter extends CustomPainter {
 
     // Main Stroke line
     final linePaint = Paint()
-      ..color = const Color(0xFF0F5238)
+      ..color = accentColor
       ..strokeWidth = 3.0
       ..strokeCap = StrokeCap.round
       ..style = PaintingStyle.stroke;
@@ -207,10 +253,10 @@ class _ElevationChartPainter extends CustomPainter {
     canvas.drawPath(linePath, linePaint);
 
     // Draw Waypoint Markers
-    _drawMarker(canvas, p0, Colors.white, const Color(0xFF0F5238), 4.5);
-    _drawMarker(canvas, p1, const Color(0xFF0288D1), Colors.white, 4.0);
-    _drawMarker(canvas, p2, const Color(0xFF0F5238), Colors.white, 4.5);
-    _drawMarker(canvas, p3, const Color(0xFFBA1A1A), Colors.white, 5.5);
+    _drawMarker(canvas, p0, markerBgColor, accentColor, 4.5);
+    _drawMarker(canvas, p1, const Color(0xFF0288D1), markerBgColor, 4.0);
+    _drawMarker(canvas, p2, accentColor, markerBgColor, 4.5);
+    _drawMarker(canvas, p3, const Color(0xFFBA1A1A), markerBgColor, 5.5);
   }
 
   void _drawMarker(Canvas canvas, Offset center, Color fillColor, Color strokeColor, double radius) {
@@ -242,5 +288,8 @@ class _ElevationChartPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
+  bool shouldRepaint(covariant _ElevationChartPainter oldDelegate) =>
+      oldDelegate.accentColor != accentColor ||
+      oldDelegate.gridColor != gridColor ||
+      oldDelegate.markerBgColor != markerBgColor;
 }

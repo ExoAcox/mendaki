@@ -427,6 +427,7 @@ class _DetailMapHeaderState extends State<DetailMapHeader> {
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.appColors;
     final topPadding = MediaQuery.of(context).padding.top;
     final screenHeight = MediaQuery.of(context).size.height;
     final collapsedHeight = 380.0 + topPadding;
@@ -535,7 +536,7 @@ class _DetailMapHeaderState extends State<DetailMapHeader> {
                           onTap:
                               widget.onBack ??
                               () => Navigator.of(context).maybePop(),
-                          splashColor: AppTheme.primary.withValues(alpha: 0.12),
+                          splashColor: colors.primary.withValues(alpha: 0.12),
                           highlightColor: Colors.transparent,
                           customBorder: const CircleBorder(),
                           child: Container(
@@ -546,22 +547,18 @@ class _DetailMapHeaderState extends State<DetailMapHeader> {
                               gradient: LinearGradient(
                                 begin: Alignment.topLeft,
                                 end: Alignment.bottomRight,
-                                colors: [
-                                  Colors.white.withValues(alpha: 0.85),
-                                  Colors.white.withValues(alpha: 0.58),
-                                  Colors.white.withValues(alpha: 0.72),
-                                ],
+                                colors: colors.glassGradientColors,
                                 stops: const [0.0, 0.5, 1.0],
                               ),
                               border: Border.all(
-                                color: Colors.white.withValues(alpha: 0.5),
+                                color: colors.glassBorderColor,
                                 width: 1.2,
                               ),
                             ),
-                            child: const Center(
+                            child: Center(
                               child: Icon(
                                 Icons.arrow_back_rounded,
-                                color: AppTheme.onSurface,
+                                color: colors.onSurface,
                                 size: 20,
                               ),
                             ),
@@ -598,7 +595,7 @@ class _DetailMapHeaderState extends State<DetailMapHeader> {
                         color: Colors.transparent,
                         child: InkWell(
                           onTap: () => setState(() => _is3dMode = !_is3dMode),
-                          splashColor: AppTheme.primary.withValues(alpha: 0.12),
+                          splashColor: colors.primary.withValues(alpha: 0.12),
                           highlightColor: Colors.transparent,
                           borderRadius: BorderRadius.circular(20),
                           child: Container(
@@ -613,24 +610,22 @@ class _DetailMapHeaderState extends State<DetailMapHeader> {
                                 end: Alignment.bottomRight,
                                 colors: _is3dMode
                                     ? [
-                                        AppTheme.primary.withValues(
+                                        colors.primaryAction.withValues(
                                           alpha: 0.92,
                                         ),
-                                        AppTheme.primary.withValues(
-                                          alpha: 0.80,
+                                        colors.primaryActionMid.withValues(
+                                          alpha: 0.84,
                                         ),
                                       ]
-                                    : [
-                                        Colors.white.withValues(alpha: 0.85),
-                                        Colors.white.withValues(alpha: 0.58),
-                                        Colors.white.withValues(alpha: 0.72),
-                                      ],
+                                    : colors.glassGradientColors,
                                 stops: _is3dMode
                                     ? const [0.0, 1.0]
                                     : const [0.0, 0.5, 1.0],
                               ),
                               border: Border.all(
-                                color: Colors.white.withValues(alpha: 0.5),
+                                color: _is3dMode
+                                    ? Colors.white.withValues(alpha: 0.35)
+                                    : colors.glassBorderColor,
                                 width: 1.2,
                               ),
                             ),
@@ -641,7 +636,7 @@ class _DetailMapHeaderState extends State<DetailMapHeader> {
                                   Icons.terrain_rounded,
                                   color: _is3dMode
                                       ? Colors.white
-                                      : AppTheme.primary,
+                                      : colors.primary,
                                   size: 14,
                                 ),
                                 const SizedBox(width: 4),
@@ -650,7 +645,7 @@ class _DetailMapHeaderState extends State<DetailMapHeader> {
                                   style: TextStyle(
                                     color: _is3dMode
                                         ? Colors.white
-                                        : AppTheme.onSurface,
+                                        : colors.onSurface,
                                     fontSize: 11,
                                     fontWeight: FontWeight.w700,
                                     fontFamily: 'Plus Jakarta Sans',
@@ -694,7 +689,7 @@ class _DetailMapHeaderState extends State<DetailMapHeader> {
                           onTap: () {
                             _fitBasecamps();
                           },
-                          splashColor: AppTheme.primary.withValues(alpha: 0.12),
+                          splashColor: colors.primary.withValues(alpha: 0.12),
                           highlightColor: Colors.transparent,
                           borderRadius: BorderRadius.circular(20),
                           child: Container(
@@ -707,31 +702,27 @@ class _DetailMapHeaderState extends State<DetailMapHeader> {
                               gradient: LinearGradient(
                                 begin: Alignment.topLeft,
                                 end: Alignment.bottomRight,
-                                colors: [
-                                  Colors.white.withValues(alpha: 0.85),
-                                  Colors.white.withValues(alpha: 0.58),
-                                  Colors.white.withValues(alpha: 0.72),
-                                ],
+                                colors: colors.glassGradientColors,
                                 stops: const [0.0, 0.5, 1.0],
                               ),
                               border: Border.all(
-                                color: Colors.white.withValues(alpha: 0.5),
+                                color: colors.glassBorderColor,
                                 width: 1.2,
                               ),
                             ),
-                            child: const Row(
+                            child: Row(
                               mainAxisSize: MainAxisSize.min,
                               children: [
                                 Icon(
                                   Icons.my_location_rounded,
-                                  color: AppTheme.primary,
+                                  color: colors.primary,
                                   size: 14,
                                 ),
-                                SizedBox(width: 5),
+                                const SizedBox(width: 5),
                                 Text(
                                   'Pusatkan',
                                   style: TextStyle(
-                                    color: AppTheme.onSurface,
+                                    color: colors.onSurface,
                                     fontSize: 11,
                                     fontWeight: FontWeight.w700,
                                     fontFamily: 'Plus Jakarta Sans',
@@ -772,7 +763,7 @@ class _DetailMapHeaderState extends State<DetailMapHeader> {
                         color: Colors.transparent,
                         child: InkWell(
                           onTap: () => _setMapExpanded(!_isMapExpanded),
-                          splashColor: AppTheme.primary.withValues(alpha: 0.12),
+                          splashColor: colors.primary.withValues(alpha: 0.12),
                           highlightColor: Colors.transparent,
                           borderRadius: BorderRadius.circular(20),
                           child: Container(
@@ -785,15 +776,11 @@ class _DetailMapHeaderState extends State<DetailMapHeader> {
                               gradient: LinearGradient(
                                 begin: Alignment.topLeft,
                                 end: Alignment.bottomRight,
-                                colors: [
-                                  Colors.white.withValues(alpha: 0.85),
-                                  Colors.white.withValues(alpha: 0.58),
-                                  Colors.white.withValues(alpha: 0.72),
-                                ],
+                                colors: colors.glassGradientColors,
                                 stops: const [0.0, 0.5, 1.0],
                               ),
                               border: Border.all(
-                                color: Colors.white.withValues(alpha: 0.5),
+                                color: colors.glassBorderColor,
                                 width: 1.2,
                               ),
                             ),
@@ -804,14 +791,14 @@ class _DetailMapHeaderState extends State<DetailMapHeader> {
                                   _isMapExpanded
                                       ? Icons.close_fullscreen_rounded
                                       : Icons.open_in_full_rounded,
-                                  color: AppTheme.primary,
+                                  color: colors.primary,
                                   size: 14,
                                 ),
                                 const SizedBox(width: 5),
                                 Text(
                                   _isMapExpanded ? 'Perkecil' : 'Perbesar',
-                                  style: const TextStyle(
-                                    color: AppTheme.onSurface,
+                                  style: TextStyle(
+                                    color: colors.onSurface,
                                     fontSize: 11,
                                     fontWeight: FontWeight.w700,
                                     fontFamily: 'Plus Jakarta Sans',
@@ -910,15 +897,11 @@ class _DetailMapHeaderState extends State<DetailMapHeader> {
                                   gradient: LinearGradient(
                                     begin: Alignment.topLeft,
                                     end: Alignment.bottomRight,
-                                    colors: [
-                                      Colors.white.withValues(alpha: 0.88),
-                                      Colors.white.withValues(alpha: 0.60),
-                                      Colors.white.withValues(alpha: 0.75),
-                                    ],
+                                    colors: colors.glassGradientColors,
                                     stops: const [0.0, 0.5, 1.0],
                                   ),
                                   border: Border.all(
-                                    color: Colors.white.withValues(alpha: 0.6),
+                                    color: colors.glassBorderColor,
                                     width: 1.0,
                                   ),
                                 ),
@@ -930,18 +913,18 @@ class _DetailMapHeaderState extends State<DetailMapHeader> {
                                   children: [
                                     Text(
                                       '${widget.mountain.elevation}',
-                                      style: const TextStyle(
-                                        color: AppTheme.primary,
+                                      style: TextStyle(
+                                        color: colors.primary,
                                         fontSize: 14,
                                         fontWeight: FontWeight.w800,
                                         fontFamily: 'monospace',
                                       ),
                                     ),
                                     const SizedBox(width: 3),
-                                    const Text(
+                                    Text(
                                       'MDPL',
                                       style: TextStyle(
-                                        color: AppTheme.primary,
+                                        color: colors.primary,
                                         fontSize: 10,
                                         fontWeight: FontWeight.w700,
                                       ),

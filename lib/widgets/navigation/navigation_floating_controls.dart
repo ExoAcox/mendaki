@@ -37,22 +37,24 @@ class NavigationMetricsChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.appColors;
+
     return Container(
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(28),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withValues(alpha: 0.08),
+            color: Colors.black.withValues(alpha: colors.isDark ? 0.35 : 0.08),
             blurRadius: 24,
             offset: const Offset(0, 8),
           ),
           BoxShadow(
-            color: Colors.black.withValues(alpha: 0.04),
+            color: Colors.black.withValues(alpha: colors.isDark ? 0.20 : 0.04),
             blurRadius: 10,
             offset: const Offset(0, 2),
           ),
           BoxShadow(
-            color: AppTheme.primary.withValues(alpha: 0.05),
+            color: colors.primary.withValues(alpha: 0.05),
             blurRadius: 16,
             offset: const Offset(0, 4),
           ),
@@ -69,16 +71,12 @@ class NavigationMetricsChip extends StatelessWidget {
               gradient: LinearGradient(
                 begin: Alignment.topLeft,
                 end: Alignment.bottomRight,
-                colors: [
-                  Colors.white.withValues(alpha: 0.85),
-                  Colors.white.withValues(alpha: 0.58),
-                  Colors.white.withValues(alpha: 0.72),
-                ],
+                colors: colors.glassGradientColors,
                 stops: const [0.0, 0.5, 1.0],
               ),
               borderRadius: BorderRadius.circular(28),
               border: Border.all(
-                color: Colors.white.withValues(alpha: 0.5),
+                color: colors.glassBorderColor,
                 width: 1.2,
               ),
             ),
@@ -90,9 +88,9 @@ class NavigationMetricsChip extends StatelessWidget {
                     mainAxisAlignment: MainAxisAlignment.center,
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      const Icon(
+                      Icon(
                         Icons.timer_outlined,
-                        color: AppTheme.primary,
+                        color: colors.primary,
                         size: 16,
                       ),
                       const SizedBox(width: 5),
@@ -100,10 +98,10 @@ class NavigationMetricsChip extends StatelessWidget {
                         child: Text(
                           _formatDuration(elapsedDuration),
                           overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 12.5,
                             fontWeight: FontWeight.bold,
-                            color: AppTheme.onSurface,
+                            color: colors.onSurface,
                           ),
                         ),
                       ),
@@ -111,7 +109,7 @@ class NavigationMetricsChip extends StatelessWidget {
                   ),
                 ),
 
-                _buildDivider(),
+                _buildDivider(colors),
 
                 // 2. Jarak yang dilalui (icon kaki)
                 Expanded(
@@ -119,9 +117,9 @@ class NavigationMetricsChip extends StatelessWidget {
                     mainAxisAlignment: MainAxisAlignment.center,
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      const Icon(
+                      Icon(
                         Icons.directions_walk_rounded,
-                        color: AppTheme.primary,
+                        color: colors.primary,
                         size: 17,
                       ),
                       const SizedBox(width: 5),
@@ -129,10 +127,10 @@ class NavigationMetricsChip extends StatelessWidget {
                         child: Text(
                           _formatDistance(distanceKm),
                           overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 12.5,
                             fontWeight: FontWeight.bold,
-                            color: AppTheme.onSurface,
+                            color: colors.onSurface,
                           ),
                         ),
                       ),
@@ -140,7 +138,7 @@ class NavigationMetricsChip extends StatelessWidget {
                   ),
                 ),
 
-                _buildDivider(),
+                _buildDivider(colors),
 
                 // 3. Altitude
                 Expanded(
@@ -148,9 +146,9 @@ class NavigationMetricsChip extends StatelessWidget {
                     mainAxisAlignment: MainAxisAlignment.center,
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      const Icon(
+                      Icon(
                         Icons.landscape_rounded,
-                        color: AppTheme.primary,
+                        color: colors.primary,
                         size: 16,
                       ),
                       const SizedBox(width: 5),
@@ -160,10 +158,10 @@ class NavigationMetricsChip extends StatelessWidget {
                               ? '${altitude!.round()} mdpl'
                               : '-- mdpl',
                           overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 12.5,
                             fontWeight: FontWeight.bold,
-                            color: AppTheme.onSurface,
+                            color: colors.onSurface,
                           ),
                         ),
                       ),
@@ -178,13 +176,15 @@ class NavigationMetricsChip extends StatelessWidget {
     );
   }
 
-  Widget _buildDivider() {
+  Widget _buildDivider(AppPalette colors) {
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 4),
       child: Container(
         width: 1,
         height: 14,
-        color: Colors.black.withValues(alpha: 0.15),
+        color: colors.outlineVariant.withValues(
+          alpha: colors.isDark ? 0.6 : 0.45,
+        ),
       ),
     );
   }
@@ -212,6 +212,8 @@ class NavigationFloatingControls extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.appColors;
+
     return Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.end,
@@ -224,14 +226,16 @@ class NavigationFloatingControls extends StatelessWidget {
 
         NavigationFloatingButton(
           icon: showAllLabels ? Icons.label_outline : Icons.label_off_outlined,
-          color: showAllLabels ? AppTheme.primary : AppTheme.onSurface,
+          color: colors.isDark
+              ? Colors.white
+              : (showAllLabels ? colors.primary : colors.onSurface),
           onTap: onToggleLabelsTap ?? () {},
         ),
         const SizedBox(height: 10),
 
         NavigationFloatingButton(
           icon: Icons.my_location_rounded,
-          color: AppTheme.primary,
+          color: colors.isDark ? Colors.white : colors.primary,
           onTap: onFindMeTap,
         ),
       ],

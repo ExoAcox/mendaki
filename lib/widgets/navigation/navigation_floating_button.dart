@@ -18,22 +18,24 @@ class NavigationFloatingButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.appColors;
+
     return Container(
       decoration: BoxDecoration(
         shape: BoxShape.circle,
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withValues(alpha: 0.08),
+            color: Colors.black.withValues(alpha: colors.isDark ? 0.35 : 0.08),
             blurRadius: 24,
             offset: const Offset(0, 8),
           ),
           BoxShadow(
-            color: Colors.black.withValues(alpha: 0.04),
+            color: Colors.black.withValues(alpha: colors.isDark ? 0.20 : 0.04),
             blurRadius: 10,
             offset: const Offset(0, 2),
           ),
           BoxShadow(
-            color: AppTheme.primary.withValues(alpha: 0.05),
+            color: colors.primary.withValues(alpha: 0.05),
             blurRadius: 16,
             offset: const Offset(0, 4),
           ),
@@ -46,7 +48,7 @@ class NavigationFloatingButton extends StatelessWidget {
             color: Colors.transparent,
             child: InkWell(
               onTap: onTap,
-              splashColor: AppTheme.primary.withValues(alpha: 0.12),
+              splashColor: colors.primary.withValues(alpha: 0.12),
               highlightColor: Colors.transparent,
               customBorder: const CircleBorder(),
               child: Container(
@@ -57,22 +59,24 @@ class NavigationFloatingButton extends StatelessWidget {
                   gradient: LinearGradient(
                     begin: Alignment.topLeft,
                     end: Alignment.bottomRight,
-                    colors: [
-                      Colors.white.withValues(alpha: 0.85),
-                      Colors.white.withValues(alpha: 0.58),
-                      Colors.white.withValues(alpha: 0.72),
-                    ],
+                    colors: colors.glassGradientColors,
                     stops: const [0.0, 0.5, 1.0],
                   ),
                   border: Border.all(
-                    color: Colors.white.withValues(alpha: 0.5),
+                    color: colors.glassBorderColor,
                     width: 1.2,
                   ),
                 ),
                 child: Center(
                   child:
                       customChild ??
-                      Icon(icon, color: color ?? AppTheme.onSurface, size: 22),
+                      Icon(
+                        icon,
+                        color:
+                            color ??
+                            (colors.isDark ? Colors.white : colors.onSurface),
+                        size: 22,
+                      ),
                 ),
               ),
             ),

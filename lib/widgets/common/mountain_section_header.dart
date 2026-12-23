@@ -26,16 +26,18 @@ class MountainSectionHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.appColors;
+
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       crossAxisAlignment: CrossAxisAlignment.center,
       children: [
         Text(
           '$count Gunung Tersedia',
-          style: const TextStyle(
+          style: TextStyle(
             fontSize: 14.5,
             fontWeight: FontWeight.w700,
-            color: AppTheme.onSurface,
+            color: colors.onSurface,
             letterSpacing: -0.2,
           ),
         ),

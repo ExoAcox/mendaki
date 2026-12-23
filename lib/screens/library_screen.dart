@@ -218,10 +218,11 @@ class LibraryScreenState extends State<LibraryScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.appColors;
     final filtered = _filteredMountains;
 
     return Scaffold(
-      backgroundColor: AppTheme.surface,
+      backgroundColor: colors.surface,
       appBar: HomeAppBar(showBackButton: widget.showBackButton),
       body: SafeArea(
         bottom: false,
@@ -230,7 +231,7 @@ class LibraryScreenState extends State<LibraryScreen> {
             await _loadDownloadedMountains();
             await _loadStorageMetrics();
           },
-          color: AppTheme.primary,
+          color: colors.primary,
           child: CustomScrollView(
             physics: const AlwaysScrollableScrollPhysics(),
             slivers: [
@@ -268,7 +269,7 @@ class LibraryScreenState extends State<LibraryScreen> {
                       ? 107.0
                       : 62.0,
                   child: Container(
-                    color: AppTheme.surface,
+                    color: colors.surface,
                     padding: const EdgeInsets.symmetric(horizontal: 16.0),
                     child: SingleChildScrollView(
                       physics: const NeverScrollableScrollPhysics(),
@@ -319,11 +320,11 @@ class LibraryScreenState extends State<LibraryScreen> {
 
               // 3. Mountain card list atau empty state
               if (_isLoading)
-                const SliverToBoxAdapter(
+                SliverToBoxAdapter(
                   child: Center(
                     child: Padding(
-                      padding: EdgeInsets.all(40.0),
-                      child: CircularProgressIndicator(color: AppTheme.primary),
+                      padding: const EdgeInsets.all(40.0),
+                      child: CircularProgressIndicator(color: colors.primary),
                     ),
                   ),
                 )

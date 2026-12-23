@@ -49,6 +49,7 @@ class DetailBottomBar extends StatelessWidget {
   }
 
   Widget _buildActionButton(BuildContext context) {
+    final colors = context.appColors;
     final progress = downloadProgress ?? 0.0;
 
     // 1. Sedang Mengunduh -> Bar progress liquid glass animasi
@@ -58,12 +59,12 @@ class DetailBottomBar extends StatelessWidget {
           borderRadius: BorderRadius.circular(28),
           boxShadow: [
             BoxShadow(
-              color: Colors.black.withValues(alpha: 0.08),
+              color: Colors.black.withValues(alpha: colors.isDark ? 0.30 : 0.08),
               blurRadius: 24,
               offset: const Offset(0, 8),
             ),
             BoxShadow(
-              color: AppTheme.primary.withValues(alpha: 0.12),
+              color: colors.primary.withValues(alpha: 0.12),
               blurRadius: 16,
               offset: const Offset(0, 4),
             ),
@@ -79,18 +80,10 @@ class DetailBottomBar extends StatelessWidget {
                 gradient: LinearGradient(
                   begin: Alignment.topLeft,
                   end: Alignment.bottomRight,
-                  colors: [
-                    Colors.white.withValues(alpha: 0.85),
-                    Colors.white.withValues(alpha: 0.58),
-                    Colors.white.withValues(alpha: 0.72),
-                  ],
+                  colors: colors.glassGradientColors,
                   stops: const [0.0, 0.5, 1.0],
                 ),
                 borderRadius: BorderRadius.circular(28),
-                // border: Border.all(
-                //   color: Colors.white.withValues(alpha: 0.5),
-                //   width: 1.2,
-                // ),
               ),
               clipBehavior: Clip.antiAlias,
               child: Stack(
@@ -100,7 +93,7 @@ class DetailBottomBar extends StatelessWidget {
                     alignment: Alignment.centerLeft,
                     child: Container(
                       decoration: BoxDecoration(
-                        color: AppTheme.primary.withValues(alpha: 0.25),
+                        color: colors.primary.withValues(alpha: 0.25),
                       ),
                     ),
                   ),
@@ -108,21 +101,21 @@ class DetailBottomBar extends StatelessWidget {
                     child: Row(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
-                        const SizedBox(
+                        SizedBox(
                           width: 18,
                           height: 18,
                           child: CircularProgressIndicator(
                             strokeWidth: 2.2,
-                            color: AppTheme.primary,
+                            color: colors.primary,
                           ),
                         ),
                         const SizedBox(width: 10),
                         Text(
                           'Mengunduh Map... ${(progress * 100).toInt()}%',
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 14,
                             fontWeight: FontWeight.w700,
-                            color: AppTheme.primary,
+                            color: colors.primary,
                             fontFamily: 'Plus Jakarta Sans',
                           ),
                         ),
@@ -144,12 +137,12 @@ class DetailBottomBar extends StatelessWidget {
           borderRadius: BorderRadius.circular(28),
           boxShadow: [
             BoxShadow(
-              color: Colors.black.withValues(alpha: 0.12),
+              color: Colors.black.withValues(alpha: colors.isDark ? 0.35 : 0.12),
               blurRadius: 24,
               offset: const Offset(0, 8),
             ),
             BoxShadow(
-              color: AppTheme.primary.withValues(alpha: 0.25),
+              color: colors.primaryAction.withValues(alpha: 0.25),
               blurRadius: 16,
               offset: const Offset(0, 4),
             ),
@@ -174,15 +167,17 @@ class DetailBottomBar extends StatelessWidget {
                       begin: Alignment.topLeft,
                       end: Alignment.bottomRight,
                       colors: [
-                        AppTheme.primary.withValues(alpha: 0.92),
-                        const Color(0xFF1E523C).withValues(alpha: 0.78),
-                        AppTheme.primary.withValues(alpha: 0.88),
+                        colors.primaryAction.withValues(alpha: 0.92),
+                        colors.primaryActionMid.withValues(alpha: 0.78),
+                        colors.primaryAction.withValues(alpha: 0.88),
                       ],
                       stops: const [0.0, 0.5, 1.0],
                     ),
                     borderRadius: BorderRadius.circular(28),
                     border: Border.all(
-                      color: Colors.white.withValues(alpha: 0.5),
+                      color: Colors.white.withValues(
+                        alpha: colors.isDark ? 0.22 : 0.5,
+                      ),
                       width: 1.2,
                     ),
                   ),
@@ -223,12 +218,12 @@ class DetailBottomBar extends StatelessWidget {
         borderRadius: BorderRadius.circular(28),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withValues(alpha: 0.12),
+            color: Colors.black.withValues(alpha: colors.isDark ? 0.35 : 0.12),
             blurRadius: 24,
             offset: const Offset(0, 8),
           ),
           BoxShadow(
-            color: AppTheme.primary.withValues(alpha: 0.25),
+            color: colors.primaryAction.withValues(alpha: 0.25),
             blurRadius: 16,
             offset: const Offset(0, 4),
           ),
@@ -253,15 +248,17 @@ class DetailBottomBar extends StatelessWidget {
                     begin: Alignment.topLeft,
                     end: Alignment.bottomRight,
                     colors: [
-                      AppTheme.primary.withValues(alpha: 0.92),
-                      const Color(0xFF1E523C).withValues(alpha: 0.78),
-                      AppTheme.primary.withValues(alpha: 0.88),
+                      colors.primaryAction.withValues(alpha: 0.92),
+                      colors.primaryActionMid.withValues(alpha: 0.78),
+                      colors.primaryAction.withValues(alpha: 0.88),
                     ],
                     stops: const [0.0, 0.5, 1.0],
                   ),
                   borderRadius: BorderRadius.circular(28),
                   border: Border.all(
-                    color: Colors.white.withValues(alpha: 0.5),
+                    color: Colors.white.withValues(
+                      alpha: colors.isDark ? 0.22 : 0.5,
+                    ),
                     width: 1.2,
                   ),
                 ),

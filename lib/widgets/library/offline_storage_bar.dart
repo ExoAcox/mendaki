@@ -52,19 +52,23 @@ class OfflineStorageBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.appColors;
+
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: AppTheme.surfaceContainerLowest,
+        color: colors.surfaceContainerLowest,
         borderRadius: BorderRadius.circular(14),
         border: Border.all(
-          color: AppTheme.outlineVariant.withValues(alpha: 0.6),
+          color: colors.outlineVariant.withValues(alpha: 0.6),
           width: 1,
         ),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withValues(alpha: 0.03),
+            color: colors.isDark
+                ? Colors.black.withValues(alpha: 0.25)
+                : Colors.black.withValues(alpha: 0.03),
             blurRadius: 8,
             offset: const Offset(0, 2),
           ),
@@ -129,21 +133,23 @@ class OfflineStorageHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.appColors;
+
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       crossAxisAlignment: CrossAxisAlignment.center,
       children: [
-        const Row(
+        Row(
           children: [
-            Icon(Icons.storage_rounded, size: 16, color: AppTheme.primary),
-            SizedBox(width: 6),
+            Icon(Icons.storage_rounded, size: 16, color: colors.primary),
+            const SizedBox(width: 6),
             Text(
               'Penyimpanan Offline',
               style: TextStyle(
                 fontFamily: 'Plus Jakarta Sans',
                 fontSize: 13,
                 fontWeight: FontWeight.w700,
-                color: AppTheme.onSurface,
+                color: colors.onSurface,
               ),
             ),
           ],
@@ -153,11 +159,11 @@ class OfflineStorageHeader extends StatelessWidget {
           children: [
             Text(
               totalFormatted,
-              style: const TextStyle(
+              style: TextStyle(
                 fontFamily: 'Plus Jakarta Sans',
                 fontSize: 13,
                 fontWeight: FontWeight.w800,
-                color: AppTheme.primary,
+                color: colors.primary,
               ),
             ),
             if (onDeletePressed != null) ...[
@@ -222,6 +228,7 @@ class OfflineStorageProgressBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.appColors;
     final hasOffline = totalBytes > 0;
     final hasAvailable = availableBytes != null && availableBytes! > 0;
 
@@ -231,7 +238,7 @@ class OfflineStorageProgressBar extends StatelessWidget {
         child: Container(
           height: 8,
           width: double.infinity,
-          color: AppTheme.surfaceContainer,
+          color: colors.surfaceContainer,
         ),
       );
     }
@@ -254,7 +261,7 @@ class OfflineStorageProgressBar extends StatelessWidget {
         child: Container(
           height: 8,
           width: double.infinity,
-          color: AppTheme.surfaceContainer,
+          color: colors.surfaceContainer,
           child: Row(
             children: [
               if (gpxBytes > 0)
@@ -281,7 +288,11 @@ class OfflineStorageProgressBar extends StatelessWidget {
               if (hasAvailable)
                 Expanded(
                   flex: availableFlex,
-                  child: Container(color: availableColor),
+                  child: Container(
+                    color: colors.isDark
+                        ? colors.surfaceContainerHigh
+                        : availableColor,
+                  ),
                 ),
             ],
           ),
@@ -294,7 +305,7 @@ class OfflineStorageProgressBar extends StatelessWidget {
       child: Container(
         height: 8,
         width: double.infinity,
-        color: AppTheme.surfaceContainer,
+        color: colors.surfaceContainer,
         child: totalBytes == 0
             ? const SizedBox.shrink()
             : Row(
@@ -357,16 +368,18 @@ class OfflineStorageLegend extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.appColors;
+
     if (totalBytes == 0) {
       return Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          const Expanded(
+          Expanded(
             child: Text(
               'Belum ada data yang tersimpan secara offline.',
               style: TextStyle(
                 fontSize: 11,
-                color: AppTheme.outline,
+                color: colors.outline,
                 fontWeight: FontWeight.w500,
               ),
             ),
@@ -433,6 +446,8 @@ class OfflineStorageLegendItem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.appColors;
+
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
@@ -444,9 +459,9 @@ class OfflineStorageLegendItem extends StatelessWidget {
         const SizedBox(width: 6),
         Text(
           '$label: ${OfflineStorageBar.formatBytes(bytes)}',
-          style: const TextStyle(
+          style: TextStyle(
             fontSize: 11,
-            color: AppTheme.onSurfaceVariant,
+            color: colors.onSurfaceVariant,
             fontWeight: FontWeight.w600,
           ),
         ),
@@ -461,19 +476,17 @@ class OfflineStorageNotice extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.appColors;
+
     return Row(
       children: [
-        const Icon(
-          Icons.offline_pin_rounded,
-          color: AppTheme.primary,
-          size: 16,
-        ),
+        Icon(Icons.offline_pin_rounded, color: colors.primary, size: 16),
         const SizedBox(width: 8),
         Expanded(
           child: Text(
             'Data dan peta gunung di halaman ini tersimpan offline di perangkat Anda.',
             style: TextStyle(
-              color: AppTheme.onSurfaceVariant.withValues(alpha: 0.9),
+              color: colors.onSurfaceVariant.withValues(alpha: 0.9),
               fontSize: 12,
               fontWeight: FontWeight.w500,
             ),

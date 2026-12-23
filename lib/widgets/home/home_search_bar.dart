@@ -21,16 +21,20 @@ class HomeSearchBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.appColors;
+
     return Container(
       decoration: BoxDecoration(
-        color: AppTheme.surfaceContainerLowest,
+        color: colors.surfaceContainerLowest,
         borderRadius: BorderRadius.circular(14),
         border: Border.all(
-          color: AppTheme.outlineVariant.withValues(alpha: 0.6),
+          color: colors.outlineVariant.withValues(alpha: 0.6),
         ),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withValues(alpha: 0.03),
+            color: colors.isDark
+                ? Colors.black.withValues(alpha: 0.25)
+                : Colors.black.withValues(alpha: 0.03),
             blurRadius: 8,
             offset: const Offset(0, 2),
           ),
@@ -41,19 +45,26 @@ class HomeSearchBar extends StatelessWidget {
         focusNode: focusNode,
         onSubmitted: onSubmitted,
         onChanged: onChanged,
+        style: TextStyle(color: colors.onSurface, fontSize: 14),
         decoration: InputDecoration(
           hintText: hintText,
           hintStyle: TextStyle(
-            color: AppTheme.outline.withValues(alpha: 0.8),
+            color: colors.isDark
+                ? colors.onSurfaceVariant
+                : colors.outline.withValues(alpha: 0.8),
             fontSize: 14,
           ),
-          prefixIcon: const Padding(
-            padding: EdgeInsets.only(left: 6),
-            child: Icon(Icons.search_rounded, color: AppTheme.primary),
+          prefixIcon: Padding(
+            padding: const EdgeInsets.only(left: 6),
+            child: Icon(Icons.search_rounded, color: colors.primary),
           ),
           suffixIcon: controller.text.isNotEmpty
               ? IconButton(
-                  icon: const Icon(Icons.clear, size: 18),
+                  icon: Icon(
+                    Icons.clear,
+                    size: 18,
+                    color: colors.onSurfaceVariant,
+                  ),
                   onPressed: onClear,
                 )
               : null,

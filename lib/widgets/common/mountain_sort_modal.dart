@@ -39,11 +39,12 @@ class MountainSortModal extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.appColors;
     final isNonDefault = currentSort != MountainSortService.defaultSort;
 
     return Dialog(
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-      backgroundColor: Colors.white,
+      backgroundColor: colors.surfaceContainerLowest,
       elevation: 10,
       insetPadding: const EdgeInsets.symmetric(horizontal: 24, vertical: 24),
       child: ConstrainedBox(
@@ -59,18 +60,18 @@ class MountainSortModal extends StatelessWidget {
                 padding: const EdgeInsets.symmetric(horizontal: 20),
                 child: Row(
                   children: [
-                    const Icon(
+                    Icon(
                       Icons.swap_vert_rounded,
                       size: 20,
-                      color: AppTheme.primary,
+                      color: colors.primary,
                     ),
                     const SizedBox(width: 8),
-                    const Text(
+                    Text(
                       'Urutkan',
                       style: TextStyle(
                         fontSize: 16,
                         fontWeight: FontWeight.w700,
-                        color: AppTheme.onSurface,
+                        color: colors.onSurface,
                         letterSpacing: -0.2,
                       ),
                     ),
@@ -83,8 +84,8 @@ class MountainSortModal extends StatelessWidget {
                           MountainSortService.defaultSort,
                         ),
                         behavior: HitTestBehavior.opaque,
-                        child: const Padding(
-                          padding: EdgeInsets.symmetric(
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(
                             horizontal: 6,
                             vertical: 2,
                           ),
@@ -93,7 +94,7 @@ class MountainSortModal extends StatelessWidget {
                             style: TextStyle(
                               fontSize: 13,
                               fontWeight: FontWeight.w600,
-                              color: AppTheme.primary,
+                              color: colors.primary,
                             ),
                           ),
                         ),
@@ -103,10 +104,10 @@ class MountainSortModal extends StatelessWidget {
                     GestureDetector(
                       onTap: () => Navigator.of(context).pop(),
                       behavior: HitTestBehavior.opaque,
-                      child: const Icon(
+                      child: Icon(
                         Icons.close_rounded,
                         size: 20,
-                        color: AppTheme.outline,
+                        color: colors.outline,
                       ),
                     ),
                   ],
@@ -117,7 +118,7 @@ class MountainSortModal extends StatelessWidget {
               Divider(
                 height: 1,
                 thickness: 0.6,
-                color: AppTheme.outlineVariant.withValues(alpha: 0.35),
+                color: colors.outlineVariant.withValues(alpha: 0.45),
               ),
               const SizedBox(height: 6),
 
@@ -199,11 +200,12 @@ class MountainSortModal extends StatelessWidget {
     required MountainSortOption option,
     required IconData icon,
   }) {
+    final colors = context.appColors;
     final isSelected = currentSort == option;
 
     return Material(
       color: isSelected
-          ? AppTheme.primary.withValues(alpha: 0.08)
+          ? colors.primary.withValues(alpha: colors.isDark ? 0.16 : 0.08)
           : Colors.transparent,
       child: InkWell(
         key: Key('sort_option_${option.name}'),
@@ -215,7 +217,7 @@ class MountainSortModal extends StatelessWidget {
               Icon(
                 icon,
                 size: 19,
-                color: isSelected ? AppTheme.primary : AppTheme.outline,
+                color: isSelected ? colors.primary : colors.outline,
               ),
               const SizedBox(width: 14),
               Expanded(
@@ -224,15 +226,15 @@ class MountainSortModal extends StatelessWidget {
                   style: TextStyle(
                     fontSize: 13.5,
                     fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
-                    color: isSelected ? AppTheme.primary : AppTheme.onSurface,
+                    color: isSelected ? colors.primary : colors.onSurface,
                   ),
                 ),
               ),
               if (isSelected)
-                const Icon(
+                Icon(
                   Icons.check_rounded,
                   size: 19,
-                  color: AppTheme.primary,
+                  color: colors.primary,
                 ),
             ],
           ),

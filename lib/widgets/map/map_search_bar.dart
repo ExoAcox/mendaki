@@ -32,7 +32,8 @@ class MapSearchBar extends StatelessWidget {
     this.hintText = 'Cari gunung di peta...',
   });
 
-  Widget _buildGlassContainer({
+  Widget _buildGlassContainer(
+    AppPalette colors, {
     required BorderRadius borderRadius,
     required EdgeInsetsGeometry padding,
     required Widget child,
@@ -42,7 +43,7 @@ class MapSearchBar extends StatelessWidget {
         borderRadius: borderRadius,
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withValues(alpha: 0.08),
+            color: Colors.black.withValues(alpha: colors.isDark ? 0.35 : 0.08),
             blurRadius: 20,
             offset: const Offset(0, 6),
           ),
@@ -58,15 +59,11 @@ class MapSearchBar extends StatelessWidget {
               gradient: LinearGradient(
                 begin: Alignment.topLeft,
                 end: Alignment.bottomRight,
-                colors: [
-                  Colors.white.withValues(alpha: 0.90),
-                  Colors.white.withValues(alpha: 0.72),
-                  Colors.white.withValues(alpha: 0.84),
-                ],
+                colors: colors.glassGradientColors,
               ),
               borderRadius: borderRadius,
               border: Border.all(
-                color: Colors.white.withValues(alpha: 0.6),
+                color: colors.glassBorderColor,
                 width: 1.2,
               ),
             ),
@@ -79,18 +76,21 @@ class MapSearchBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.appColors;
+
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
         _buildGlassContainer(
+          colors,
           borderRadius: BorderRadius.circular(20),
           padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 4),
           child: Row(
             children: [
-              const Icon(
+              Icon(
                 Icons.search_rounded,
                 size: 20,
-                color: AppTheme.primary,
+                color: colors.primary,
               ),
               const SizedBox(width: 8),
               Expanded(
@@ -100,11 +100,11 @@ class MapSearchBar extends StatelessWidget {
                   onChanged: onChanged,
                   onSubmitted: onSubmitted,
                   textInputAction: TextInputAction.search,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontFamily: 'Plus Jakarta Sans',
                     fontSize: 13.5,
                     fontWeight: FontWeight.w600,
-                    color: AppTheme.onSurface,
+                    color: colors.onSurface,
                   ),
                   decoration: InputDecoration(
                     hintText: hintText,
@@ -112,7 +112,9 @@ class MapSearchBar extends StatelessWidget {
                       fontFamily: 'Plus Jakarta Sans',
                       fontSize: 13.5,
                       fontWeight: FontWeight.w500,
-                      color: AppTheme.outline.withValues(alpha: 0.85),
+                      color: colors.isDark
+                          ? colors.onSurfaceVariant
+                          : colors.outline.withValues(alpha: 0.85),
                     ),
                     border: InputBorder.none,
                     isDense: true,
@@ -124,12 +126,12 @@ class MapSearchBar extends StatelessWidget {
                 GestureDetector(
                   onTap: onClear,
                   behavior: HitTestBehavior.opaque,
-                  child: const Padding(
-                    padding: EdgeInsets.all(4),
+                  child: Padding(
+                    padding: const EdgeInsets.all(4),
                     child: Icon(
                       Icons.close_rounded,
                       size: 18,
-                      color: AppTheme.onSurfaceVariant,
+                      color: colors.onSurfaceVariant,
                     ),
                   ),
                 )
@@ -140,15 +142,15 @@ class MapSearchBar extends StatelessWidget {
                     vertical: 3,
                   ),
                   decoration: BoxDecoration(
-                    color: AppTheme.primary.withValues(alpha: 0.12),
+                    color: colors.primary.withValues(alpha: 0.14),
                     borderRadius: BorderRadius.circular(10),
                   ),
                   child: Text(
                     '$mountainCount Gunung',
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 11,
                       fontWeight: FontWeight.w700,
-                      color: AppTheme.primary,
+                      color: colors.primary,
                     ),
                   ),
                 ),
@@ -158,26 +160,30 @@ class MapSearchBar extends StatelessWidget {
         if (showSuggestions) ...[
           const SizedBox(height: 8),
           _buildGlassContainer(
+            colors,
             borderRadius: BorderRadius.circular(16),
             padding: const EdgeInsets.symmetric(vertical: 4),
             child: suggestions.isEmpty
-                ? const Padding(
-                    padding: EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+                ? Padding(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 14,
+                      vertical: 12,
+                    ),
                     child: Row(
                       children: [
                         Icon(
                           Icons.search_off_rounded,
                           size: 17,
-                          color: AppTheme.onSurfaceVariant,
+                          color: colors.onSurfaceVariant,
                         ),
-                        SizedBox(width: 8),
+                        const SizedBox(width: 8),
                         Text(
                           'Gunung tidak ditemukan',
                           style: TextStyle(
                             fontFamily: 'Plus Jakarta Sans',
                             fontSize: 12.5,
                             fontWeight: FontWeight.w500,
-                            color: AppTheme.onSurfaceVariant,
+                            color: colors.onSurfaceVariant,
                           ),
                         ),
                       ],
@@ -193,7 +199,7 @@ class MapSearchBar extends StatelessWidget {
                         height: 1,
                         indent: 14,
                         endIndent: 14,
-                        color: AppTheme.outlineVariant.withValues(alpha: 0.4),
+                        color: colors.outlineVariant.withValues(alpha: 0.45),
                       ),
                       itemBuilder: (context, index) {
                         final mountain = suggestions[index];
@@ -217,15 +223,15 @@ class MapSearchBar extends StatelessWidget {
                                   width: 28,
                                   height: 28,
                                   decoration: BoxDecoration(
-                                    color: AppTheme.primary.withValues(
-                                      alpha: 0.12,
+                                    color: colors.primary.withValues(
+                                      alpha: 0.14,
                                     ),
                                     borderRadius: BorderRadius.circular(8),
                                   ),
-                                  child: const Icon(
+                                  child: Icon(
                                     Icons.terrain_rounded,
                                     size: 16,
-                                    color: AppTheme.primary,
+                                    color: colors.primary,
                                   ),
                                 ),
                                 const SizedBox(width: 10),
@@ -239,31 +245,31 @@ class MapSearchBar extends StatelessWidget {
                                         mountain.name,
                                         maxLines: 1,
                                         overflow: TextOverflow.ellipsis,
-                                        style: const TextStyle(
+                                        style: TextStyle(
                                           fontFamily: 'Plus Jakarta Sans',
                                           fontSize: 13,
                                           fontWeight: FontWeight.w700,
-                                          color: AppTheme.onSurface,
+                                          color: colors.onSurface,
                                         ),
                                       ),
                                       Text(
                                         subtitleParts.join(' • '),
                                         maxLines: 1,
                                         overflow: TextOverflow.ellipsis,
-                                        style: const TextStyle(
+                                        style: TextStyle(
                                           fontFamily: 'Plus Jakarta Sans',
                                           fontSize: 11,
                                           fontWeight: FontWeight.w500,
-                                          color: AppTheme.onSurfaceVariant,
+                                          color: colors.onSurfaceVariant,
                                         ),
                                       ),
                                     ],
                                   ),
                                 ),
-                                const Icon(
+                                Icon(
                                   Icons.north_east_rounded,
                                   size: 14,
-                                  color: AppTheme.outline,
+                                  color: colors.outline,
                                 ),
                               ],
                             ),

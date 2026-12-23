@@ -28,6 +28,7 @@ class HomeAppBar extends StatelessWidget implements PreferredSizeWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.appColors;
     final effectiveOnTap = onLibraryTap ?? onDownloadedTap;
     final shouldShowAction = showLibraryIcon || isShowingDownloaded;
 
@@ -36,10 +37,7 @@ class HomeAppBar extends StatelessWidget implements PreferredSizeWidget {
       automaticallyImplyLeading: false,
       leading: showBackButton
           ? IconButton(
-              icon: const Icon(
-                Icons.arrow_back_rounded,
-                color: AppTheme.onSurface,
-              ),
+              icon: Icon(Icons.arrow_back_rounded, color: colors.onSurface),
               onPressed: onBackTap ?? () => Navigator.of(context).pop(),
             )
           : null,
@@ -56,14 +54,14 @@ class HomeAppBar extends StatelessWidget implements PreferredSizeWidget {
             ),
           ),
           const SizedBox(width: 10),
-          const Column(
+          Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
                 'Mendaki',
                 style: TextStyle(
                   fontFamily: 'Plus Jakarta Sans',
-                  color: AppTheme.primary,
+                  color: colors.primary,
                   fontSize: 20,
                   fontWeight: FontWeight.w800,
                   letterSpacing: -0.5,
@@ -72,7 +70,9 @@ class HomeAppBar extends StatelessWidget implements PreferredSizeWidget {
               Text(
                 'Navigasi & Peta Gunung Offline',
                 style: TextStyle(
-                  color: AppTheme.outline,
+                  color: colors.isDark
+                      ? Colors.white.withValues(alpha: 0.7)
+                      : colors.outline,
                   fontSize: 10,
                   fontWeight: FontWeight.w500,
                 ),
@@ -85,63 +85,63 @@ class HomeAppBar extends StatelessWidget implements PreferredSizeWidget {
         const _NotificationButton(),
         if (shouldShowAction)
           Padding(
-                padding: const EdgeInsets.only(right: 12.0),
-                child: Tooltip(
-                  message: 'Library Offline',
-                  child: InkWell(
-                    onTap: effectiveOnTap,
+            padding: const EdgeInsets.only(right: 12.0),
+            child: Tooltip(
+              message: 'Library Offline',
+              child: InkWell(
+                onTap: effectiveOnTap,
+                borderRadius: BorderRadius.circular(12),
+                child: AnimatedContainer(
+                  duration: const Duration(milliseconds: 200),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 10,
+                    vertical: 6,
+                  ),
+                  decoration: BoxDecoration(
+                    color: isShowingDownloaded
+                        ? const Color(0xFF0F5238)
+                        : colors.surfaceContainerLow,
                     borderRadius: BorderRadius.circular(12),
-                    child: AnimatedContainer(
-                      duration: const Duration(milliseconds: 200),
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 10,
-                        vertical: 6,
-                      ),
-                      decoration: BoxDecoration(
+                    border: Border.all(
+                      color: isShowingDownloaded
+                          ? const Color(0xFF89EDBA)
+                          : downloadedCount > 0
+                          ? colors.primary.withValues(alpha: 0.25)
+                          : Colors.transparent,
+                      width: 1.5,
+                    ),
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Icon(
+                        isShowingDownloaded || downloadedCount > 0
+                            ? Icons.offline_pin_rounded
+                            : Icons.download_done_rounded,
                         color: isShowingDownloaded
-                            ? const Color(0xFF0F5238)
-                            : AppTheme.surfaceContainerLow,
-                        borderRadius: BorderRadius.circular(12),
-                        border: Border.all(
-                          color: isShowingDownloaded
-                              ? const Color(0xFF89EDBA)
-                              : downloadedCount > 0
-                              ? AppTheme.primary.withValues(alpha: 0.25)
-                              : Colors.transparent,
-                          width: 1.5,
-                        ),
+                            ? const Color(0xFF89EDBA)
+                            : colors.primary,
+                        size: 20,
                       ),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Icon(
-                            isShowingDownloaded || downloadedCount > 0
-                                ? Icons.offline_pin_rounded
-                                : Icons.download_done_rounded,
+                      if (downloadedCount > 0) ...[
+                        const SizedBox(width: 5),
+                        Text(
+                          '$downloadedCount',
+                          style: TextStyle(
                             color: isShowingDownloaded
                                 ? const Color(0xFF89EDBA)
-                                : AppTheme.primary,
-                            size: 20,
+                                : colors.primary,
+                            fontSize: 12,
+                            fontWeight: FontWeight.w800,
                           ),
-                          if (downloadedCount > 0) ...[
-                            const SizedBox(width: 5),
-                            Text(
-                              '$downloadedCount',
-                              style: TextStyle(
-                                color: isShowingDownloaded
-                                    ? const Color(0xFF89EDBA)
-                                    : AppTheme.primary,
-                                fontSize: 12,
-                                fontWeight: FontWeight.w800,
-                              ),
-                            ),
-                          ],
-                        ],
-                      ),
-                    ),
+                        ),
+                      ],
+                    ],
                   ),
                 ),
               ),
+            ),
+          ),
       ],
     );
   }
@@ -178,16 +178,15 @@ class _NotificationButtonState extends State<_NotificationButton> {
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.appColors;
+
     return IconButton(
       tooltip: 'Pengumuman',
       icon: Badge(
         isLabelVisible: _hasAnnouncements,
         backgroundColor: Colors.red,
         smallSize: 8,
-        child: const Icon(
-          Icons.notifications_outlined,
-          color: AppTheme.onSurface,
-        ),
+        child: Icon(Icons.notifications_outlined, color: colors.onSurface),
       ),
       onPressed: () => showAnnouncementModal(context),
     );

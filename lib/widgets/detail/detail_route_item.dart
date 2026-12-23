@@ -12,6 +12,8 @@ class DetailRouteItem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.appColors;
+
     if (routes.isEmpty) {
       return const SizedBox.shrink();
     }
@@ -32,10 +34,10 @@ class DetailRouteItem extends StatelessWidget {
                   children: [
                     Text(
                       '${routes.length} Jalur Pendakian',
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 14,
                         fontWeight: FontWeight.w700,
-                        color: AppTheme.onSurface,
+                        color: colors.onSurface,
                         letterSpacing: -0.3,
                       ),
                     ),
@@ -64,6 +66,7 @@ class DetailRouteItem extends StatelessWidget {
     required BuildContext context,
     required HikingRoute route,
   }) {
+    final colors = context.appColors;
     final gain =
         peakElevation != null && peakElevation! > route.basecampElevation
         ? peakElevation! - route.basecampElevation
@@ -72,15 +75,17 @@ class DetailRouteItem extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: AppTheme.surfaceContainerLowest,
+        color: colors.surfaceContainerLowest,
         borderRadius: BorderRadius.circular(16),
         border: Border.all(
-          color: AppTheme.outlineVariant.withValues(alpha: 0.35),
+          color: colors.outlineVariant.withValues(alpha: 0.45),
           width: 1.5,
         ),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withValues(alpha: 0.04),
+            color: colors.isDark
+                ? Colors.black.withValues(alpha: 0.25)
+                : Colors.black.withValues(alpha: 0.04),
             blurRadius: 6,
             offset: const Offset(0, 2),
           ),
@@ -95,12 +100,12 @@ class DetailRouteItem extends StatelessWidget {
               Container(
                 padding: const EdgeInsets.all(6),
                 decoration: BoxDecoration(
-                  color: AppTheme.surfaceContainerLow,
+                  color: colors.surfaceContainerLow,
                   borderRadius: BorderRadius.circular(8),
                 ),
-                child: const Icon(
+                child: Icon(
                   Icons.route_rounded,
-                  color: AppTheme.primary,
+                  color: colors.primary,
                   size: 16,
                 ),
               ),
@@ -113,19 +118,19 @@ class DetailRouteItem extends StatelessWidget {
                       'Jalur ${route.name}',
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 15,
                         fontWeight: FontWeight.w700,
-                        color: AppTheme.onSurface,
+                        color: colors.onSurface,
                       ),
                     ),
                     if (route.city != null && route.city!.isNotEmpty) ...[
                       Row(
                         children: [
-                          const Icon(
+                          Icon(
                             Icons.location_on_rounded,
                             size: 11,
-                            color: AppTheme.outline,
+                            color: colors.outline,
                           ),
                           const SizedBox(width: 2),
                           Expanded(
@@ -133,9 +138,9 @@ class DetailRouteItem extends StatelessWidget {
                               route.city!,
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
-                              style: const TextStyle(
+                              style: TextStyle(
                                 fontSize: 11,
-                                color: AppTheme.onSurfaceVariant,
+                                color: colors.onSurfaceVariant,
                                 fontWeight: FontWeight.w500,
                               ),
                             ),
@@ -155,8 +160,9 @@ class DetailRouteItem extends StatelessWidget {
             children: [
               Expanded(
                 child: _buildMetricItem(
+                  colors,
                   icon: Icons.terrain_rounded,
-                  iconColor: AppTheme.secondary,
+                  iconColor: colors.secondary,
                   label: 'Elevasi Awal',
                   value: '${route.basecampElevation} mdpl',
                 ),
@@ -164,8 +170,9 @@ class DetailRouteItem extends StatelessWidget {
               const SizedBox(width: 10),
               Expanded(
                 child: _buildMetricItem(
+                  colors,
                   icon: Icons.trending_up_rounded,
-                  iconColor: AppTheme.primary,
+                  iconColor: colors.primary,
                   label: 'Elevasi Gain',
                   value: gain != null ? '+$gain m' : '-',
                 ),
@@ -179,8 +186,9 @@ class DetailRouteItem extends StatelessWidget {
             children: [
               Expanded(
                 child: _buildMetricItem(
+                  colors,
                   icon: Icons.straighten_rounded,
-                  iconColor: AppTheme.primary,
+                  iconColor: colors.primary,
                   label: 'Estimasi Jarak',
                   value:
                       '${route.distanceKm.toStringAsFixed(route.distanceKm.truncateToDouble() == route.distanceKm ? 0 : 1)} km',
@@ -189,8 +197,9 @@ class DetailRouteItem extends StatelessWidget {
               const SizedBox(width: 10),
               Expanded(
                 child: _buildMetricItem(
+                  colors,
                   icon: Icons.schedule_rounded,
-                  iconColor: AppTheme.primary,
+                  iconColor: colors.primary,
                   label: 'Estimasi Waktu',
                   value: route.estimatedDuration.isNotEmpty
                       ? route.estimatedDuration
@@ -206,6 +215,7 @@ class DetailRouteItem extends StatelessWidget {
             children: [
               Expanded(
                 child: _buildMetricItem(
+                  colors,
                   icon: Icons.water_drop_rounded,
                   iconColor: const Color(0xFF0288D1),
                   label: 'Sumber Air',
@@ -215,8 +225,9 @@ class DetailRouteItem extends StatelessWidget {
               const SizedBox(width: 10),
               Expanded(
                 child: _buildMetricItem(
+                  colors,
                   icon: Icons.speed_rounded,
-                  iconColor: AppTheme.secondary,
+                  iconColor: colors.secondary,
                   label: 'Tingkat Kesulitan',
                   value: route.difficultyText,
                 ),
@@ -268,8 +279,10 @@ class DetailRouteItem extends StatelessWidget {
   }
 
   Widget _buildLocationChip(BuildContext context, String rawLink) {
+    final colors = context.appColors;
+
     return Material(
-      color: AppTheme.primary.withValues(alpha: 0.06),
+      color: colors.primary.withValues(alpha: colors.isDark ? 0.14 : 0.06),
       borderRadius: BorderRadius.circular(10),
       child: InkWell(
         onTap: () => _openLocation(context, rawLink),
@@ -279,7 +292,7 @@ class DetailRouteItem extends StatelessWidget {
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(10),
             border: Border.all(
-              color: AppTheme.primary.withValues(alpha: 0.25),
+              color: colors.primary.withValues(alpha: 0.3),
               width: 1,
             ),
           ),
@@ -297,19 +310,19 @@ class DetailRouteItem extends StatelessWidget {
                 ),
               ),
               const SizedBox(width: 6),
-              const Text(
+              Text(
                 'Google Maps',
                 style: TextStyle(
                   fontSize: 12,
                   fontWeight: FontWeight.w600,
-                  color: AppTheme.primary,
+                  color: colors.primary,
                 ),
               ),
               const SizedBox(width: 4),
-              const Icon(
+              Icon(
                 Icons.arrow_outward_rounded,
                 size: 13,
-                color: AppTheme.primary,
+                color: colors.primary,
               ),
             ],
           ),
@@ -340,6 +353,7 @@ class DetailRouteItem extends StatelessWidget {
   }
 
   Widget _buildInstagramChip(BuildContext context, String rawLink) {
+    final colors = context.appColors;
     final clean = rawLink.trim().replaceFirst(RegExp(r'^@'), '');
     final displayHandle = clean.startsWith('http')
         ? (Uri.tryParse(
@@ -349,7 +363,7 @@ class DetailRouteItem extends StatelessWidget {
         : clean;
 
     return Material(
-      color: AppTheme.primary.withValues(alpha: 0.06),
+      color: colors.primary.withValues(alpha: colors.isDark ? 0.14 : 0.06),
       borderRadius: BorderRadius.circular(10),
       child: InkWell(
         onTap: () => _openInstagram(context, rawLink),
@@ -359,7 +373,7 @@ class DetailRouteItem extends StatelessWidget {
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(10),
             border: Border.all(
-              color: AppTheme.primary.withValues(alpha: 0.25),
+              color: colors.primary.withValues(alpha: 0.3),
               width: 1,
             ),
           ),
@@ -379,17 +393,17 @@ class DetailRouteItem extends StatelessWidget {
               const SizedBox(width: 6),
               Text(
                 '@$displayHandle',
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 12,
                   fontWeight: FontWeight.w600,
-                  color: AppTheme.primary,
+                  color: colors.primary,
                 ),
               ),
               const SizedBox(width: 4),
-              const Icon(
+              Icon(
                 Icons.arrow_outward_rounded,
                 size: 13,
-                color: AppTheme.primary,
+                color: colors.primary,
               ),
             ],
           ),
@@ -398,7 +412,8 @@ class DetailRouteItem extends StatelessWidget {
     );
   }
 
-  Widget _buildMetricItem({
+  Widget _buildMetricItem(
+    AppPalette colors, {
     required IconData icon,
     required Color iconColor,
     required String label,
@@ -407,7 +422,7 @@ class DetailRouteItem extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
       decoration: BoxDecoration(
-        color: AppTheme.surfaceContainerLow,
+        color: colors.surfaceContainerLow,
         borderRadius: BorderRadius.circular(10),
       ),
       child: Row(
@@ -420,17 +435,17 @@ class DetailRouteItem extends StatelessWidget {
               children: [
                 Text(
                   label,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 10,
-                    color: AppTheme.onSurfaceVariant,
+                    color: colors.onSurfaceVariant,
                   ),
                 ),
                 Text(
                   value,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 12,
                     fontWeight: FontWeight.w700,
-                    color: AppTheme.onSurface,
+                    color: colors.onSurface,
                   ),
                 ),
               ],

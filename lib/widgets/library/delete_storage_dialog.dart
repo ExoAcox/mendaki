@@ -91,6 +91,7 @@ class _DeleteStorageDialogState extends State<DeleteStorageDialog> {
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.appColors;
     final hasSelection = _deleteGpx || _deleteMaps || _deleteImages;
 
     return Dialog(
@@ -102,7 +103,9 @@ class _DeleteStorageDialogState extends State<DeleteStorageDialog> {
           borderRadius: BorderRadius.circular(28),
           boxShadow: [
             BoxShadow(
-              color: Colors.black.withValues(alpha: 0.12),
+              color: Colors.black.withValues(
+                alpha: colors.isDark ? 0.42 : 0.12,
+              ),
               blurRadius: 30,
               offset: const Offset(0, 10),
             ),
@@ -123,16 +126,12 @@ class _DeleteStorageDialogState extends State<DeleteStorageDialog> {
                 gradient: LinearGradient(
                   begin: Alignment.topLeft,
                   end: Alignment.bottomRight,
-                  colors: [
-                    Colors.white.withValues(alpha: 0.88),
-                    Colors.white.withValues(alpha: 0.60),
-                    Colors.white.withValues(alpha: 0.78),
-                  ],
+                  colors: colors.glassGradientColors,
                   stops: const [0.0, 0.5, 1.0],
                 ),
                 borderRadius: BorderRadius.circular(28),
                 border: Border.all(
-                  color: Colors.white.withValues(alpha: 0.6),
+                  color: colors.glassBorderColor,
                   width: 1.2,
                 ),
               ),
@@ -163,25 +162,25 @@ class _DeleteStorageDialogState extends State<DeleteStorageDialog> {
                         ),
                       ),
                       const SizedBox(width: 12),
-                      const Expanded(
+                      Expanded(
                         child: Text(
                           'Hapus Penyimpanan',
                           style: TextStyle(
                             fontFamily: 'Plus Jakarta Sans',
                             fontSize: 18,
                             fontWeight: FontWeight.w700,
-                            color: AppTheme.onSurface,
+                            color: colors.onSurface,
                           ),
                         ),
                       ),
                     ],
                   ),
                   const SizedBox(height: 12),
-                  const Text(
+                  Text(
                     'Pilih data offline yang ingin dihapus dari memori perangkat:',
                     style: TextStyle(
                       fontSize: 13,
-                      color: AppTheme.onSurfaceVariant,
+                      color: colors.onSurfaceVariant,
                       height: 1.4,
                     ),
                   ),
@@ -253,22 +252,20 @@ class _DeleteStorageDialogState extends State<DeleteStorageDialog> {
                           child: OutlinedButton(
                             onPressed: () => Navigator.of(context).pop(null),
                             style: OutlinedButton.styleFrom(
-                              backgroundColor: Colors.white.withValues(
-                                alpha: 0.35,
-                              ),
+                              backgroundColor: colors.glassSubtleFill,
                               padding: const EdgeInsets.symmetric(vertical: 13),
                               side: BorderSide(
-                                color: Colors.white.withValues(alpha: 0.7),
+                                color: colors.glassSubtleBorder,
                                 width: 1,
                               ),
                               shape: RoundedRectangleBorder(
                                 borderRadius: BorderRadius.circular(16),
                               ),
                             ),
-                            child: const Text(
+                            child: Text(
                               'Batal',
                               style: TextStyle(
-                                color: AppTheme.onSurface,
+                                color: colors.onSurface,
                                 fontWeight: FontWeight.w600,
                                 fontSize: 14,
                               ),
@@ -389,6 +386,8 @@ class ConfirmDeleteStorageDialog extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.appColors;
+
     return Dialog(
       backgroundColor: Colors.transparent,
       elevation: 0,
@@ -398,7 +397,9 @@ class ConfirmDeleteStorageDialog extends StatelessWidget {
           borderRadius: BorderRadius.circular(28),
           boxShadow: [
             BoxShadow(
-              color: Colors.black.withValues(alpha: 0.12),
+              color: Colors.black.withValues(
+                alpha: colors.isDark ? 0.42 : 0.12,
+              ),
               blurRadius: 30,
               offset: const Offset(0, 10),
             ),
@@ -419,16 +420,12 @@ class ConfirmDeleteStorageDialog extends StatelessWidget {
                 gradient: LinearGradient(
                   begin: Alignment.topLeft,
                   end: Alignment.bottomRight,
-                  colors: [
-                    Colors.white.withValues(alpha: 0.88),
-                    Colors.white.withValues(alpha: 0.60),
-                    Colors.white.withValues(alpha: 0.78),
-                  ],
+                  colors: colors.glassGradientColors,
                   stops: const [0.0, 0.5, 1.0],
                 ),
                 borderRadius: BorderRadius.circular(28),
                 border: Border.all(
-                  color: Colors.white.withValues(alpha: 0.6),
+                  color: colors.glassBorderColor,
                   width: 1.2,
                 ),
               ),
@@ -459,25 +456,25 @@ class ConfirmDeleteStorageDialog extends StatelessWidget {
                         ),
                       ),
                       const SizedBox(width: 12),
-                      const Expanded(
+                      Expanded(
                         child: Text(
                           'Konfirmasi Hapus',
                           style: TextStyle(
                             fontFamily: 'Plus Jakarta Sans',
                             fontSize: 18,
                             fontWeight: FontWeight.w700,
-                            color: AppTheme.onSurface,
+                            color: colors.onSurface,
                           ),
                         ),
                       ),
                     ],
                   ),
                   const SizedBox(height: 14),
-                  const Text(
+                  Text(
                     'Apakah Anda yakin ingin menghapus data offline yang dipilih?',
                     style: TextStyle(
                       fontSize: 13,
-                      color: AppTheme.onSurfaceVariant,
+                      color: colors.onSurfaceVariant,
                       height: 1.4,
                     ),
                   ),
@@ -489,20 +486,20 @@ class ConfirmDeleteStorageDialog extends StatelessWidget {
                       vertical: 12,
                     ),
                     decoration: BoxDecoration(
-                      color: AppTheme.surfaceContainerLow.withValues(
-                        alpha: 0.4,
+                      color: colors.surfaceContainerLow.withValues(
+                        alpha: colors.isDark ? 0.8 : 0.4,
                       ),
                       borderRadius: BorderRadius.circular(14),
                     ),
                     child: Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        const Text(
+                        Text(
                           'Total size :',
                           style: TextStyle(
                             fontSize: 13.5,
                             fontWeight: FontWeight.w600,
-                            color: AppTheme.onSurface,
+                            color: colors.onSurface,
                           ),
                         ),
                         Text(
@@ -535,22 +532,20 @@ class ConfirmDeleteStorageDialog extends StatelessWidget {
                           child: OutlinedButton(
                             onPressed: () => Navigator.of(context).pop(false),
                             style: OutlinedButton.styleFrom(
-                              backgroundColor: Colors.white.withValues(
-                                alpha: 0.35,
-                              ),
+                              backgroundColor: colors.glassSubtleFill,
                               padding: const EdgeInsets.symmetric(vertical: 13),
                               side: BorderSide(
-                                color: Colors.white.withValues(alpha: 0.7),
+                                color: colors.glassSubtleBorder,
                                 width: 1,
                               ),
                               shape: RoundedRectangleBorder(
                                 borderRadius: BorderRadius.circular(16),
                               ),
                             ),
-                            child: const Text(
+                            child: Text(
                               'Batal',
                               style: TextStyle(
-                                color: AppTheme.onSurface,
+                                color: colors.onSurface,
                                 fontWeight: FontWeight.w600,
                                 fontSize: 14,
                               ),
@@ -659,15 +654,19 @@ class StorageCheckboxItem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.appColors;
+
     return Container(
       margin: const EdgeInsets.only(bottom: 8),
       decoration: BoxDecoration(
-        color: Colors.white.withValues(alpha: 0.55),
+        color: colors.glassSubtleFill,
         borderRadius: BorderRadius.circular(14),
         border: Border.all(
           color: value
               ? color.withValues(alpha: 0.55)
-              : Colors.black.withValues(alpha: 0.06),
+              : (colors.isDark
+                    ? colors.glassSubtleBorder
+                    : Colors.black.withValues(alpha: 0.06)),
           width: 1.2,
         ),
       ),
@@ -683,7 +682,7 @@ class StorageCheckboxItem extends StatelessWidget {
                 Container(
                   padding: const EdgeInsets.all(6),
                   decoration: BoxDecoration(
-                    color: color.withValues(alpha: 0.12),
+                    color: color.withValues(alpha: 0.14),
                     borderRadius: BorderRadius.circular(8),
                   ),
                   child: Icon(icon, size: 18, color: color),
@@ -691,20 +690,20 @@ class StorageCheckboxItem extends StatelessWidget {
                 const SizedBox(width: 12),
                 Text(
                   title,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontFamily: 'Plus Jakarta Sans',
                     fontSize: 13,
                     fontWeight: FontWeight.w700,
-                    color: AppTheme.onSurface,
+                    color: colors.onSurface,
                   ),
                 ),
                 const SizedBox(width: 6),
                 Text(
                   '($sizeFormatted)',
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 12,
                     fontWeight: FontWeight.w500,
-                    color: AppTheme.onSurfaceVariant,
+                    color: colors.onSurfaceVariant,
                   ),
                 ),
                 const Spacer(),

@@ -23,17 +23,26 @@ class NavigationBottomBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.appColors;
+
     return Row(
       children: [
         // Time Information Widget
         Container(
           padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
           decoration: BoxDecoration(
-            color: Colors.white.withValues(alpha: 0.94),
+            color: colors.isDark
+                ? colors.surfaceContainerLowest.withValues(alpha: 0.94)
+                : Colors.white.withValues(alpha: 0.94),
             borderRadius: BorderRadius.circular(24),
+            border: colors.isDark
+                ? Border.all(color: colors.glassBorderColor, width: 1.0)
+                : null,
             boxShadow: [
               BoxShadow(
-                color: Colors.black.withValues(alpha: 0.15),
+                color: Colors.black.withValues(
+                  alpha: colors.isDark ? 0.35 : 0.15,
+                ),
                 blurRadius: 8,
                 offset: const Offset(0, 2),
               ),
@@ -42,18 +51,18 @@ class NavigationBottomBar extends StatelessWidget {
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              const Icon(
+              Icon(
                 Icons.timer_outlined,
-                color: AppTheme.primary,
+                color: colors.primary,
                 size: 20,
               ),
               const SizedBox(width: 8),
               Text(
                 _formatDuration(elapsedDuration),
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 14,
                   fontWeight: FontWeight.bold,
-                  color: AppTheme.onSurface,
+                  color: colors.onSurface,
                 ),
               ),
               if (altitude != null) ...[
@@ -61,20 +70,20 @@ class NavigationBottomBar extends StatelessWidget {
                   margin: const EdgeInsets.symmetric(horizontal: 8),
                   width: 1,
                   height: 14,
-                  color: AppTheme.outlineVariant.withValues(alpha: 0.6),
+                  color: colors.outlineVariant.withValues(alpha: 0.6),
                 ),
-                const Icon(
+                Icon(
                   Icons.landscape_rounded,
-                  color: AppTheme.primary,
+                  color: colors.primary,
                   size: 18,
                 ),
                 const SizedBox(width: 4),
                 Text(
                   '${altitude!.round()} mdpl',
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 14,
                     fontWeight: FontWeight.bold,
-                    color: AppTheme.onSurface,
+                    color: colors.onSurface,
                   ),
                 ),
               ],

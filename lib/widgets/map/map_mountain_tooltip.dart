@@ -16,6 +16,8 @@ class MapMountainNameTooltip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.appColors;
+
     return GestureDetector(
       onTap: onTap,
       behavior: HitTestBehavior.deferToChild,
@@ -26,10 +28,12 @@ class MapMountainNameTooltip extends StatelessWidget {
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2.5),
             decoration: BoxDecoration(
-              color: Colors.white.withValues(alpha: 0.92),
+              color: colors.isDark
+                  ? colors.surfaceContainerLowest.withValues(alpha: 0.85)
+                  : Colors.white.withValues(alpha: 0.92),
               borderRadius: BorderRadius.circular(8),
               border: Border.all(
-                color: AppTheme.primary.withValues(alpha: 0.25),
+                color: colors.primary.withValues(alpha: 0.30),
                 width: 0.8,
               ),
               boxShadow: [
@@ -43,11 +47,11 @@ class MapMountainNameTooltip extends StatelessWidget {
             child: Text(
               mountain.name,
               textAlign: TextAlign.center,
-              style: const TextStyle(
+              style: TextStyle(
                 fontFamily: 'Plus Jakarta Sans',
                 fontSize: 9.5,
                 fontWeight: FontWeight.w700,
-                color: AppTheme.onSurface,
+                color: colors.onSurface,
                 height: 1.15,
               ),
             ),
@@ -66,6 +70,11 @@ class MapMountainTooltip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.appColors;
+    final cardColor = colors.isDark
+        ? colors.surfaceContainerLowest
+        : Colors.white;
+
     return Column(
       mainAxisSize: MainAxisSize.min,
       mainAxisAlignment: MainAxisAlignment.end,
@@ -74,12 +83,17 @@ class MapMountainTooltip extends StatelessWidget {
           constraints: const BoxConstraints(minWidth: 88, maxWidth: 170),
           padding: const EdgeInsets.all(2),
           decoration: BoxDecoration(
-            color: Colors.white,
+            color: cardColor,
             borderRadius: BorderRadius.circular(18),
-            border: Border.all(color: Colors.white, width: 1.5),
+            border: Border.all(
+              color: colors.isDark ? colors.glassBorderColor : Colors.white,
+              width: 1.5,
+            ),
             boxShadow: [
               BoxShadow(
-                color: Colors.black.withValues(alpha: 0.1),
+                color: Colors.black.withValues(
+                  alpha: colors.isDark ? 0.35 : 0.1,
+                ),
                 blurRadius: 14,
                 offset: const Offset(0, 5),
               ),
@@ -102,9 +116,9 @@ class MapMountainTooltip extends StatelessWidget {
                             imageUrl: mountain.imageUrl!,
                             cacheManager: MountainImageCacheManager.instance,
                             fit: BoxFit.cover,
-                            errorWidget: (_, _, _) => _buildFallback(),
+                            errorWidget: (_, _, _) => _buildFallback(colors),
                           )
-                        : _buildFallback(),
+                        : _buildFallback(colors),
                   ),
                 ),
                 const SizedBox(height: 4),
@@ -116,11 +130,11 @@ class MapMountainTooltip extends StatelessWidget {
                   child: Text(
                     mountain.name,
                     textAlign: TextAlign.center,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontFamily: 'Plus Jakarta Sans',
                       fontSize: 10,
                       fontWeight: FontWeight.w800,
-                      color: AppTheme.onSurface,
+                      color: colors.onSurface,
                       height: 1.15,
                     ),
                   ),
@@ -129,29 +143,34 @@ class MapMountainTooltip extends StatelessWidget {
             ),
           ),
         ),
-        CustomPaint(size: const Size(14, 7), painter: _TooltipArrowPainter()),
+        CustomPaint(
+          size: const Size(14, 7),
+          painter: _TooltipArrowPainter(
+            color: cardColor.withValues(alpha: 0.94),
+          ),
+        ),
         const SizedBox(height: 14),
       ],
     );
   }
 
-  Widget _buildFallback() {
+  Widget _buildFallback(AppPalette colors) {
     return Container(
-      color: AppTheme.primary.withValues(alpha: 0.1),
-      child: const Icon(
-        Icons.terrain_rounded,
-        size: 24,
-        color: AppTheme.primary,
-      ),
+      color: colors.primary.withValues(alpha: 0.12),
+      child: Icon(Icons.terrain_rounded, size: 24, color: colors.primary),
     );
   }
 }
 
 class _TooltipArrowPainter extends CustomPainter {
+  final Color color;
+
+  _TooltipArrowPainter({required this.color});
+
   @override
   void paint(Canvas canvas, Size size) {
     final paint = Paint()
-      ..color = Colors.white.withValues(alpha: 0.92)
+      ..color = color
       ..style = PaintingStyle.fill;
 
     final path = Path()
@@ -164,5 +183,6 @@ class _TooltipArrowPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
+  bool shouldRepaint(covariant _TooltipArrowPainter oldDelegate) =>
+      oldDelegate.color != color;
 }

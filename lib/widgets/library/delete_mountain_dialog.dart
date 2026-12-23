@@ -21,6 +21,8 @@ class DeleteMountainDialog extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.appColors;
+
     return Dialog(
       backgroundColor: Colors.transparent,
       elevation: 0,
@@ -30,7 +32,9 @@ class DeleteMountainDialog extends StatelessWidget {
           borderRadius: BorderRadius.circular(28),
           boxShadow: [
             BoxShadow(
-              color: Colors.black.withValues(alpha: 0.12),
+              color: Colors.black.withValues(
+                alpha: colors.isDark ? 0.42 : 0.12,
+              ),
               blurRadius: 30,
               offset: const Offset(0, 10),
             ),
@@ -51,16 +55,12 @@ class DeleteMountainDialog extends StatelessWidget {
                 gradient: LinearGradient(
                   begin: Alignment.topLeft,
                   end: Alignment.bottomRight,
-                  colors: [
-                    Colors.white.withValues(alpha: 0.88),
-                    Colors.white.withValues(alpha: 0.60),
-                    Colors.white.withValues(alpha: 0.78),
-                  ],
+                  colors: colors.glassGradientColors,
                   stops: const [0.0, 0.5, 1.0],
                 ),
                 borderRadius: BorderRadius.circular(28),
                 border: Border.all(
-                  color: Colors.white.withValues(alpha: 0.6),
+                  color: colors.glassBorderColor,
                   width: 1.2,
                 ),
               ),
@@ -94,22 +94,22 @@ class DeleteMountainDialog extends StatelessWidget {
                       Expanded(
                         child: Text(
                           'Hapus ${mountain.name}?',
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontFamily: 'Plus Jakarta Sans',
                             fontSize: 18,
                             fontWeight: FontWeight.w700,
-                            color: AppTheme.onSurface,
+                            color: colors.onSurface,
                           ),
                         ),
                       ),
                     ],
                   ),
                   const SizedBox(height: 14),
-                  const Text(
+                  Text(
                     'Map offline yang tersimpan di perangkat akan dihapus dari library.',
                     style: TextStyle(
                       fontSize: 14,
-                      color: AppTheme.onSurfaceVariant,
+                      color: colors.onSurfaceVariant,
                       height: 1.4,
                     ),
                   ),
@@ -131,22 +131,20 @@ class DeleteMountainDialog extends StatelessWidget {
                           child: OutlinedButton(
                             onPressed: () => Navigator.of(context).pop(false),
                             style: OutlinedButton.styleFrom(
-                              backgroundColor: Colors.white.withValues(
-                                alpha: 0.35,
-                              ),
+                              backgroundColor: colors.glassSubtleFill,
                               padding: const EdgeInsets.symmetric(vertical: 13),
                               side: BorderSide(
-                                color: Colors.white.withValues(alpha: 0.7),
+                                color: colors.glassSubtleBorder,
                                 width: 1,
                               ),
                               shape: RoundedRectangleBorder(
                                 borderRadius: BorderRadius.circular(16),
                               ),
                             ),
-                            child: const Text(
+                            child: Text(
                               'Batal',
                               style: TextStyle(
-                                color: AppTheme.onSurface,
+                                color: colors.onSurface,
                                 fontWeight: FontWeight.w600,
                                 fontSize: 14,
                               ),

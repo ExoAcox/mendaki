@@ -9,15 +9,17 @@ class DetailAppBar extends StatelessWidget implements PreferredSizeWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.appColors;
+
     return AppBar(
-      backgroundColor: AppTheme.surface.withValues(alpha: 0.95),
+      backgroundColor: colors.surface.withValues(alpha: 0.95),
       elevation: 0,
       scrolledUnderElevation: 1,
       centerTitle: false,
       leading: IconButton(
-        icon: const Icon(
+        icon: Icon(
           Icons.arrow_back_rounded,
-          color: AppTheme.onSurface,
+          color: colors.onSurface,
           size: 24,
         ),
         onPressed: () => Navigator.of(context).pop(),
@@ -29,12 +31,12 @@ class DetailAppBar extends StatelessWidget implements PreferredSizeWidget {
           Container(
             padding: const EdgeInsets.all(6),
             decoration: BoxDecoration(
-              color: AppTheme.primary.withValues(alpha: 0.12),
+              color: colors.primary.withValues(alpha: 0.14),
               borderRadius: BorderRadius.circular(8),
             ),
-            child: const Icon(
+            child: Icon(
               Icons.terrain_rounded,
-              color: AppTheme.primary,
+              color: colors.primary,
               size: 18,
             ),
           ),
@@ -44,8 +46,8 @@ class DetailAppBar extends StatelessWidget implements PreferredSizeWidget {
               title,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: const TextStyle(
-                color: AppTheme.onSurface,
+              style: TextStyle(
+                color: colors.onSurface,
                 fontSize: 18,
                 fontWeight: FontWeight.w700,
                 letterSpacing: -0.3,

@@ -336,15 +336,17 @@ class HomeScreenState extends State<HomeScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.appColors;
+
     return Scaffold(
-      backgroundColor: AppTheme.surface,
+      backgroundColor: colors.surface,
       appBar: const HomeAppBar(),
       body: SafeArea(
         top: false,
         bottom: false,
         child: RefreshIndicator(
           onRefresh: _onRefresh,
-          color: AppTheme.primary,
+          color: colors.primary,
           child: CustomScrollView(
             controller: _scrollController,
             physics: const AlwaysScrollableScrollPhysics(),
@@ -354,7 +356,7 @@ class HomeScreenState extends State<HomeScreen> {
                 delegate: _HomeStickyHeaderDelegate(
                   height: _hasError ? 134.0 : 164.0,
                   child: Container(
-                    color: AppTheme.surface,
+                    color: colors.surface,
                     padding: const EdgeInsets.fromLTRB(16.0, 6.0, 16.0, 0),
                     child: SingleChildScrollView(
                       physics: const NeverScrollableScrollPhysics(),
@@ -450,12 +452,12 @@ class HomeScreenState extends State<HomeScreen> {
                 )
               else ...[
                 if (isLoading)
-                  const SliverToBoxAdapter(
+                  SliverToBoxAdapter(
                     child: Padding(
-                      padding: EdgeInsets.all(40.0),
+                      padding: const EdgeInsets.all(40.0),
                       child: Center(
                         child: CircularProgressIndicator(
-                          color: AppTheme.primary,
+                          color: colors.primary,
                         ),
                       ),
                     ),
@@ -520,16 +522,16 @@ class HomeScreenState extends State<HomeScreen> {
                     ),
                   ),
                   if (_isLoadingMore)
-                    const SliverToBoxAdapter(
+                    SliverToBoxAdapter(
                       child: Padding(
-                        padding: EdgeInsets.symmetric(vertical: 16),
+                        padding: const EdgeInsets.symmetric(vertical: 16),
                         child: Center(
                           child: SizedBox(
                             width: 24,
                             height: 24,
                             child: CircularProgressIndicator(
                               strokeWidth: 2.5,
-                              color: AppTheme.primary,
+                              color: colors.primary,
                             ),
                           ),
                         ),

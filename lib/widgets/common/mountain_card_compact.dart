@@ -165,19 +165,20 @@ class _MountainCardCompactState extends State<MountainCardCompact> {
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.appColors;
     final mountain = widget.mountain;
 
     return Container(
       decoration: BoxDecoration(
-        color: AppTheme.surfaceContainerLowest,
+        color: colors.surfaceContainerLowest,
         borderRadius: BorderRadius.circular(18),
         border: Border.all(
-          color: AppTheme.outlineVariant.withValues(alpha: 0.4),
+          color: colors.outlineVariant.withValues(alpha: 0.45),
           width: 0.8,
         ),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withValues(alpha: 0.04),
+            color: colors.cardShadowColor,
             blurRadius: 10,
             offset: const Offset(0, 3),
           ),
@@ -256,8 +257,8 @@ class _MountainCardCompactState extends State<MountainCardCompact> {
                                     vertical: 2,
                                   ),
                                   decoration: BoxDecoration(
-                                    color: AppTheme.primary.withValues(
-                                      alpha: 0.8,
+                                    color: colors.primaryAction.withValues(
+                                      alpha: 0.85,
                                     ),
                                     borderRadius: BorderRadius.circular(999999),
                                   ),
@@ -284,19 +285,19 @@ class _MountainCardCompactState extends State<MountainCardCompact> {
                             mountain.name,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(
+                            style: TextStyle(
                               fontSize: 15.5,
                               fontWeight: FontWeight.w700,
-                              color: AppTheme.onSurface,
+                              color: colors.onSurface,
                               letterSpacing: -0.2,
                             ),
                           ),
                           const SizedBox(height: 3),
                           Row(
                             children: [
-                              const Icon(
+                              Icon(
                                 Icons.location_on_rounded,
-                                color: AppTheme.primary,
+                                color: colors.primary,
                                 size: 13,
                               ),
                               const SizedBox(width: 3),
@@ -307,9 +308,9 @@ class _MountainCardCompactState extends State<MountainCardCompact> {
                                       : mountain.province,
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
-                                  style: const TextStyle(
+                                  style: TextStyle(
                                     fontSize: 11.5,
-                                    color: AppTheme.onSurfaceVariant,
+                                    color: colors.onSurfaceVariant,
                                     fontWeight: FontWeight.w500,
                                   ),
                                 ),
@@ -325,15 +326,15 @@ class _MountainCardCompactState extends State<MountainCardCompact> {
                                   vertical: 2,
                                 ),
                                 decoration: BoxDecoration(
-                                  color: AppTheme.surfaceContainerHigh,
+                                  color: colors.surfaceContainerHigh,
                                   borderRadius: BorderRadius.circular(6),
                                 ),
                                 child: Text(
                                   '${mountain.elevation} mdpl',
-                                  style: const TextStyle(
+                                  style: TextStyle(
                                     fontSize: 10.5,
                                     fontWeight: FontWeight.w700,
-                                    color: AppTheme.primary,
+                                    color: colors.primary,
                                   ),
                                 ),
                               ),
@@ -344,10 +345,10 @@ class _MountainCardCompactState extends State<MountainCardCompact> {
                                   vertical: 2,
                                 ),
                                 decoration: BoxDecoration(
-                                  color: AppTheme.surfaceContainerLow,
+                                  color: colors.surfaceContainerLow,
                                   borderRadius: BorderRadius.circular(6),
                                   border: Border.all(
-                                    color: AppTheme.outlineVariant.withValues(
+                                    color: colors.outlineVariant.withValues(
                                       alpha: 0.5,
                                     ),
                                     width: 0.7,
@@ -355,10 +356,10 @@ class _MountainCardCompactState extends State<MountainCardCompact> {
                                 ),
                                 child: Text(
                                   '${mountain.displayRoutes.length} rute',
-                                  style: const TextStyle(
+                                  style: TextStyle(
                                     fontSize: 10.5,
                                     fontWeight: FontWeight.w600,
-                                    color: AppTheme.onSurfaceVariant,
+                                    color: colors.onSurfaceVariant,
                                   ),
                                 ),
                               ),
@@ -377,12 +378,12 @@ class _MountainCardCompactState extends State<MountainCardCompact> {
                         child: Container(
                           padding: const EdgeInsets.all(7),
                           decoration: BoxDecoration(
-                            color: AppTheme.error.withValues(alpha: 0.1),
+                            color: colors.error.withValues(alpha: 0.12),
                             shape: BoxShape.circle,
                           ),
-                          child: const Icon(
+                          child: Icon(
                             Icons.delete_outline_rounded,
-                            color: AppTheme.error,
+                            color: colors.error,
                             size: 18,
                           ),
                         ),
@@ -391,7 +392,7 @@ class _MountainCardCompactState extends State<MountainCardCompact> {
                       Container(
                         padding: const EdgeInsets.all(7),
                         decoration: BoxDecoration(
-                          color: AppTheme.primary.withValues(alpha: 0.1),
+                          color: colors.primary.withValues(alpha: 0.12),
                           shape: BoxShape.circle,
                         ),
                         child: SizedBox(
@@ -399,7 +400,7 @@ class _MountainCardCompactState extends State<MountainCardCompact> {
                           height: 16,
                           child: CircularProgressIndicator(
                             strokeWidth: 2,
-                            color: AppTheme.primary.withValues(alpha: 0.8),
+                            color: colors.primary.withValues(alpha: 0.9),
                           ),
                         ),
                       )
@@ -410,12 +411,12 @@ class _MountainCardCompactState extends State<MountainCardCompact> {
                         child: Container(
                           padding: const EdgeInsets.all(7),
                           decoration: BoxDecoration(
-                            color: AppTheme.primary.withValues(alpha: 0.1),
+                            color: colors.primary.withValues(alpha: 0.12),
                             shape: BoxShape.circle,
                           ),
                           child: Icon(
                             Icons.download_rounded,
-                            color: AppTheme.primary.withValues(alpha: 0.8),
+                            color: colors.primary.withValues(alpha: 0.9),
                             size: 16,
                           ),
                         ),
@@ -424,7 +425,7 @@ class _MountainCardCompactState extends State<MountainCardCompact> {
                       Container(
                         padding: const EdgeInsets.all(7),
                         decoration: BoxDecoration(
-                          color: AppTheme.primary.withValues(alpha: 0.8),
+                          color: colors.primaryAction.withValues(alpha: 0.85),
                           shape: BoxShape.circle,
                         ),
                         child: const Icon(
@@ -439,8 +440,8 @@ class _MountainCardCompactState extends State<MountainCardCompact> {
               if (_isDownloading)
                 LinearProgressIndicator(
                   value: _downloadProgress > 0 ? _downloadProgress : null,
-                  backgroundColor: AppTheme.surfaceContainerHigh,
-                  color: AppTheme.primary,
+                  backgroundColor: colors.surfaceContainerHigh,
+                  color: colors.primary,
                   minHeight: 3,
                 ),
             ],

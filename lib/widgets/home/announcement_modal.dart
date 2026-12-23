@@ -6,8 +6,8 @@ import 'package:mendaki/models/announcement.dart';
 Future<void> showAnnouncementModal(BuildContext context) {
   return showDialog<void>(
     context: context,
-    builder: (context) => Dialog(
-      backgroundColor: AppTheme.surface,
+    builder: (dialogContext) => Dialog(
+      backgroundColor: dialogContext.appColors.surfaceContainerLowest,
       insetPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 24),
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
       child: const _AnnouncementModalContent(),
@@ -40,6 +40,7 @@ class _AnnouncementModalContentState extends State<_AnnouncementModalContent> {
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.appColors;
     final maxHeight = MediaQuery.of(context).size.height * 0.7;
 
     return ConstrainedBox(
@@ -51,41 +52,43 @@ class _AnnouncementModalContentState extends State<_AnnouncementModalContent> {
             padding: const EdgeInsets.fromLTRB(20, 14, 12, 8),
             child: Row(
               children: [
-                const Icon(
+                Icon(
                   Icons.notifications_rounded,
-                  color: AppTheme.primary,
+                  color: colors.primary,
                   size: 22,
                 ),
                 const SizedBox(width: 10),
-                const Expanded(
+                Expanded(
                   child: Text(
                     'Pengumuman',
                     style: TextStyle(
                       fontFamily: 'Plus Jakarta Sans',
                       fontSize: 18,
                       fontWeight: FontWeight.w700,
-                      color: AppTheme.onSurface,
+                      color: colors.onSurface,
                     ),
                   ),
                 ),
                 IconButton(
-                  icon: const Icon(
+                  icon: Icon(
                     Icons.close_rounded,
-                    color: AppTheme.outline,
+                    color: colors.outline,
                   ),
                   onPressed: () => Navigator.of(context).pop(),
                 ),
               ],
             ),
           ),
-          const Divider(height: 1),
+          Divider(height: 1, color: colors.outlineVariant.withValues(alpha: 0.45)),
           FutureBuilder<List<Announcement>>(
             future: _announcementsFuture,
             builder: (context, snapshot) {
               if (snapshot.connectionState == ConnectionState.waiting) {
-                return const Padding(
-                  padding: EdgeInsets.symmetric(vertical: 48),
-                  child: Center(child: CircularProgressIndicator()),
+                return Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 48),
+                  child: Center(
+                    child: CircularProgressIndicator(color: colors.primary),
+                  ),
                 );
               }
 
@@ -95,18 +98,18 @@ class _AnnouncementModalContentState extends State<_AnnouncementModalContent> {
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      const Icon(
+                      Icon(
                         Icons.cloud_off_rounded,
                         size: 40,
-                        color: AppTheme.outline,
+                        color: colors.outline,
                       ),
                       const SizedBox(height: 12),
-                      const Text(
+                      Text(
                         'Gagal memuat pengumuman.',
                         style: TextStyle(
                           fontSize: 14,
                           fontWeight: FontWeight.w600,
-                          color: AppTheme.onSurface,
+                          color: colors.onSurface,
                         ),
                       ),
                       const SizedBox(height: 12),
@@ -122,20 +125,20 @@ class _AnnouncementModalContentState extends State<_AnnouncementModalContent> {
 
               final announcements = snapshot.data ?? [];
               if (announcements.isEmpty) {
-                return const Padding(
-                  padding: EdgeInsets.all(32),
+                return Padding(
+                  padding: const EdgeInsets.all(32),
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       Icon(
                         Icons.notifications_none_rounded,
                         size: 40,
-                        color: AppTheme.outline,
+                        color: colors.outline,
                       ),
-                      SizedBox(height: 10),
+                      const SizedBox(height: 10),
                       Text(
                         'Belum ada pengumuman.',
-                        style: TextStyle(fontSize: 14, color: AppTheme.outline),
+                        style: TextStyle(fontSize: 14, color: colors.outline),
                       ),
                     ],
                   ),
@@ -152,18 +155,18 @@ class _AnnouncementModalContentState extends State<_AnnouncementModalContent> {
                   return Container(
                     padding: const EdgeInsets.all(14),
                     decoration: BoxDecoration(
-                      color: AppTheme.surfaceContainerLow,
+                      color: colors.surfaceContainerLow,
                       borderRadius: BorderRadius.circular(12),
                       border: Border.all(
-                        color: AppTheme.outline.withValues(alpha: 0.15),
+                        color: colors.outline.withValues(alpha: 0.15),
                       ),
                     ),
                     child: _RichAnnouncementText(
                       item.message,
-                      baseStyle: const TextStyle(
+                      baseStyle: TextStyle(
                         fontSize: 14,
                         height: 1.45,
-                        color: AppTheme.onSurface,
+                        color: colors.onSurface,
                       ),
                     ),
                   );

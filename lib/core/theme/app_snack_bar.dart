@@ -160,20 +160,21 @@ class _LiquidGlassCapsuleToastState extends State<_LiquidGlassCapsuleToast>
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.appColors;
     Color tintColor;
     IconData icon;
 
     switch (widget.type) {
       case AppSnackBarType.success:
-        tintColor = const Color(0xFF0F5238); // AppTheme.primary
+        tintColor = colors.primary;
         icon = Icons.check_circle_rounded;
         break;
       case AppSnackBarType.error:
-        tintColor = const Color(0xFFBA1A1A); // AppTheme.error
+        tintColor = colors.error;
         icon = Icons.error_rounded;
         break;
       case AppSnackBarType.info:
-        tintColor = const Color(0xFF2D6A4F); // AppTheme.primaryContainer
+        tintColor = colors.isDark ? colors.primary : AppTheme.primaryContainer;
         icon = Icons.info_rounded;
         break;
     }
@@ -204,12 +205,16 @@ class _LiquidGlassCapsuleToastState extends State<_LiquidGlassCapsuleToast>
                       borderRadius: BorderRadius.circular(24),
                       boxShadow: [
                         BoxShadow(
-                          color: Colors.black.withValues(alpha: 0.08),
+                          color: Colors.black.withValues(
+                            alpha: colors.isDark ? 0.30 : 0.08,
+                          ),
                           blurRadius: 24,
                           offset: const Offset(0, 8),
                         ),
                         BoxShadow(
-                          color: Colors.black.withValues(alpha: 0.04),
+                          color: Colors.black.withValues(
+                            alpha: colors.isDark ? 0.18 : 0.04,
+                          ),
                           blurRadius: 10,
                           offset: const Offset(0, 2),
                         ),
@@ -233,16 +238,14 @@ class _LiquidGlassCapsuleToastState extends State<_LiquidGlassCapsuleToast>
                             gradient: LinearGradient(
                               begin: Alignment.topLeft,
                               end: Alignment.bottomRight,
-                              colors: [
-                                Colors.white.withValues(alpha: 0.90),
-                                Colors.white.withValues(alpha: 0.70),
-                                Colors.white.withValues(alpha: 0.82),
-                              ],
+                              colors: colors.glassGradientColors,
                               stops: const [0.0, 0.5, 1.0],
                             ),
                             borderRadius: BorderRadius.circular(24),
                             border: Border.all(
-                              color: tintColor.withValues(alpha: 0.25),
+                              color: tintColor.withValues(
+                                alpha: colors.isDark ? 0.35 : 0.25,
+                              ),
                               width: 1.2,
                             ),
                           ),
@@ -252,7 +255,7 @@ class _LiquidGlassCapsuleToastState extends State<_LiquidGlassCapsuleToast>
                                 width: 32,
                                 height: 32,
                                 decoration: BoxDecoration(
-                                  color: tintColor.withValues(alpha: 0.12),
+                                  color: tintColor.withValues(alpha: 0.14),
                                   shape: BoxShape.circle,
                                 ),
                                 child: Icon(icon, color: tintColor, size: 18),
@@ -261,10 +264,10 @@ class _LiquidGlassCapsuleToastState extends State<_LiquidGlassCapsuleToast>
                               Expanded(
                                 child: Text(
                                   widget.message,
-                                  style: const TextStyle(
+                                  style: TextStyle(
                                     fontSize: 13,
                                     fontWeight: FontWeight.w600,
-                                    color: AppTheme.onSurface,
+                                    color: colors.onSurface,
                                     letterSpacing: -0.2,
                                   ),
                                 ),

@@ -215,10 +215,11 @@ class _DetailScreenState extends State<DetailScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.appColors;
     final routes = _mountain.routes;
 
     return Scaffold(
-      backgroundColor: AppTheme.surface,
+      backgroundColor: colors.surface,
       extendBody: true,
       body: SingleChildScrollView(
         child: Column(
@@ -245,22 +246,22 @@ class _DetailScreenState extends State<DetailScreen> {
               Container(
                 padding: const EdgeInsets.symmetric(vertical: 32),
                 alignment: Alignment.center,
-                child: const Column(
+                child: Column(
                   children: [
                     SizedBox(
                       width: 24,
                       height: 24,
                       child: CircularProgressIndicator(
                         strokeWidth: 2.5,
-                        color: AppTheme.primary,
+                        color: colors.primary,
                       ),
                     ),
-                    SizedBox(height: 10),
+                    const SizedBox(height: 10),
                     Text(
                       'Memuat detail jalur pendakian...',
                       style: TextStyle(
                         fontSize: 12,
-                        color: AppTheme.onSurfaceVariant,
+                        color: colors.onSurfaceVariant,
                       ),
                     ),
                   ],

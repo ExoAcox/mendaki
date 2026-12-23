@@ -9,14 +9,16 @@ class RouteItem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.appColors;
+
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
       decoration: BoxDecoration(
-        color: AppTheme.surfaceContainerLow,
+        color: colors.surfaceContainerLow,
         borderRadius: BorderRadius.circular(10),
         border: Border.all(
-          color: AppTheme.outlineVariant.withValues(alpha: 0.3),
+          color: colors.outlineVariant.withValues(alpha: 0.35),
         ),
       ),
       child: Row(
@@ -24,27 +26,27 @@ class RouteItem extends StatelessWidget {
         children: [
           Row(
             children: [
-              const Icon(
+              Icon(
                 Icons.hiking_rounded,
                 size: 15,
-                color: AppTheme.primary,
+                color: colors.primary,
               ),
               const SizedBox(width: 8),
               Text(
                 track.name,
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 13,
                   fontWeight: FontWeight.w600,
-                  color: AppTheme.onSurface,
+                  color: colors.onSurface,
                 ),
               ),
               if (track.city != null && track.city!.isNotEmpty) ...[
                 const SizedBox(width: 4),
                 Text(
                   '(${track.city})',
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 11,
-                    color: AppTheme.onSurfaceVariant,
+                    color: colors.onSurfaceVariant,
                   ),
                 ),
               ],
@@ -58,9 +60,9 @@ class RouteItem extends StatelessWidget {
             children: [
               Text(
                 '${track.distanceKm.toInt()} km • Start ${track.startElevation} mdpl',
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 11,
-                  color: AppTheme.onSurfaceVariant,
+                  color: colors.onSurfaceVariant,
                   fontWeight: FontWeight.w500,
                 ),
               ),

@@ -20,6 +20,8 @@ class FeedbackPrompt extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.appColors;
+
     return Container(
       width: double.infinity,
       margin: margin ?? const EdgeInsets.only(top: 8.0),
@@ -27,7 +29,7 @@ class FeedbackPrompt extends StatelessWidget {
       decoration: BoxDecoration(
         border: Border(
           top: BorderSide(
-            color: AppTheme.outlineVariant.withValues(alpha: 0.5),
+            color: colors.outlineVariant.withValues(alpha: 0.5),
             width: 1.0,
           ),
         ),
@@ -40,7 +42,7 @@ class FeedbackPrompt extends StatelessWidget {
             title,
             style: TextStyle(
               fontSize: 13,
-              color: AppTheme.onSurfaceVariant.withValues(alpha: 0.8),
+              color: colors.onSurfaceVariant.withValues(alpha: 0.8),
             ),
           ),
           const SizedBox(height: 10),
@@ -48,9 +50,9 @@ class FeedbackPrompt extends StatelessWidget {
             onPressed: () =>
                 FeedbackModal.show(context, initialType: initialType),
             style: OutlinedButton.styleFrom(
-              foregroundColor: AppTheme.primary,
+              foregroundColor: colors.primary,
               side: BorderSide(
-                color: AppTheme.primary.withValues(alpha: 0.7),
+                color: colors.primary.withValues(alpha: 0.7),
                 width: 1.2,
               ),
               padding: const EdgeInsets.symmetric(horizontal: 14),

@@ -17,6 +17,8 @@ class TelemetryItem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.appColors;
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -24,9 +26,9 @@ class TelemetryItem extends StatelessWidget {
           label,
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
-          style: const TextStyle(
+          style: TextStyle(
             fontSize: 10,
-            color: AppTheme.outline,
+            color: colors.outline,
             fontWeight: FontWeight.w500,
           ),
         ),
@@ -42,7 +44,7 @@ class TelemetryItem extends StatelessWidget {
               style: TextStyle(
                 fontSize: 12,
                 fontWeight: FontWeight.w700,
-                color: color ?? AppTheme.onSurface,
+                color: color ?? colors.onSurface,
               ),
             ),
             if (trailing != null) ...[

@@ -9,6 +9,8 @@ class DetailQuickStats extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.appColors;
+
     // Calculate average distance
     double avgDist = 0;
     if (mountain.routes.isNotEmpty) {
@@ -39,11 +41,17 @@ class DetailQuickStats extends StatelessWidget {
       margin: const EdgeInsets.symmetric(horizontal: 16),
       padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 10),
       decoration: BoxDecoration(
-        color: AppTheme.surfaceContainerLowest,
+        color: colors.surfaceContainerLowest,
         borderRadius: BorderRadius.circular(16),
+        border: colors.isDark
+            ? Border.all(
+                color: colors.outlineVariant.withValues(alpha: 0.6),
+                width: 0.8,
+              )
+            : null,
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withValues(alpha: 0.08),
+            color: colors.cardShadowColor,
             blurRadius: 16,
             offset: const Offset(0, 4),
           ),
@@ -53,31 +61,35 @@ class DetailQuickStats extends StatelessWidget {
         mainAxisAlignment: MainAxisAlignment.spaceAround,
         children: [
           _buildStatItem(
+            colors,
             label: 'Jarak Rata-rata',
             value: avgDist > 0 ? avgDist.toStringAsFixed(1) : '-',
             unit: 'km',
-            valueColor: AppTheme.primary,
+            valueColor: colors.primary,
           ),
-          _buildDivider(),
+          _buildDivider(colors),
           _buildStatItem(
+            colors,
             label: 'Elevasi Gain',
             value: avgElevGain > 0 ? '+$avgElevGain' : '-',
             unit: 'meter',
-            valueColor: AppTheme.primary,
+            valueColor: colors.primary,
           ),
-          _buildDivider(),
+          _buildDivider(colors),
           _buildStatItem(
+            colors,
             label: 'Estimasi Waktu',
             value: mountain.estimatedTime.replaceFirst(" Jam", ""),
             unit: 'jam',
-            valueColor: AppTheme.primary,
+            valueColor: colors.primary,
           ),
         ],
       ),
     );
   }
 
-  Widget _buildStatItem({
+  Widget _buildStatItem(
+    AppPalette colors, {
     required String label,
     required String value,
     required String unit,
@@ -89,10 +101,10 @@ class DetailQuickStats extends StatelessWidget {
         children: [
           Text(
             label,
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 10,
               fontWeight: FontWeight.w600,
-              color: AppTheme.onSurfaceVariant,
+              color: colors.onSurfaceVariant,
             ),
           ),
           const SizedBox(height: 3),
@@ -107,9 +119,9 @@ class DetailQuickStats extends StatelessWidget {
           ),
           Text(
             unit,
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 10,
-              color: AppTheme.onSurfaceVariant,
+              color: colors.onSurfaceVariant,
             ),
           ),
         ],
@@ -117,11 +129,11 @@ class DetailQuickStats extends StatelessWidget {
     );
   }
 
-  Widget _buildDivider() {
+  Widget _buildDivider(AppPalette colors) {
     return Container(
       width: 1,
       height: 32,
-      color: AppTheme.outlineVariant.withValues(alpha: 0.35),
+      color: colors.outlineVariant.withValues(alpha: 0.45),
     );
   }
 }

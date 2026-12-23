@@ -20,6 +20,7 @@ class HomeErrorView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.appColors;
     final title = isOffline ? 'Tidak Ada Sinyal' : 'Gagal Memuat Data';
 
     final message =
@@ -41,14 +42,14 @@ class HomeErrorView extends StatelessWidget {
               width: 88,
               height: 88,
               decoration: BoxDecoration(
-                color: AppTheme.primary.withValues(alpha: 0.12),
+                color: colors.primary.withValues(alpha: 0.14),
                 shape: BoxShape.circle,
                 border: Border.all(
-                  color: AppTheme.primary.withValues(alpha: 0.25),
+                  color: colors.primary.withValues(alpha: 0.28),
                   width: 1.5,
                 ),
               ),
-              child: Icon(icon, size: 44, color: AppTheme.primary),
+              child: Icon(icon, size: 44, color: colors.primary),
             ),
             const SizedBox(height: 20),
 
@@ -56,11 +57,11 @@ class HomeErrorView extends StatelessWidget {
             Text(
               title,
               textAlign: TextAlign.center,
-              style: const TextStyle(
+              style: TextStyle(
                 fontFamily: 'Plus Jakarta Sans',
                 fontSize: 20,
                 fontWeight: FontWeight.w800,
-                color: AppTheme.onSurface,
+                color: colors.onSurface,
                 letterSpacing: -0.3,
               ),
             ),
@@ -72,10 +73,10 @@ class HomeErrorView extends StatelessWidget {
               child: Text(
                 message,
                 textAlign: TextAlign.center,
-                style: const TextStyle(
+                style: TextStyle(
                   fontFamily: 'Plus Jakarta Sans',
                   fontSize: 13,
-                  color: AppTheme.outline,
+                  color: colors.outline,
                   height: 1.5,
                 ),
               ),

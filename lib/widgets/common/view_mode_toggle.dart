@@ -15,14 +15,16 @@ class ViewModeToggle extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.appColors;
+
     return Container(
       height: 34,
       padding: const EdgeInsets.all(3),
       decoration: BoxDecoration(
-        color: AppTheme.surfaceContainerHigh,
+        color: colors.surfaceContainerHigh,
         borderRadius: BorderRadius.circular(20),
         border: Border.all(
-          color: AppTheme.outlineVariant.withValues(alpha: 0.5),
+          color: colors.outlineVariant.withValues(alpha: 0.5),
           width: 0.8,
         ),
       ),
@@ -30,11 +32,13 @@ class ViewModeToggle extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           _buildToggleItem(
+            context,
             label: 'Detail',
             icon: Icons.web,
             mode: ViewPreferenceService.viewModeDetail,
           ),
           _buildToggleItem(
+            context,
             label: 'Simple',
             icon: Icons.format_list_bulleted,
             mode: ViewPreferenceService.viewModeCompact,
@@ -44,11 +48,13 @@ class ViewModeToggle extends StatelessWidget {
     );
   }
 
-  Widget _buildToggleItem({
+  Widget _buildToggleItem(
+    BuildContext context, {
     required String label,
     required IconData icon,
     required String mode,
   }) {
+    final colors = context.appColors;
     final isSelected = currentMode == mode;
 
     return GestureDetector(
@@ -66,12 +72,16 @@ class ViewModeToggle extends StatelessWidget {
         height: 28,
         alignment: Alignment.center,
         decoration: BoxDecoration(
-          color: isSelected ? Colors.white : Colors.transparent,
+          color: isSelected
+              ? (colors.isDark ? colors.surfaceContainerLowest : Colors.white)
+              : Colors.transparent,
           borderRadius: BorderRadius.circular(14),
           boxShadow: isSelected
               ? [
                   BoxShadow(
-                    color: Colors.black.withValues(alpha: 0.08),
+                    color: Colors.black.withValues(
+                      alpha: colors.isDark ? 0.3 : 0.08,
+                    ),
                     blurRadius: 4,
                     offset: const Offset(0, 1),
                   ),
@@ -82,8 +92,8 @@ class ViewModeToggle extends StatelessWidget {
           icon,
           size: 16,
           color: isSelected
-              ? AppTheme.primary
-              : AppTheme.onSurfaceVariant.withValues(alpha: 0.6),
+              ? colors.primary
+              : colors.onSurfaceVariant.withValues(alpha: 0.6),
         ),
       ),
     );

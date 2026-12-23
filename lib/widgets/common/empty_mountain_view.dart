@@ -17,6 +17,8 @@ class EmptyMountainView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.appColors;
+
     return Center(
       child: Padding(
         padding: const EdgeInsets.fromLTRB(16, 48, 16, 12),
@@ -25,15 +27,15 @@ class EmptyMountainView extends StatelessWidget {
             Icon(
               icon ?? Icons.terrain_rounded,
               size: 56,
-              color: AppTheme.outline.withValues(alpha: 0.4),
+              color: colors.outline.withValues(alpha: 0.4),
             ),
             const SizedBox(height: 12),
             Text(
               title ?? 'Tidak ada data gunung',
               textAlign: TextAlign.center,
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 15,
-                color: AppTheme.onSurfaceVariant,
+                color: colors.onSurfaceVariant,
                 fontWeight: FontWeight.w600,
               ),
             ),
@@ -41,7 +43,7 @@ class EmptyMountainView extends StatelessWidget {
             Text(
               message ?? 'Tarik ke bawah untuk memuat ulang data.',
               textAlign: TextAlign.center,
-              style: const TextStyle(fontSize: 12, color: AppTheme.outline),
+              style: TextStyle(fontSize: 12, color: colors.outline),
             ),
             if (action != null) ...[const SizedBox(height: 16), action!],
           ],

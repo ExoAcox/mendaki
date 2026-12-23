@@ -1367,6 +1367,9 @@ class CompassNeedle extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final cardinalColor = isDark ? Colors.white : const Color(0xFF616161);
+
     return Transform.rotate(
       angle: rotationDegrees * (math.pi / 180.0),
       child: SizedBox(
@@ -1376,33 +1379,35 @@ class CompassNeedle extends StatelessWidget {
           alignment: Alignment.center,
           children: [
             // North (N) - Merah
-            const Positioned(
+            Positioned(
               top: 0,
               child: Text(
                 'N',
                 style: TextStyle(
                   fontSize: 6.5,
                   fontWeight: FontWeight.w900,
-                  color: Color(0xFFBA1A1A),
+                  color: isDark
+                      ? const Color(0xFFFF5252)
+                      : const Color(0xFFBA1A1A),
                   height: 1.0,
                 ),
               ),
             ),
             // South (S)
-            const Positioned(
+            Positioned(
               bottom: 0,
               child: Text(
                 'S',
                 style: TextStyle(
                   fontSize: 6.5,
                   fontWeight: FontWeight.w800,
-                  color: Color(0xFF616161),
+                  color: cardinalColor,
                   height: 1.0,
                 ),
               ),
             ),
             // West (W) - di-rotate menghadap keluar
-            const Positioned(
+            Positioned(
               left: 0.5,
               child: RotatedBox(
                 quarterTurns: 3,
@@ -1411,14 +1416,14 @@ class CompassNeedle extends StatelessWidget {
                   style: TextStyle(
                     fontSize: 6.5,
                     fontWeight: FontWeight.w800,
-                    color: Color(0xFF616161),
+                    color: cardinalColor,
                     height: 1.0,
                   ),
                 ),
               ),
             ),
             // East (E) - di-rotate menghadap keluar
-            const Positioned(
+            Positioned(
               right: 0.5,
               child: RotatedBox(
                 quarterTurns: 1,
@@ -1427,7 +1432,7 @@ class CompassNeedle extends StatelessWidget {
                   style: TextStyle(
                     fontSize: 6.5,
                     fontWeight: FontWeight.w800,
-                    color: Color(0xFF616161),
+                    color: cardinalColor,
                     height: 1.0,
                   ),
                 ),
