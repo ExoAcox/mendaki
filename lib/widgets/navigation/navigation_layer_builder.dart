@@ -37,7 +37,7 @@ class NavigationLayerBuilder {
       // Foreground trace path warna secondary (tanpa border)
       Polyline(
         points: List<LatLng>.from(breadcrumbPath),
-        strokeWidth: 4.0,
+        strokeWidth: 3.0,
         color: const Color(0xFFA33D23),
       ),
     ];

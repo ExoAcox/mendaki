@@ -1,5 +1,3 @@
-import 'dart:ui';
-
 import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:mendaki/core/config/app_config.dart';
@@ -105,27 +103,26 @@ class MoreScreen extends StatelessWidget {
       ),
       child: ClipRRect(
         borderRadius: radius,
-        child: BackdropFilter(
-          filter: ImageFilter.blur(sigmaX: 20, sigmaY: 20),
-          child: Container(
-            decoration: BoxDecoration(
-              gradient: LinearGradient(
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-                colors: colors.glassGradientColors,
-                stops: const [0.0, 0.5, 1.0],
-              ),
-              borderRadius: radius,
-              border: Border.all(
-                color: colors.isDark
-                    ? colors.glassBorderColor
-                    : Colors.white.withValues(alpha: 0.8),
-                width: 1.2,
-              ),
+        child: Container(
+          decoration: BoxDecoration(
+            gradient: LinearGradient(
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+              colors: colors.glassGradientColors
+                  .map((c) => Color.alphaBlend(c, colors.surface))
+                  .toList(),
+              stops: const [0.0, 0.5, 1.0],
             ),
-            padding: padding,
-            child: child,
+            borderRadius: radius,
+            border: Border.all(
+              color: colors.isDark
+                  ? colors.glassBorderColor
+                  : Colors.white.withValues(alpha: 0.8),
+              width: 1.2,
+            ),
           ),
+          padding: padding,
+          child: child,
         ),
       ),
     );

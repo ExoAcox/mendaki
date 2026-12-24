@@ -1,4 +1,5 @@
 import 'dart:ui';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:mendaki/core/theme/app_theme.dart';
 import 'package:mendaki/widgets/navigation/navigation_floating_button.dart';
@@ -9,16 +10,33 @@ import 'package:mendaki/widgets/map/map_marker.dart';
 /// 2. Ketinggian saat ini (Altitude mdpl)
 /// 3. Jarak yang dilalui (Distance walked) dengan ikon kaki
 class NavigationMetricsChip extends StatelessWidget {
-  final Duration elapsedDuration;
+  final Duration? elapsedDuration;
+  final ValueListenable<Duration>? elapsedDurationListenable;
   final double? altitude;
   final double distanceKm;
 
   const NavigationMetricsChip({
     super.key,
-    required this.elapsedDuration,
+    this.elapsedDuration,
+    this.elapsedDurationListenable,
     this.altitude,
     this.distanceKm = 0.0,
-  });
+  }) : assert(
+         elapsedDuration != null || elapsedDurationListenable != null,
+         'Either elapsedDuration or elapsedDurationListenable must be provided',
+       );
+
+  Widget _buildDurationText(Duration duration, AppPalette colors) {
+    return Text(
+      _formatDuration(duration),
+      overflow: TextOverflow.ellipsis,
+      style: TextStyle(
+        fontSize: 12.5,
+        fontWeight: FontWeight.bold,
+        color: colors.onSurface,
+      ),
+    );
+  }
 
   String _formatDuration(Duration duration) {
     String twoDigits(int n) => n.toString().padLeft(2, '0');
@@ -92,15 +110,14 @@ class NavigationMetricsChip extends StatelessWidget {
                       ),
                       const SizedBox(width: 5),
                       Flexible(
-                        child: Text(
-                          _formatDuration(elapsedDuration),
-                          overflow: TextOverflow.ellipsis,
-                          style: TextStyle(
-                            fontSize: 12.5,
-                            fontWeight: FontWeight.bold,
-                            color: colors.onSurface,
-                          ),
-                        ),
+                        child: elapsedDurationListenable != null
+                            ? ValueListenableBuilder<Duration>(
+                                valueListenable: elapsedDurationListenable!,
+                                builder: (context, duration, _) {
+                                  return _buildDurationText(duration, colors);
+                                },
+                              )
+                            : _buildDurationText(elapsedDuration!, colors),
                       ),
                     ],
                   ),

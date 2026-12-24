@@ -3,7 +3,7 @@ import 'package:flutter_map/flutter_map.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:mendaki/core/services/offline_map_service.dart';
 
-class NavigationMapViewport extends StatelessWidget {
+class NavigationMapViewport extends StatefulWidget {
   final MapController mapController;
   final LatLng initialCenter;
   final double initialZoom;
@@ -29,15 +29,37 @@ class NavigationMapViewport extends StatelessWidget {
     this.onPositionChanged,
   });
 
+  @override
+  State<NavigationMapViewport> createState() => _NavigationMapViewportState();
+}
+
+class _NavigationMapViewportState extends State<NavigationMapViewport> {
+  late LatLngBounds _cachedBounds;
+
+  @override
+  void initState() {
+    super.initState();
+    _cachedBounds = _calculateBounds();
+  }
+
+  @override
+  void didUpdateWidget(covariant NavigationMapViewport oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.initialCenter != widget.initialCenter ||
+        !identical(oldWidget.polylines, widget.polylines)) {
+      _cachedBounds = _calculateBounds();
+    }
+  }
+
   LatLngBounds _calculateBounds() {
     // 15 km buffer ≈ 0.135 derajat
     const buffer = 0.135;
-    double minLat = initialCenter.latitude;
-    double maxLat = initialCenter.latitude;
-    double minLng = initialCenter.longitude;
-    double maxLng = initialCenter.longitude;
+    double minLat = widget.initialCenter.latitude;
+    double maxLat = widget.initialCenter.latitude;
+    double minLng = widget.initialCenter.longitude;
+    double maxLng = widget.initialCenter.longitude;
 
-    for (final poly in polylines) {
+    for (final poly in widget.polylines) {
       for (final pt in poly.points) {
         if (pt.latitude < minLat) minLat = pt.latitude;
         if (pt.latitude > maxLat) maxLat = pt.latitude;
@@ -55,18 +77,18 @@ class NavigationMapViewport extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return FlutterMap(
-      mapController: mapController,
+      mapController: widget.mapController,
       options: MapOptions(
-        initialCenter: initialCenter,
-        initialZoom: initialZoom,
-        initialRotation: initialRotation,
+        initialCenter: widget.initialCenter,
+        initialZoom: widget.initialZoom,
+        initialRotation: widget.initialRotation,
         minZoom: 12,
         maxZoom: 16,
         cameraConstraint: CameraConstraint.containCenter(
-          bounds: _calculateBounds(),
+          bounds: _cachedBounds,
         ),
-        onTap: onTap,
-        onPositionChanged: onPositionChanged,
+        onTap: widget.onTap,
+        onPositionChanged: widget.onPositionChanged,
         interactionOptions: const InteractionOptions(
           flags: InteractiveFlag.all,
         ),
@@ -76,10 +98,10 @@ class NavigationMapViewport extends StatelessWidget {
         TileLayer(
           urlTemplate: 'https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png',
           subdomains: const ['a', 'b', 'c'],
-          tileProvider: offlineBasePath != null
+          tileProvider: widget.offlineBasePath != null
               ? OfflineFirstTileProvider(
-                  mountainId: mountainId,
-                  offlineBasePath: offlineBasePath!,
+                  mountainId: widget.mountainId,
+                  offlineBasePath: widget.offlineBasePath!,
                   enableNetworkFallback: false,
                 )
               : null,
@@ -93,10 +115,10 @@ class NavigationMapViewport extends StatelessWidget {
         TileLayer(
           urlTemplate: 'https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png',
           subdomains: const ['a', 'b', 'c'],
-          tileProvider: offlineBasePath != null
+          tileProvider: widget.offlineBasePath != null
               ? OfflineFirstTileProvider(
-                  mountainId: mountainId,
-                  offlineBasePath: offlineBasePath!,
+                  mountainId: widget.mountainId,
+                  offlineBasePath: widget.offlineBasePath!,
                   enableNetworkFallback: false,
                 )
               : null,
@@ -106,8 +128,8 @@ class NavigationMapViewport extends StatelessWidget {
           minNativeZoom: 16,
           maxNativeZoom: 16,
         ),
-        if (polylines.isNotEmpty) PolylineLayer(polylines: polylines),
-        if (markers.isNotEmpty) MarkerLayer(rotate: true, markers: markers),
+        if (widget.polylines.isNotEmpty) PolylineLayer(polylines: widget.polylines),
+        if (widget.markers.isNotEmpty) MarkerLayer(rotate: true, markers: widget.markers),
       ],
     );
   }

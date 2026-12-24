@@ -45,6 +45,10 @@
 	<string>Mendaki memerlukan akses lokasi untuk menampilkan posisi Anda di peta navigasi pendakian.</string>
 	<key>NSLocationAlwaysAndWhenInUseUsageDescription</key>
 	<string>Mendaki memerlukan akses lokasi untuk membantu memantau posisi Anda di jalur pendakian.</string>
+	<key>UIBackgroundModes</key>
+	<array>
+		<string>location</string>
+	</array>
 	<key>LSApplicationQueriesSchemes</key>
 	<array>
 		<string>https</string>

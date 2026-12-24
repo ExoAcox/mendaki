@@ -44,6 +44,7 @@ void main() {
 
   tearDown(() async {
     await NavigationSessionService.clearActiveSession();
+    NavigationSessionService.forceAsyncIoForTesting = null;
     NavigationSessionService.customSessionDirectoryPath = null;
     try {
       tempDir.deleteSync(recursive: true);
@@ -82,6 +83,47 @@ void main() {
       // Clear session
       await NavigationSessionService.clearActiveSession();
       expect(await NavigationSessionService.getActiveSession(), isNull);
+    });
+
+    test('async atomic save/read/clear leaves no .tmp file and is race-safe', () async {
+      NavigationSessionService.forceAsyncIoForTesting = true;
+      final startTime = DateTime.now().subtract(const Duration(minutes: 10));
+      final path = [
+        const LatLng(-7.4542, 110.4397),
+        const LatLng(-7.4535, 110.4401),
+      ];
+      final sessionData = ActiveNavigationSession(
+        mountain: testMountain,
+        selectedRoute: testRoute,
+        startTime: startTime,
+        traveledPath: path,
+      );
+
+      // 1. Async save -> read -> clear
+      await NavigationSessionService.saveActiveSession(sessionData);
+
+      final filePath = await NavigationSessionService.getSessionFilePath();
+      expect(await File(filePath).exists(), isTrue);
+      expect(await File('$filePath.tmp').exists(), isFalse);
+
+      final loaded = await NavigationSessionService.getActiveSession();
+      expect(loaded, isNotNull);
+      expect(loaded!.mountain.id, equals('merbabu'));
+      expect(loaded.traveledPath, hasLength(2));
+
+      await NavigationSessionService.clearActiveSession();
+      expect(await NavigationSessionService.getActiveSession(), isNull);
+      expect(await File('$filePath.tmp').exists(), isFalse);
+
+      // 2. Race-safety: unawaited save immediately followed by clear
+      final unawaitedSave = NavigationSessionService.saveActiveSession(
+        sessionData,
+      );
+      await NavigationSessionService.clearActiveSession();
+      await unawaitedSave;
+
+      expect(await NavigationSessionService.getActiveSession(), isNull);
+      expect(await File('$filePath.tmp').exists(), isFalse);
     });
   });
 

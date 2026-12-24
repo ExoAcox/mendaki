@@ -1,14 +1,17 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:mendaki/widgets/map/map_attribution_badge.dart';
 import 'package:mendaki/widgets/navigation/navigation_far_notice.dart';
 import 'package:mendaki/widgets/navigation/navigation_finish_button.dart';
 import 'package:mendaki/widgets/navigation/navigation_floating_controls.dart';
+import 'package:mendaki/widgets/navigation/navigation_gps_notice.dart';
 
 /// Kumpulan layer widget overlay kontrol, tombol, status, dan metrik di atas peta navigasi
 class NavigationOverlayControls extends StatelessWidget {
   final bool isFarFromMountain;
   final double? distanceToMountainKm;
-  final Duration elapsedDuration;
+  final Duration? elapsedDuration;
+  final ValueListenable<Duration>? elapsedDurationListenable;
   final double? currentAltitude;
   final double distanceTraveledKm;
   final double currentRotation;
@@ -17,12 +20,15 @@ class NavigationOverlayControls extends StatelessWidget {
   final VoidCallback onCompassTap;
   final VoidCallback onFindMeTap;
   final VoidCallback? onToggleLabelsTap;
+  final NavigationGpsIssue? gpsIssue;
+  final VoidCallback? onGpsIssueActionTap;
 
   const NavigationOverlayControls({
     super.key,
     required this.isFarFromMountain,
     this.distanceToMountainKm,
-    required this.elapsedDuration,
+    this.elapsedDuration,
+    this.elapsedDurationListenable,
     this.currentAltitude,
     required this.distanceTraveledKm,
     required this.currentRotation,
@@ -31,37 +37,53 @@ class NavigationOverlayControls extends StatelessWidget {
     required this.onCompassTap,
     required this.onFindMeTap,
     this.onToggleLabelsTap,
-  });
+    this.gpsIssue,
+    this.onGpsIssueActionTap,
+  }) : assert(
+         elapsedDuration != null || elapsedDurationListenable != null,
+         'Either elapsedDuration or elapsedDurationListenable must be provided',
+       );
 
   @override
   Widget build(BuildContext context) {
     final mediaQuery = MediaQuery.of(context);
     final topPadding = mediaQuery.padding.top;
     final bottomPadding = mediaQuery.padding.bottom;
+    final hasTopNotice = gpsIssue != null || isFarFromMountain;
 
     return Stack(
       children: [
-        // 1. Floating Far Notice jika pengguna berada jauh dari lokasi gunung
-        if (isFarFromMountain)
+        // 1. Floating Notice di atas + Atribusi Peta dengan jarak konsisten
+        if (hasTopNotice)
           Positioned(
             top: topPadding + 20,
             left: 16,
             right: 16,
-            child: NavigationFarNotice(distanceKm: distanceToMountainKm),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                if (gpsIssue != null)
+                  NavigationGpsNotice(
+                    issue: gpsIssue!,
+                    onActionTap: onGpsIssueActionTap,
+                  )
+                else
+                  NavigationFarNotice(distanceKm: distanceToMountainKm),
+                const SizedBox(height: 10),
+                const MapAttributionBadge(),
+              ],
+            ),
+          )
+        else
+          Positioned(
+            top: topPadding + 12,
+            left: 16,
+            right: 16,
+            child: const Align(
+              alignment: Alignment.topRight,
+              child: MapAttributionBadge(),
+            ),
           ),
-
-        // 2. Atribusi Peta (Di Atas Kanan atau Tengah jika Far Notice aktif)
-        Positioned(
-          top: topPadding + (isFarFromMountain ? 70 : 12),
-          left: 16,
-          right: 16,
-          child: Align(
-            alignment: isFarFromMountain
-                ? Alignment.topCenter
-                : Alignment.topRight,
-            child: const MapAttributionBadge(),
-          ),
-        ),
 
         // 3. Paling Bawah: Chip gabungan 3 Info Full Width (Elapsed Time, Altitude, Jarak yang dilalui)
         Positioned(
@@ -70,6 +92,7 @@ class NavigationOverlayControls extends StatelessWidget {
           bottom: bottomPadding + 16,
           child: NavigationMetricsChip(
             elapsedDuration: elapsedDuration,
+            elapsedDurationListenable: elapsedDurationListenable,
             altitude: currentAltitude,
             distanceKm: distanceTraveledKm,
           ),

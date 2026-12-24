@@ -56,6 +56,16 @@ class NavigationSessionService {
   @visibleForTesting
   static String? customSessionDirectoryPath;
 
+  @visibleForTesting
+  static bool? forceAsyncIoForTesting;
+
+  static Future<void> _ioQueue = Future<void>.value();
+  static int _sessionGeneration = 0;
+
+  static bool get _useSyncIo =>
+      !(forceAsyncIoForTesting ?? false) &&
+      Platform.environment.containsKey('FLUTTER_TEST');
+
   static Future<String> getSessionFilePath() async {
     if (customSessionDirectoryPath != null) {
       return '$customSessionDirectoryPath/active_navigation_session.json';
@@ -74,23 +84,68 @@ class NavigationSessionService {
 
   /// Menyimpan atau memperbarui sesi navigasi aktif yang sedang berjalan
   static Future<void> saveActiveSession(ActiveNavigationSession session) async {
-    try {
-      final filePath = await getSessionFilePath();
-      final file = File(filePath);
-      file.writeAsStringSync(jsonEncode(session.toJson()), flush: true);
-    } catch (e) {
-      debugPrint('Error saving active navigation session: $e');
+    final generation = _sessionGeneration;
+    final payload = jsonEncode(session.toJson());
+
+    if (_useSyncIo) {
+      try {
+        if (generation != _sessionGeneration) return;
+        final filePath = await getSessionFilePath();
+        final file = File(filePath);
+        file.writeAsStringSync(payload, flush: true);
+      } catch (e) {
+        debugPrint('Error saving active navigation session: $e');
+      }
+      return;
     }
+
+    final task = _ioQueue.then((_) async {
+      try {
+        if (generation != _sessionGeneration) return;
+        final filePath = await getSessionFilePath();
+        final tempFile = File('$filePath.tmp');
+        await tempFile.writeAsString(payload, flush: true);
+        if (generation != _sessionGeneration) {
+          if (await tempFile.exists()) {
+            await tempFile.delete();
+          }
+          return;
+        }
+        await tempFile.rename(filePath);
+      } catch (e) {
+        debugPrint('Error saving active navigation session: $e');
+      }
+    });
+    _ioQueue = task.catchError((_) {});
+    return task;
   }
 
   /// Mengambil sesi navigasi aktif jika belum di-finish
   static Future<ActiveNavigationSession?> getActiveSession() async {
+    if (_useSyncIo) {
+      try {
+        final filePath = await getSessionFilePath();
+        final file = File(filePath);
+        if (!file.existsSync()) return null;
+
+        final content = file.readAsStringSync();
+        if (content.trim().isEmpty) return null;
+
+        final json = jsonDecode(content) as Map<String, dynamic>;
+        return ActiveNavigationSession.fromJson(json);
+      } catch (e) {
+        debugPrint('Error reading active navigation session: $e');
+        return null;
+      }
+    }
+
     try {
+      await _ioQueue;
       final filePath = await getSessionFilePath();
       final file = File(filePath);
-      if (!file.existsSync()) return null;
+      if (!await file.exists()) return null;
 
-      final content = file.readAsStringSync();
+      final content = await file.readAsString();
       if (content.trim().isEmpty) return null;
 
       final json = jsonDecode(content) as Map<String, dynamic>;
@@ -103,15 +158,42 @@ class NavigationSessionService {
 
   /// Menghapus sesi navigasi aktif saat user menekan Finish
   static Future<void> clearActiveSession() async {
-    try {
-      final filePath = await getSessionFilePath();
-      final file = File(filePath);
-      if (file.existsSync()) {
-        file.deleteSync();
+    _sessionGeneration++;
+
+    if (_useSyncIo) {
+      try {
+        final filePath = await getSessionFilePath();
+        final file = File(filePath);
+        if (file.existsSync()) {
+          file.deleteSync();
+        }
+        final tempFile = File('$filePath.tmp');
+        if (tempFile.existsSync()) {
+          tempFile.deleteSync();
+        }
+      } catch (e) {
+        debugPrint('Error clearing active navigation session: $e');
       }
-    } catch (e) {
-      debugPrint('Error clearing active navigation session: $e');
+      return;
     }
+
+    final task = _ioQueue.then((_) async {
+      try {
+        final filePath = await getSessionFilePath();
+        final file = File(filePath);
+        if (await file.exists()) {
+          await file.delete();
+        }
+        final tempFile = File('$filePath.tmp');
+        if (await tempFile.exists()) {
+          await tempFile.delete();
+        }
+      } catch (e) {
+        debugPrint('Error clearing active navigation session: $e');
+      }
+    });
+    _ioQueue = task.catchError((_) {});
+    return task;
   }
 }
 

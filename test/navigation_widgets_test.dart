@@ -156,6 +156,49 @@ void main() {
     );
 
     testWidgets(
+      'NavigationMetricsChip updates elapsed duration from ValueListenable without rebuilding parent',
+      (tester) async {
+        final durationNotifier = ValueNotifier<Duration>(
+          const Duration(hours: 0, minutes: 5, seconds: 10),
+        );
+        int parentBuildCount = 0;
+
+        await tester.pumpWidget(
+          MaterialApp(
+            home: Scaffold(
+              body: Builder(
+                builder: (context) {
+                  parentBuildCount++;
+                  return NavigationMetricsChip(
+                    elapsedDurationListenable: durationNotifier,
+                    altitude: 2100.0,
+                    distanceKm: 1.2,
+                  );
+                },
+              ),
+            ),
+          ),
+        );
+
+        expect(find.text('00:05:10'), findsOneWidget);
+        expect(parentBuildCount, 1);
+
+        durationNotifier.value = const Duration(
+          hours: 0,
+          minutes: 5,
+          seconds: 11,
+        );
+        await tester.pump();
+
+        expect(find.text('00:05:11'), findsOneWidget);
+        expect(find.text('00:05:10'), findsNothing);
+        expect(parentBuildCount, 1);
+
+        durationNotifier.dispose();
+      },
+    );
+
+    testWidgets(
       'NavigationTopBar renders formatted elapsed duration and fires finish callback',
       (tester) async {
         bool finishTapped = false;
