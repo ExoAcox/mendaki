@@ -152,10 +152,7 @@ class VersionUpdateDialog extends StatelessWidget {
                     ),
 
                     const SizedBox(height: 16),
-                    Divider(
-                      height: 1,
-                      color: colors.outlineVariant.withValues(alpha: 0.5),
-                    ),
+                    Divider(height: 1, color: colors.outlineVariant),
                     const SizedBox(height: 14),
 
                     // Content / Changelog (Scrollable)
@@ -181,10 +178,11 @@ class VersionUpdateDialog extends StatelessWidget {
                     Row(
                       children: [
                         if (!version.forceUpdate) ...[
-                          Expanded(
+                          SizedBox(
+                            width: 100,
                             child: _buildLiquidGlassButton(
                               context,
-                              label: 'Nanti Saja',
+                              label: 'Nanti',
                               isPrimary: false,
                               primaryColor: primaryColor,
                               actionColor: actionColor,
@@ -196,9 +194,7 @@ class VersionUpdateDialog extends StatelessWidget {
                         Expanded(
                           child: _buildLiquidGlassButton(
                             context,
-                            label: version.forceUpdate
-                                ? 'Update Sekarang'
-                                : 'Update',
+                            label: 'Update Sekarang',
                             isPrimary: true,
                             primaryColor: primaryColor,
                             actionColor: actionColor,
@@ -265,23 +261,27 @@ class VersionUpdateDialog extends StatelessWidget {
                         actionColor.withValues(alpha: 0.95),
                       ]
                     : colors.isDark
-                        ? [
-                            const Color(0xFF1F2D28).withValues(alpha: 0.90),
-                            const Color(0xFF15201C).withValues(alpha: 0.78),
-                            const Color(0xFF1A2722).withValues(alpha: 0.86),
-                          ]
-                        : [
-                            Colors.white.withValues(alpha: 0.90),
-                            Colors.white.withValues(alpha: 0.70),
-                            Colors.white.withValues(alpha: 0.84),
-                          ],
+                    ? [
+                        const Color(0xFF1F2D28).withValues(alpha: 0.90),
+                        const Color(0xFF15201C).withValues(alpha: 0.78),
+                        const Color(0xFF1A2722).withValues(alpha: 0.86),
+                      ]
+                    : [
+                        Colors.white.withValues(alpha: 0.90),
+                        Colors.white.withValues(alpha: 0.70),
+                        Colors.white.withValues(alpha: 0.84),
+                      ],
                 stops: const [0.0, 0.5, 1.0],
               ),
               borderRadius: borderRadius,
               border: Border.all(
                 color: isPrimary
-                    ? Colors.white.withValues(alpha: colors.isDark ? 0.20 : 0.35)
-                    : primaryColor.withValues(alpha: colors.isDark ? 0.35 : 0.28),
+                    ? Colors.white.withValues(
+                        alpha: colors.isDark ? 0.20 : 0.35,
+                      )
+                    : primaryColor.withValues(
+                        alpha: colors.isDark ? 0.35 : 0.28,
+                      ),
                 width: 1.2,
               ),
             ),
