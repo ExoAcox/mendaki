@@ -315,5 +315,48 @@ void main() {
         expect(find.text('GPS nonaktif'), findsNothing);
       },
     );
+
+    testWidgets(
+      'Find Me shows info snackbar when GPS fix times out without any position yet',
+      (tester) async {
+        await tester.pumpWidget(
+          MaterialApp(
+            home: NavigationScreen(
+              mountain: testMountain,
+              selectedRoute: testRoute,
+              mockDistanceKm: 2.0,
+              mockCheckGpsAccess: ({required requestPermission}) async => null,
+              mockFetchCurrentPosition: () async =>
+                  throw TimeoutException('GPS fix timed out'),
+            ),
+          ),
+        );
+        await tester.pump();
+        await tester.pump();
+
+        // Init timed out -> no snackbar yet since user didn't tap Find Me
+        expect(
+          find.text(
+            'Sinyal GPS belum ditemukan. Pastikan berada di area terbuka.',
+          ),
+          findsNothing,
+        );
+
+        // User taps Find Me -> snackbar informs user clearly
+        await tester.tap(find.byIcon(Icons.my_location_rounded));
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 100));
+
+        expect(
+          find.text(
+            'Sinyal GPS belum ditemukan. Pastikan berada di area terbuka.',
+          ),
+          findsOneWidget,
+        );
+
+        AppSnackBar.hide();
+        await tester.pump(const Duration(seconds: 4));
+      },
+    );
   });
 }

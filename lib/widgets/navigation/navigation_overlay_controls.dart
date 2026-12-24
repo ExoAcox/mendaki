@@ -69,7 +69,7 @@ class NavigationOverlayControls extends StatelessWidget {
                   )
                 else
                   NavigationFarNotice(distanceKm: distanceToMountainKm),
-                const SizedBox(height: 10),
+                const SizedBox(height: 6),
                 const MapAttributionBadge(),
               ],
             ),

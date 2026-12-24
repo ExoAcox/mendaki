@@ -34,7 +34,7 @@ class NavigationScreen extends StatefulWidget {
   final Future<Position> Function()? mockFetchCurrentPosition;
   @visibleForTesting
   final Future<NavigationGpsIssue?> Function({required bool requestPermission})?
-      mockCheckGpsAccess;
+  mockCheckGpsAccess;
   @visibleForTesting
   final Future<bool> Function(NavigationGpsIssue issue)? mockOpenGpsSettings;
 
@@ -66,8 +66,8 @@ class NavigationScreen extends StatefulWidget {
         distanceFilter: 15,
         intervalDuration: const Duration(seconds: 30),
         foregroundNotificationConfig: ForegroundNotificationConfig(
-          notificationTitle: 'Navigasi $mountainName',
-          notificationText: 'Merekam jejak pendakian di latar belakang',
+          notificationTitle: mountainName,
+          notificationText: 'Sesi navigasi aktif',
           notificationChannelName: 'Navigasi Pendakian',
           notificationIcon: const AndroidResource(
             name: 'ic_notification',
@@ -351,25 +351,39 @@ class _NavigationScreenState extends State<NavigationScreen>
       }
       _setGpsIssue(null);
 
+      if (mounted &&
+          !_isSessionFinished &&
+          _positionStreamSub == null &&
+          _usesRealLocationStream) {
+        _startLocationStream();
+      }
+
+      if (widget.mockFetchCurrentPosition == null && !_hasUserPosition) {
+        try {
+          final lastPos = await Geolocator.getLastKnownPosition();
+          if (lastPos != null &&
+              mounted &&
+              !_isSessionFinished &&
+              !_hasUserPosition) {
+            _updateUserPosition(lastPos, recordBreadcrumb: false);
+          }
+        } catch (e) {
+          debugPrint('Info GPS last known: $e');
+        }
+      }
+
       try {
         final pos = widget.mockFetchCurrentPosition != null
             ? await widget.mockFetchCurrentPosition!()
             : await Geolocator.getCurrentPosition(
                 locationSettings: const LocationSettings(
                   accuracy: LocationAccuracy.high,
-                  timeLimit: Duration(seconds: 10),
+                  timeLimit: Duration(seconds: 15),
                 ),
               );
         _updateUserPosition(pos);
       } catch (e) {
         debugPrint('Info GPS initial fix: $e');
-      }
-
-      if (mounted &&
-          !_isSessionFinished &&
-          _positionStreamSub == null &&
-          _usesRealLocationStream) {
-        _startLocationStream();
       }
     } catch (e) {
       debugPrint('Info GPS background: $e');
@@ -383,7 +397,7 @@ class _NavigationScreenState extends State<NavigationScreen>
     ];
   }
 
-  void _updateUserPosition(Position pos) {
+  void _updateUserPosition(Position pos, {bool recordBreadcrumb = true}) {
     if (!mounted || _isSessionFinished) return;
 
     final userLoc = LatLng(pos.latitude, pos.longitude);
@@ -398,21 +412,23 @@ class _NavigationScreenState extends State<NavigationScreen>
     final isFar = distKm > 15.0;
 
     // Rekam titik koordinat jejak langkah (breadcrumb trace path)
-    if (_breadcrumbPath.isEmpty) {
-      _breadcrumbPath.add(userLoc);
-      _saveSession();
-    } else {
-      final last = _breadcrumbPath.last;
-      final dist = Geolocator.distanceBetween(
-        last.latitude,
-        last.longitude,
-        userLoc.latitude,
-        userLoc.longitude,
-      );
-      if (dist >= 3.0) {
+    if (recordBreadcrumb) {
+      if (_breadcrumbPath.isEmpty) {
         _breadcrumbPath.add(userLoc);
-        _distanceTraveledKm += dist / 1000.0;
         _saveSession();
+      } else {
+        final last = _breadcrumbPath.last;
+        final dist = Geolocator.distanceBetween(
+          last.latitude,
+          last.longitude,
+          userLoc.latitude,
+          userLoc.longitude,
+        );
+        if (dist >= 3.0) {
+          _breadcrumbPath.add(userLoc);
+          _distanceTraveledKm += dist / 1000.0;
+          _saveSession();
+        }
       }
     }
 
@@ -828,31 +844,45 @@ class _NavigationScreenState extends State<NavigationScreen>
       final msg = _distanceToMountainKm != null
           ? 'Lokasi Anda terlalu jauh (${_distanceToMountainKm!.toStringAsFixed(1)} km dari gunung)'
           : 'Lokasi Anda terlalu jauh dari gunung';
-      AppSnackBar.showInfo(
-        context,
-        msg,
-        duration: const Duration(seconds: 2),
-      );
+      AppSnackBar.showInfo(context, msg, duration: const Duration(seconds: 2));
     } else if (_hasUserPosition) {
       _focusGps();
     }
 
     if (_canRefreshPositionOnDemand) {
-      _refreshCurrentPositionOnDemand(requestPermissionIfDenied: true);
+      _refreshCurrentPositionOnDemand(
+        requestPermissionIfDenied: true,
+        fromUserTap: true,
+      );
     }
   }
 
   Future<void> _refreshCurrentPositionOnDemand({
     bool requestPermissionIfDenied = false,
+    bool fromUserTap = false,
   }) async {
     if (_isRefreshingPosition || _isSessionFinished || !mounted) return;
     _isRefreshingPosition = true;
     try {
       if (widget.mockFetchCurrentPosition != null &&
           widget.mockCheckGpsAccess == null) {
-        final pos = await widget.mockFetchCurrentPosition!();
-        if (mounted && !_isSessionFinished) {
-          _updateUserPosition(pos);
+        try {
+          final pos = await widget.mockFetchCurrentPosition!();
+          if (mounted && !_isSessionFinished) {
+            _updateUserPosition(pos);
+          }
+        } catch (e) {
+          debugPrint('Info GPS Find Me: $e');
+          if (fromUserTap &&
+              !_hasUserPosition &&
+              mounted &&
+              !_isSessionFinished) {
+            AppSnackBar.showInfo(
+              context,
+              'Sinyal GPS belum ditemukan. Pastikan berada di area terbuka.',
+              duration: const Duration(seconds: 3),
+            );
+          }
         }
         return;
       }
@@ -866,13 +896,21 @@ class _NavigationScreenState extends State<NavigationScreen>
       }
       _setGpsIssue(null);
 
+      if (mounted &&
+          !_isSessionFinished &&
+          !_isAppInBackground &&
+          _positionStreamSub == null &&
+          _usesRealLocationStream) {
+        _startLocationStream();
+      }
+
       try {
         final pos = widget.mockFetchCurrentPosition != null
             ? await widget.mockFetchCurrentPosition!()
             : await Geolocator.getCurrentPosition(
                 locationSettings: const LocationSettings(
                   accuracy: LocationAccuracy.high,
-                  timeLimit: Duration(seconds: 8),
+                  timeLimit: Duration(seconds: 15),
                 ),
               );
 
@@ -881,14 +919,29 @@ class _NavigationScreenState extends State<NavigationScreen>
         }
       } catch (e) {
         debugPrint('Info GPS Find Me: $e');
-      }
-
-      if (mounted &&
-          !_isSessionFinished &&
-          !_isAppInBackground &&
-          _positionStreamSub == null &&
-          _usesRealLocationStream) {
-        _startLocationStream();
+        if (!_hasUserPosition && widget.mockFetchCurrentPosition == null) {
+          try {
+            final lastPos = await Geolocator.getLastKnownPosition();
+            if (lastPos != null &&
+                mounted &&
+                !_isSessionFinished &&
+                !_hasUserPosition) {
+              _updateUserPosition(lastPos, recordBreadcrumb: false);
+            }
+          } catch (lastErr) {
+            debugPrint('Info GPS last known: $lastErr');
+          }
+        }
+        if (fromUserTap &&
+            !_hasUserPosition &&
+            mounted &&
+            !_isSessionFinished) {
+          AppSnackBar.showInfo(
+            context,
+            'Sinyal GPS belum ditemukan. Pastikan berada di area terbuka.',
+            duration: const Duration(seconds: 3),
+          );
+        }
       }
     } catch (e) {
       debugPrint('Info GPS Find Me: $e');

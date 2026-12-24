@@ -72,7 +72,8 @@ void main() {
 
       final fg = android.foregroundNotificationConfig;
       expect(fg, isNotNull);
-      expect(fg!.notificationTitle, 'Navigasi Gunung Merbabu');
+      expect(fg!.notificationTitle, 'Gunung Merbabu');
+      expect(fg.notificationText, 'Sesi navigasi aktif');
       expect(fg.notificationIcon.name, 'ic_notification');
       expect(fg.notificationIcon.defType, 'drawable');
       expect(fg.enableWakeLock, isFalse);
