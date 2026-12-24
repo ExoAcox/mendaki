@@ -22,6 +22,7 @@ class Mountain {
   final List<String> rawRoutes;
   final List<Waypoint> allWaypoints;
   final String? localImagePath;
+  final DateTime? mapDownloadedAt;
 
   // Backward-compatible getters
   int get elevationMdpl => elevation;
@@ -132,6 +133,7 @@ class Mountain {
     this.categories = const [],
     this.allWaypoints = const [],
     this.localImagePath,
+    this.mapDownloadedAt,
   }) : _routes = routes;
 
   Mountain copyWith({
@@ -155,6 +157,7 @@ class Mountain {
     List<String>? categories,
     List<Waypoint>? allWaypoints,
     String? localImagePath,
+    DateTime? mapDownloadedAt,
   }) {
     return Mountain(
       id: id ?? this.id,
@@ -177,6 +180,7 @@ class Mountain {
       categories: categories ?? this.categories,
       allWaypoints: allWaypoints ?? this.allWaypoints,
       localImagePath: localImagePath ?? this.localImagePath,
+      mapDownloadedAt: mapDownloadedAt ?? this.mapDownloadedAt,
     );
   }
 

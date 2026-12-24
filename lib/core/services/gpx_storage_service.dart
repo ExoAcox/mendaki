@@ -209,7 +209,14 @@ class GpxStorageService {
         }
         final isGpx = await isGpxDownloaded(mountainId);
         final isMap = await OfflineMapService.isOfflineMapDownloaded(mountainId);
-        return m.copyWith(isGpxReady: isGpx, isMapReady: isMap);
+        final mapDownloadedAt = isMap
+            ? await OfflineMapService.getOfflineMapDownloadedAt(mountainId)
+            : null;
+        return m.copyWith(
+          isGpxReady: isGpx,
+          isMapReady: isMap,
+          mapDownloadedAt: mapDownloadedAt,
+        );
       }
     } catch (e) {
       debugPrint('Error membaca data gunung offline untuk $mountainId: $e');
@@ -260,7 +267,16 @@ class GpxStorageService {
               continue;
             }
 
-            list.add(m.copyWith(isGpxReady: isGpx, isMapReady: isMap));
+            final mapDownloadedAt = isMap
+                ? await OfflineMapService.getOfflineMapDownloadedAt(m.id)
+                : null;
+            list.add(
+              m.copyWith(
+                isGpxReady: isGpx,
+                isMapReady: isMap,
+                mapDownloadedAt: mapDownloadedAt,
+              ),
+            );
             processedIds.add(m.id);
           } catch (e) {
             debugPrint('Error parse ${entity.path}: $e');
@@ -281,6 +297,9 @@ class GpxStorageService {
                 continue;
               }
               final gpxData = await GpxParserService.parseFile(entity);
+              final mapDownloadedAt = isMap
+                  ? await OfflineMapService.getOfflineMapDownloadedAt(mountainId)
+                  : null;
               final m = Mountain(
                 id: mountainId,
                 name: gpxData.name.isNotEmpty
@@ -293,6 +312,7 @@ class GpxStorageService {
                 estimatedTime: '',
                 isGpxReady: true,
                 isMapReady: isMap,
+                mapDownloadedAt: mapDownloadedAt,
               );
               list.add(m);
               processedIds.add(mountainId);
@@ -306,7 +326,20 @@ class GpxStorageService {
     } catch (e) {
       debugPrint('Error getDownloadedMountains: $e');
     }
-    return list;
+
+    final indexed = list.asMap().entries.toList();
+    indexed.sort((a, b) {
+      final aTime = a.value.mapDownloadedAt;
+      final bTime = b.value.mapDownloadedAt;
+      if (aTime != null && bTime == null) return -1;
+      if (aTime == null && bTime != null) return 1;
+      if (aTime != null && bTime != null) {
+        final cmp = bTime.compareTo(aTime);
+        if (cmp != 0) return cmp;
+      }
+      return a.key.compareTo(b.key);
+    });
+    return indexed.map((entry) => entry.value).toList();
   }
 
   /// Menghitung total gunung yang sudah tersimpan offline lengkap di perangkat

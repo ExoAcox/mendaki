@@ -230,7 +230,19 @@ class MountainSortService {
   ) {
     final list = List<Mountain>.from(mountains);
     if (sortOption == MountainSortOption.recentlySaved) {
-      return list;
+      final indexed = list.asMap().entries.toList();
+      indexed.sort((a, b) {
+        final aTime = a.value.mapDownloadedAt;
+        final bTime = b.value.mapDownloadedAt;
+        if (aTime != null && bTime == null) return -1;
+        if (aTime == null && bTime != null) return 1;
+        if (aTime != null && bTime != null) {
+          final cmp = bTime.compareTo(aTime);
+          if (cmp != 0) return cmp;
+        }
+        return a.key.compareTo(b.key);
+      });
+      return indexed.map((entry) => entry.value).toList();
     }
     list.sort((a, b) {
       switch (sortOption) {

@@ -220,6 +220,72 @@ class OfflineMapService {
     }
   }
 
+  /// Membaca waktu pertama kali paket peta offline diunduh dari `.metadata.json`.
+  /// Menggunakan field JSON `downloadedAt`, dengan fallback ke `lastModified` file
+  /// untuk metadata legacy tanpa field tersebut.
+  static Future<DateTime?> getOfflineMapDownloadedAt(String mountainId) async {
+    try {
+      final dir = await getOfflineTilesDir(mountainId);
+      final metaFile = File('${dir.path}/.metadata.json');
+      if (!await metaFile.exists()) return null;
+
+      try {
+        final content = await metaFile.readAsString();
+        final data = jsonDecode(content) as Map<String, dynamic>;
+        final raw = data['downloadedAt'];
+        if (raw is String) {
+          final parsed = DateTime.tryParse(raw);
+          if (parsed != null) return parsed;
+        }
+      } catch (_) {}
+
+      return await metaFile.lastModified();
+    } catch (_) {
+      return null;
+    }
+  }
+
+  /// Menulis metadata peta offline ke `.metadata.json` sambil mempertahankan
+  /// `downloadedAt` pertama kali jika file metadata sebelumnya sudah memiliki nilai valid.
+  @visibleForTesting
+  static Future<void> writeOfflineMapMetadata({
+    required Directory mountainTilesDir,
+    required String mountainId,
+    required int totalTiles,
+    required int totalBytes,
+    required List<int> zoomLevels,
+    DateTime? now,
+  }) async {
+    final metaFile = File('${mountainTilesDir.path}/.metadata.json');
+    String? existingDownloadedAt;
+
+    if (await metaFile.exists()) {
+      try {
+        final content = await metaFile.readAsString();
+        final existingData = jsonDecode(content) as Map<String, dynamic>;
+        final raw = existingData['downloadedAt'];
+        if (raw is String && DateTime.tryParse(raw) != null) {
+          existingDownloadedAt = raw;
+        }
+      } catch (_) {}
+    }
+
+    final downloadedAt =
+        existingDownloadedAt ?? (now ?? DateTime.now()).toIso8601String();
+
+    await metaFile.writeAsString(
+      jsonEncode({
+        'mountainId': mountainId,
+        'totalTiles': totalTiles,
+        'totalBytes': totalBytes,
+        'zoomLevels': zoomLevels,
+        'downloadedAt': downloadedAt,
+        'attribution':
+            'Kartendaten: © OpenStreetMap-Mitwirkende, SRTM | Kartendarstellung: © OpenTopoMap (CC-BY-SA)',
+      }),
+    );
+  }
+
   /// Menghitung ukuran berkas peta offline suatu gunung (dalam bytes) dengan caching
   static Future<int> getOfflineMapSizeBytes(String mountainId) async {
     if (_mountainMapSizesBytes.containsKey(mountainId)) {
@@ -263,6 +329,12 @@ class OfflineMapService {
         try {
           final content = await metaFile.readAsString();
           final data = jsonDecode(content) as Map<String, dynamic>;
+          final existingDownloadedAt = data['downloadedAt'];
+          if (existingDownloadedAt is! String ||
+              DateTime.tryParse(existingDownloadedAt) == null) {
+            data['downloadedAt'] = (await metaFile.lastModified())
+                .toIso8601String();
+          }
           data['totalBytes'] = totalBytes;
           await metaFile.writeAsString(jsonEncode(data));
         } catch (_) {}
@@ -612,17 +684,12 @@ class OfflineMapService {
       }
     } catch (_) {}
 
-    final metaFile = File('${mountainTilesDir.path}/.metadata.json');
-    await metaFile.writeAsString(
-      jsonEncode({
-        'mountainId': mountainId,
-        'totalTiles': total,
-        'totalBytes': totalBytes,
-        'zoomLevels': levels,
-        'downloadedAt': DateTime.now().toIso8601String(),
-        'attribution':
-            'Kartendaten: © OpenStreetMap-Mitwirkende, SRTM | Kartendarstellung: © OpenTopoMap (CC-BY-SA)',
-      }),
+    await writeOfflineMapMetadata(
+      mountainTilesDir: mountainTilesDir,
+      mountainId: mountainId,
+      totalTiles: total,
+      totalBytes: totalBytes,
+      zoomLevels: levels,
     );
     _mapDownloadedCache[mountainId] = true;
     _mountainMapSizesBytes[mountainId] = totalBytes;
