@@ -27,9 +27,7 @@ class HomeSearchBar extends StatelessWidget {
       decoration: BoxDecoration(
         color: colors.surfaceContainerLowest,
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(
-          color: colors.outlineVariant.withValues(alpha: 0.6),
-        ),
+        border: Border.all(color: colors.outlineVariant.withValues(alpha: 0.6)),
         boxShadow: [
           BoxShadow(
             color: colors.isDark
@@ -45,6 +43,7 @@ class HomeSearchBar extends StatelessWidget {
         focusNode: focusNode,
         onSubmitted: onSubmitted,
         onChanged: onChanged,
+        textAlignVertical: TextAlignVertical.center,
         style: TextStyle(color: colors.onSurface, fontSize: 14),
         decoration: InputDecoration(
           hintText: hintText,

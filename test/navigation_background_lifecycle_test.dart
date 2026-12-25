@@ -13,12 +13,13 @@ Position _fakePosition({
   required double longitude,
   required double altitude,
   double heading = 0.0,
+  double accuracy = 5.0,
 }) {
   return Position(
     latitude: latitude,
     longitude: longitude,
     timestamp: DateTime(2026, 12, 24, 21, 50),
-    accuracy: 5.0,
+    accuracy: accuracy,
     altitude: altitude,
     altitudeAccuracy: 5.0,
     heading: heading,
@@ -68,7 +69,7 @@ void main() {
       final android = settings as AndroidSettings;
       expect(android.accuracy, LocationAccuracy.high);
       expect(android.distanceFilter, 15);
-      expect(android.intervalDuration, const Duration(seconds: 30));
+      expect(android.intervalDuration, const Duration(seconds: 10));
 
       final fg = android.foregroundNotificationConfig;
       expect(fg, isNotNull);
@@ -279,6 +280,73 @@ void main() {
         await tester.pump();
         await tester.pump();
         expect(find.text('2360 mdpl'), findsOneWidget);
+      },
+    );
+
+    testWidgets(
+      'Filters out inaccurate GPS spikes from breadcrumb path while still updating position',
+      (tester) async {
+        final controller = StreamController<Position>();
+        addTearDown(controller.close);
+
+        await tester.pumpWidget(
+          MaterialApp(
+            home: NavigationScreen(
+              mountain: testMountain,
+              selectedRoute: testRoute,
+              mockDistanceKm: 2.0,
+              mockPositionStream: controller.stream,
+            ),
+          ),
+        );
+        await tester.pump();
+
+        // Accurate initial fix -> recorded as breadcrumb point #1
+        controller.add(
+          _fakePosition(
+            latitude: -7.4542,
+            longitude: 110.4397,
+            altitude: 2100.0,
+            accuracy: 10.0,
+          ),
+        );
+        await tester.pump();
+
+        // Inaccurate spike (> 35m) -> ignored by breadcrumb, UI still updates
+        controller.add(
+          _fakePosition(
+            latitude: -7.4530,
+            longitude: 110.4397,
+            altitude: 2200.0,
+            accuracy: 50.0,
+          ),
+        );
+        await tester.pump();
+        expect(find.text('2200 mdpl'), findsOneWidget);
+
+        expect(find.byType(PolylineLayer), findsNothing);
+
+        // Second accurate fix -> recorded as breadcrumb point #2
+        controller.add(
+          _fakePosition(
+            latitude: -7.4518,
+            longitude: 110.4397,
+            altitude: 2300.0,
+            accuracy: 10.0,
+          ),
+        );
+        await tester.pump();
+
+        final layerAfterValid = tester.widget<PolylineLayer>(
+          find.byType(PolylineLayer),
+        );
+        final traceAfterValid = layerAfterValid.polylines
+            .where((p) => p.color == const Color(0xFFA33D23))
+            .toList();
+        expect(traceAfterValid, hasLength(1));
+        expect(traceAfterValid.first.points, hasLength(2));
+        expect(traceAfterValid.first.points.first.latitude, -7.4542);
+        expect(traceAfterValid.first.points.last.latitude, -7.4518);
       },
     );
   });

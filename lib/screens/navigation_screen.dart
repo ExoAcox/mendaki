@@ -54,6 +54,8 @@ class NavigationScreen extends StatefulWidget {
     this.mockOpenGpsSettings,
   });
 
+  static const double maxBreadcrumbAccuracyMeters = 35.0;
+
   @visibleForTesting
   static LocationSettings buildLocationSettings({
     required String mountainName,
@@ -64,7 +66,7 @@ class NavigationScreen extends StatefulWidget {
       return AndroidSettings(
         accuracy: LocationAccuracy.high,
         distanceFilter: 15,
-        intervalDuration: const Duration(seconds: 30),
+        intervalDuration: const Duration(seconds: 10),
         foregroundNotificationConfig: ForegroundNotificationConfig(
           notificationTitle: mountainName,
           notificationText: 'Sesi navigasi aktif',
@@ -412,7 +414,8 @@ class _NavigationScreenState extends State<NavigationScreen>
     final isFar = distKm > 15.0;
 
     // Rekam titik koordinat jejak langkah (breadcrumb trace path)
-    if (recordBreadcrumb) {
+    if (recordBreadcrumb &&
+        pos.accuracy <= NavigationScreen.maxBreadcrumbAccuracyMeters) {
       if (_breadcrumbPath.isEmpty) {
         _breadcrumbPath.add(userLoc);
         _saveSession();
