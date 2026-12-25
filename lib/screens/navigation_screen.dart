@@ -6,6 +6,7 @@ import 'package:geolocator/geolocator.dart';
 import 'package:latlong2/latlong.dart' hide Path;
 import 'package:mendaki/core/services/gpx_parser_service.dart';
 import 'package:mendaki/core/services/gpx_storage_service.dart';
+import 'package:mendaki/core/services/navigation_reminder_service.dart';
 import 'package:mendaki/core/services/navigation_session_service.dart';
 import 'package:mendaki/core/theme/app_snack_bar.dart';
 import 'package:mendaki/models/mountain.dart';
@@ -37,6 +38,10 @@ class NavigationScreen extends StatefulWidget {
   mockCheckGpsAccess;
   @visibleForTesting
   final Future<bool> Function(NavigationGpsIssue issue)? mockOpenGpsSettings;
+  @visibleForTesting
+  final void Function(String mountainName)? onFarFromMountainReminder;
+  @visibleForTesting
+  final List<LatLng>? mockGpxPoints;
 
   const NavigationScreen({
     super.key,
@@ -52,9 +57,13 @@ class NavigationScreen extends StatefulWidget {
     this.mockFetchCurrentPosition,
     this.mockCheckGpsAccess,
     this.mockOpenGpsSettings,
+    this.onFarFromMountainReminder,
+    this.mockGpxPoints,
   });
 
   static const double maxBreadcrumbAccuracyMeters = 35.0;
+  static const double farFromTrailKm = 5.0;
+  static const double autoStopTrailDistanceKm = 10.0;
 
   @visibleForTesting
   static LocationSettings buildLocationSettings({
@@ -68,8 +77,8 @@ class NavigationScreen extends StatefulWidget {
         distanceFilter: 15,
         intervalDuration: const Duration(seconds: 10),
         foregroundNotificationConfig: ForegroundNotificationConfig(
-          notificationTitle: mountainName,
-          notificationText: 'Sesi navigasi aktif',
+          notificationTitle: 'Sesi navigasi aktif',
+          notificationText: 'Kamu sedang mendaki $mountainName',
           notificationChannelName: 'Navigasi Pendakian',
           notificationIcon: const AndroidResource(
             name: 'ic_notification',
@@ -120,6 +129,7 @@ class _NavigationScreenState extends State<NavigationScreen>
 
   // GPX Data, Polylines & Markers
   GpxData? _gpxData;
+  List<LatLng> _gpxReferencePoints = [];
   List<Polyline> _baseGpxPolylines = [];
   List<Polyline> _polylines = [];
   final List<LatLng> _breadcrumbPath = [];
@@ -151,6 +161,10 @@ class _NavigationScreenState extends State<NavigationScreen>
   bool _hasPendingUiSync = false;
   bool _isRefreshingPosition = false;
   bool _isHandlingGpsAction = false;
+  bool _wasNearMountain = false;
+  bool _hasSentFarReminder = false;
+  bool _isGpsAutoStoppedFar = false;
+  bool _isGpxLoadComplete = false;
 
   bool get _canRefreshPositionOnDemand =>
       widget.mockFetchCurrentPosition != null ||
@@ -191,6 +205,12 @@ class _NavigationScreenState extends State<NavigationScreen>
     if (widget.mockTraveledPath != null) {
       _breadcrumbPath.addAll(widget.mockTraveledPath!);
     }
+    if (widget.mockGpxPoints != null) {
+      _gpxReferencePoints = List<LatLng>.from(widget.mockGpxPoints!);
+    }
+    _isGpxLoadComplete =
+        widget.mockGpxPoints != null || widget.mockPositionStream != null;
+    _wasNearMountain = _breadcrumbPath.isNotEmpty;
     _distanceTraveledKm = NavigationGeoUtils.calculatePathDistanceKm(
       _breadcrumbPath,
     );
@@ -229,7 +249,7 @@ class _NavigationScreenState extends State<NavigationScreen>
       if (widget.mockDistanceKm != null) {
         final distKm = widget.mockDistanceKm!;
         _distanceToMountainKm = distKm;
-        _isFarFromMountain = distKm > 15.0;
+        _isFarFromMountain = distKm > NavigationScreen.farFromTrailKm;
         _hasUserPosition = true;
       }
       _positionStreamSub = widget.mockPositionStream!.listen(
@@ -241,13 +261,13 @@ class _NavigationScreenState extends State<NavigationScreen>
         widget.mockCheckGpsAccess == null) {
       final distKm = widget.mockDistanceKm!;
       _distanceToMountainKm = distKm;
-      _isFarFromMountain = distKm > 15.0;
+      _isFarFromMountain = distKm > NavigationScreen.farFromTrailKm;
       _hasUserPosition = true;
     } else {
       if (widget.mockDistanceKm != null) {
         final distKm = widget.mockDistanceKm!;
         _distanceToMountainKm = distKm;
-        _isFarFromMountain = distKm > 15.0;
+        _isFarFromMountain = distKm > NavigationScreen.farFromTrailKm;
       }
       _initLocationInBackground();
       if (_usesRealLocationStream) {
@@ -399,22 +419,43 @@ class _NavigationScreenState extends State<NavigationScreen>
     ];
   }
 
+  double _calculateDistanceToTrailOrMountainKm(LatLng userLoc) {
+    final nearestTrailKm = NavigationGeoUtils.calculateNearestPointDistanceKm(
+      userLoc,
+      _gpxReferencePoints,
+    );
+    if (nearestTrailKm != null) return nearestTrailKm;
+
+    final center = _mountainCenter ?? const LatLng(-7.4542, 110.4397);
+    return Geolocator.distanceBetween(
+          userLoc.latitude,
+          userLoc.longitude,
+          center.latitude,
+          center.longitude,
+        ) /
+        1000.0;
+  }
+
   void _updateUserPosition(Position pos, {bool recordBreadcrumb = true}) {
     if (!mounted || _isSessionFinished) return;
 
     final userLoc = LatLng(pos.latitude, pos.longitude);
-    final center = _mountainCenter ?? const LatLng(-7.4542, 110.4397);
-    final distMeters = Geolocator.distanceBetween(
-      pos.latitude,
-      pos.longitude,
-      center.latitude,
-      center.longitude,
-    );
-    final distKm = distMeters / 1000.0;
-    final isFar = distKm > 15.0;
+    final distKm = _calculateDistanceToTrailOrMountainKm(userLoc);
+    final isFar = distKm > NavigationScreen.farFromTrailKm;
+
+    if (!isFar) {
+      _wasNearMountain = true;
+      if (_isGpsAutoStoppedFar) {
+        _isGpsAutoStoppedFar = false;
+        if (_usesRealLocationStream) {
+          _startLocationStream();
+        }
+      }
+    }
 
     // Rekam titik koordinat jejak langkah (breadcrumb trace path)
     if (recordBreadcrumb &&
+        !isFar &&
         pos.accuracy <= NavigationScreen.maxBreadcrumbAccuracyMeters) {
       if (_breadcrumbPath.isEmpty) {
         _breadcrumbPath.add(userLoc);
@@ -432,6 +473,28 @@ class _NavigationScreenState extends State<NavigationScreen>
           _distanceTraveledKm += dist / 1000.0;
           _saveSession();
         }
+      }
+    }
+
+    if (isFar && _wasNearMountain && _isGpxLoadComplete) {
+      if (_hasUnsavedSessionChanges) {
+        _saveSession(force: true);
+      }
+      if (!_hasSentFarReminder) {
+        _hasSentFarReminder = true;
+        if (widget.onFarFromMountainReminder != null) {
+          widget.onFarFromMountainReminder!(widget.mountain.name);
+        } else {
+          NavigationReminderService.showFarFromMountainReminder(
+            mountainName: widget.mountain.name,
+          );
+        }
+      }
+      if (distKm > NavigationScreen.autoStopTrailDistanceKm &&
+          !_isGpsAutoStoppedFar) {
+        _isGpsAutoStoppedFar = true;
+        _positionStreamSub?.cancel();
+        _positionStreamSub = null;
       }
     }
 
@@ -509,6 +572,8 @@ class _NavigationScreenState extends State<NavigationScreen>
       }
     } catch (e) {
       debugPrint('Error loading GPX in NavigationScreen: $e');
+    } finally {
+      _isGpxLoadComplete = true;
     }
   }
 
@@ -521,6 +586,20 @@ class _NavigationScreenState extends State<NavigationScreen>
       allPoints.addAll(
         track.trackPoints.map((pt) => LatLng(pt.latitude, pt.longitude)),
       );
+    }
+
+    _gpxReferencePoints = gpxData.waypoints
+        .map((w) => LatLng(w.latitude, w.longitude))
+        .toList();
+    if (_hasUserPosition) {
+      _distanceToMountainKm = _calculateDistanceToTrailOrMountainKm(
+        _currentPosition,
+      );
+      _isFarFromMountain =
+          _distanceToMountainKm! > NavigationScreen.farFromTrailKm;
+      if (!_isFarFromMountain) {
+        _wasNearMountain = true;
+      }
     }
 
     LatLng calculatedCenter = _mapCenter;
@@ -775,6 +854,7 @@ class _NavigationScreenState extends State<NavigationScreen>
     _positionStreamSub = null;
     _serviceStatusSub?.cancel();
     _serviceStatusSub = null;
+    NavigationReminderService.cancelReminder();
     NavigationSessionService.clearActiveSession();
     Navigator.of(context).pop();
   }

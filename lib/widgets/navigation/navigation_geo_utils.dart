@@ -70,5 +70,35 @@ class NavigationGeoUtils {
     }
     return totalMeters / 1000.0;
   }
+
+  /// Menghitung jarak (km) dari [point] ke titik GPX terdekat pada [gpxPoints].
+  /// Mengembalikan `null` jika [gpxPoints] kosong.
+  static double? calculateNearestPointDistanceKm(
+    LatLng point,
+    List<LatLng> gpxPoints,
+  ) {
+    if (gpxPoints.isEmpty) return null;
+    final cosLat = math.cos(point.latitude * (math.pi / 180.0));
+    LatLng nearest = gpxPoints.first;
+    double bestScore = double.infinity;
+
+    for (final p in gpxPoints) {
+      final dLat = p.latitude - point.latitude;
+      final dLng = (p.longitude - point.longitude) * cosLat;
+      final score = dLat * dLat + dLng * dLng;
+      if (score < bestScore) {
+        bestScore = score;
+        nearest = p;
+      }
+    }
+
+    return Geolocator.distanceBetween(
+          point.latitude,
+          point.longitude,
+          nearest.latitude,
+          nearest.longitude,
+        ) /
+        1000.0;
+  }
 }
 
